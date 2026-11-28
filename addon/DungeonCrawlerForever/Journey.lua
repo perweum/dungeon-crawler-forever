@@ -457,3 +457,15 @@ function ns.JourneyTravel(instanceID, steps)
     end
     return total
 end
+
+-- ---- steps you left out ("Skip step" in the tracker; per character) ----
+-- The tracker leaves them out of what is next; the journey view keeps them, dimmed, with a Restore button, so both agree on the step you are on.
+local function skipSet()
+    DungeonMapDB.questSkip = DungeonMapDB.questSkip or {}
+    local k = ((UnitName and UnitName("player")) or "?") .. "-" .. (GetRealmName and GetRealmName() or "?")
+    DungeonMapDB.questSkip[k] = DungeonMapDB.questSkip[k] or {}
+    return DungeonMapDB.questSkip[k]
+end
+function ns.StepSkipped(kind, id) return DungeonMapDB ~= nil and skipSet()[kind .. id] == true end
+function ns.SkipStep(kind, id) skipSet()[kind .. id] = true end
+function ns.UnskipStep(kind, id) skipSet()[kind .. id] = nil end

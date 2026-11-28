@@ -7,17 +7,6 @@ local frame
 local refresh -- used by the header buttons built before its definition
 local MAX_THEN = 2
 
-local function charKey()
-    return ((UnitName and UnitName("player")) or "?") .. "-" .. (GetRealmName and GetRealmName() or "?")
-end
-
-local function skipSet()
-    DungeonMapDB.questSkip = DungeonMapDB.questSkip or {}
-    local k = charKey()
-    DungeonMapDB.questSkip[k] = DungeonMapDB.questSkip[k] or {}
-    return DungeonMapDB.questSkip[k]
-end
-
 local function cfg()
     DungeonMapDB.tracker = DungeonMapDB.tracker or {}
     return DungeonMapDB.tracker
@@ -25,15 +14,13 @@ end
 
 function ns.TrackerInstance() return DungeonMapDB and DungeonMapDB.tracker and DungeonMapDB.tracker.instance or nil end
 
-local function stepKey(s) return s.kind .. s.e.q.id end
-
 -- the steps still to do for this character: the journey without the ones you skipped
 function ns.TrackerSteps(instanceID)
     local steps = ns.GetQuestJourney and ns.GetQuestJourney(instanceID)
     if not steps then return {} end
-    local skip, out = skipSet(), {}
+    local out = {}
     for _, s in ipairs(steps) do
-        if not skip[stepKey(s)] then out[#out + 1] = s end
+        if not ns.StepSkipped(s.kind, s.e.q.id) then out[#out + 1] = s end
     end
     return out
 end
@@ -325,6 +312,8 @@ local function refreshSoon()
     C_Timer.After(0.4, function() pending = nil; pcall(refresh) end)
 end
 
+function ns.TrackerRefresh() if ns.TrackerInstance() and frame then pcall(refresh) end end
+
 -- turn the tracker on for a dungeon (nil: off and hidden)
 function ns.TrackerSet(instanceID)
     local c = cfg()
@@ -365,8 +354,9 @@ end
 function ns.TrackerSkip()
     local f = frame
     if not (f and f.cur) then return end
-    skipSet()[stepKey(f.cur)] = true
+    ns.SkipStep(f.cur.kind, f.cur.e.q.id)
     refresh()
+    if ns.RefreshMap then pcall(ns.RefreshMap) end -- (the journey view shows it as skipped)
 end
 
 -- /dm tracker: open it for the dungeon you are looking at or standing in, close it when it is open

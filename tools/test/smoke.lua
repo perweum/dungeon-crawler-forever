@@ -549,6 +549,15 @@ do
       try("  real quests " .. id .. " all open", ns.RefreshMap)
       DungeonMapDB.questView = "journey"
       try("  real quests " .. id .. " journey", ns.RefreshMap)
+      try("  real quests " .. id .. " journey with a skipped step", function()
+        local steps = ns.GetQuestJourney(id)
+        if steps and steps[1] then
+          ns.SkipStep(steps[1].kind, steps[1].e.q.id)
+          local ok, err = pcall(ns.RefreshMap)
+          ns.UnskipStep(steps[1].kind, steps[1].e.q.id)
+          assert(ok, err)
+        end
+      end)
       try("  journey steps " .. id, function()
         local steps = ns.GetQuestJourney(id)
         local open = 0
@@ -3137,6 +3146,18 @@ do -- the quest journey: availability and place decide the order (Journey.lua, D
   -- a quest with a giver in the capital of each side: the giver of the player's side (Tabetha's Task: Zul'Farrak)
   ns.devFaction = "A"; assert(ns.QuestById(209, 2861).giver == "Bink", "Alliance: Tabetha's Task starts in Ironforge")
   ns.devFaction = "H"; assert(ns.QuestById(209, 2861).giverZone == "Thunder Bluff", "Horde: Tabetha's Task starts in Thunder Bluff")
+  -- a skipped step: the tracker leaves it out, the journey keeps it (the view shows it dimmed with a Restore button)
+  ns.devFaction = "H"
+  do
+    local before = ns.GetQuestJourney(349)
+    local first = before[1]
+    ns.SkipStep(first.kind, first.e.q.id)
+    assert(ns.StepSkipped(first.kind, first.e.q.id), "a skipped step is remembered")
+    assert(#ns.GetQuestJourney(349) == #before, "the journey keeps a skipped step")
+    for _, s2 in ipairs(ns.TrackerSteps(349)) do assert(not (s2.kind == first.kind and s2.e.q.id == first.e.q.id), "the tracker leaves a skipped step out") end
+    ns.UnskipStep(first.kind, first.e.q.id)
+    assert(not ns.StepSkipped(first.kind, first.e.q.id) and ns.TrackerSteps(349)[1].e.q.id == first.e.q.id, "Restore brings the step back")
+  end
   ns.devFaction = keepFaction
   print("ok   journey order")
 end

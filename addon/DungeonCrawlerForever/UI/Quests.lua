@@ -78,6 +78,12 @@ local function createRow(parent)
     r.share:Hide()
     r.track = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
     r.track:SetScript("OnClick", function(self)
+        if self.restore then -- a skipped journey step: bring it back (the tracker leaves it out the same way)
+            ns.UnskipStep(self.restore.kind, self.restore.id)
+            ns.RefreshMap()
+            if ns.TrackerRefresh then ns.TrackerRefresh() end
+            return
+        end
         local q = self.trackQuest
         if not q then return end
         local on = not ns.IsQuestTracked(q.id)
@@ -86,6 +92,13 @@ local function createRow(parent)
         ns.RefreshMap()
     end)
     r.track:SetScript("OnEnter", function(self)
+        if self.restore then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText("Restore this step")
+            GameTooltip:AddLine("You skipped this step in the quest tracker. It goes back into the journey and the tracker.", 0.9, 0.9, 0.9, true)
+            GameTooltip:Show()
+            return
+        end
         local q = self.trackQuest
         if not q then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -711,23 +724,27 @@ function ui.Update(panel, instanceID, show, wide, S, top)
         local stops, last = {}, nil
         for _, sp in ipairs(ns.GetQuestJourney(instanceID) or {}) do
             if sp.place ~= last then
-                stops[#stops + 1] = { place = sp.place, steps = {} }
+                stops[#stops + 1] = { place = sp.place, steps = {}, open = false }
                 last = sp.place
             end
             local stp = stops[#stops]
+            sp.skipped = ns.StepSkipped(sp.kind, sp.e.q.id) -- (the tracker leaves these out: here they stay, dimmed, with a Restore button)
+            if not sp.skipped then stp.open = true end
             stp.steps[#stp.steps + 1] = sp
         end
+        local curN -- the stop you are on: the first with a step left to do
+        for n, stp in ipairs(stops) do if stp.open then curN = n break end end
         st.stopOpen = st.stopOpen or {}
         for n, stp in ipairs(stops) do
             local key = instanceID .. ":" .. n
             local open = st.stopOpen[key]
-            if open == nil then open = n == 1 end -- the step you are on is open, the rest is closed until you open it
-            local rail = n < #stops and (n == 1 and "solid" or "dotted") or nil
-            local railUp = n > 1 and (n - 1 == 1 and "solid" or "dotted") or nil
-            items[#items + 1] = { head = "stop", n = n, count = #stp.steps, railUp = railUp, stopKey = key, open = open, rail = rail, current = n == 1,
+            if open == nil then open = n == curN end -- the step you are on is open, the rest is closed until you open it
+            local rail = n < #stops and (n == curN and "solid" or "dotted") or nil
+            local railUp = n > 1 and (n - 1 == curN and "solid" or "dotted") or nil
+            items[#items + 1] = { head = "stop", n = n, count = #stp.steps, railUp = railUp, stopKey = key, open = open, rail = rail, current = n == curN,
                 text = format("%d. %s", n, stp.place == ns.JOURNEY_DUNGEON and ("Inside " .. dname) or stp.place), dungeon = stp.place == ns.JOURNEY_DUNGEON }
             if open then
-                for _, sp in ipairs(stp.steps) do items[#items + 1] = { entry = sp.e, action = sp.kind, rail = rail, journeyRow = true } end
+                for _, sp in ipairs(stp.steps) do items[#items + 1] = { entry = sp.e, action = sp.kind, rail = rail, journeyRow = true, skipped = sp.skipped } end
             end
         end
     end
@@ -959,6 +976,19 @@ function ui.Update(panel, instanceID, show, wide, S, top)
                 r.track:SetPoint("RIGHT", r, "RIGHT", right, 0)
                 right = right - 66 * S
             end
+            r.track.restore = nil
+            if it.skipped then
+                r.track.trackQuest, r.track.instance = nil, instanceID
+                r.track.restore = { kind = act, id = e.q.id }
+                r.track:SetNormalFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
+                r.track:SetHighlightFontObject(S > 1 and "GameFontHighlight" or "GameFontHighlightSmall")
+                r.track:SetText("Restore")
+                r.track:SetSize(62 * S, 22 * S)
+                r.track:ClearAllPoints()
+                r.track:SetPoint("RIGHT", r, "RIGHT", right, 0)
+                r.track:Show()
+                right = right - 66 * S
+            end
             r.text:SetPoint("TOPLEFT", r.icon, "TOPRIGHT", 8, 4 * S)
             r.text:SetPoint("RIGHT", r, "RIGHT", right, 0)
             r.sub:SetPoint("BOTTOMLEFT", r.icon, "BOTTOMRIGHT", 8, -4 * S)
@@ -969,7 +999,8 @@ function ui.Update(panel, instanceID, show, wide, S, top)
             if e.attune then prefix = "|cffffd100Key|r " .. prefix end
             if e.isPre then prefix = "|cff66ccffPre|r " .. prefix end
             r.text:SetText(prefix .. title)
-            local grey = done or dim
+            if it.skipped then sub, kind = "Skipped: left out of the tracker too", "locked" end
+            local grey = done or dim or it.skipped
             r.text:SetTextColor(grey and 0.62 or 1, grey and 0.62 or 1, grey and 0.62 or 1)
             local c = SUB_COLOR[kind] or SUB_COLOR.ready
             r.sub:SetText(sub)

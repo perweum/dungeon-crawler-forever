@@ -5,6 +5,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 ## [Unreleased]
 
 ### Fixed
+- **Journey and tracker disagreed on the step you are on:** a step you skipped in the tracker stayed in the journey. The journey now shows skipped steps dimmed, with a **Restore** button, and the current stop is the first one with a step left. Skipping in the tracker updates the journey at once.
 - **Quests with a giver in every capital:** Tabetha's Task and similar class quests (Zul'Farrak, Sunken Temple, Uldaman) sent everyone to the same city, Undercity for the Alliance too. The journey now uses the giver of your own side, the one nearest the dungeon.
 
 ### Improved
