@@ -29,8 +29,8 @@ local function build()
     f.banner:SetTexture(BANNER)
     f.banner:SetTexCoord(0, 1, 0, BANNER_V)
 
-    f.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    f.head:SetPoint("TOPLEFT", f.banner, "BOTTOMLEFT", PAD - 8, -12)
+    f.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f.head:SetPoint("TOPLEFT", f.banner, "BOTTOMLEFT", PAD - 8, -10)
     f.head:SetWidth(WIDTH - 2 * PAD)
     f.head:SetJustifyH("LEFT")
 
@@ -80,14 +80,16 @@ function ns.ShowWhatsNew()
     end
     if InCombatLockdown and InCombatLockdown() then return false end
     if not f then build() end
-    f.head:SetText("Dungeon Crawler Forever has been updated to version " .. log.version .. (log.date ~= "" and ("\n|cff9a9a9a" .. log.date .. "|r") or ""))
+    if f.SetTitle then f:SetTitle("What's new in version " .. log.version) end
+    f.head:SetText(log.date ~= "" and ("|cff9a9a9aReleased " .. log.date .. "|r") or "")
+    f.head:SetShown(log.date ~= "")
     f.body:SetText(lines(log))
     local h = math.max(40, math.ceil(f.body:GetStringHeight() or 100) + 4)
     f.child:SetHeight(h)
     local view = math.min(h, MAX_BODY)
     f.scroll:SetHeight(view)
     f.scroll:SetVerticalScroll(0)
-    f:SetHeight(TITLE_H + BANNER_H + 12 + math.ceil(f.head:GetStringHeight() or 36) + 10 + view + 20 + 26 + 16)
+    f:SetHeight(TITLE_H + BANNER_H + 12 + (f.head:IsShown() and math.ceil(f.head:GetStringHeight() or 14) or 0) + 10 + view + 20 + 26 + 16)
     f:Show()
     return true
 end
