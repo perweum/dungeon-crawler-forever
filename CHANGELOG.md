@@ -6,7 +6,6 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ### Improved
 - **Blackmaw Hold:** two more stairs markers (an up and a down) on its floors.
-- **Blackrock Spire:** one route point now carries its boss name (Urok Doomhowl).
 
 ## [0.4.3] - 2026-11-28
 
