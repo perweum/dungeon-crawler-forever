@@ -3134,6 +3134,9 @@ do -- the quest journey: availability and place decide the order (Journey.lua, D
     if s.kind == "pickup" then lastPick = s.e.q.id end
   end
   assert(lastPick == 7044, "Maraudon: Legends of Maraudon (at the entrance) is the last pickup before the dungeon")
+  -- a quest with a giver in the capital of each side: the giver of the player's side (Tabetha's Task: Zul'Farrak)
+  ns.devFaction = "A"; assert(ns.QuestById(209, 2861).giver == "Bink", "Alliance: Tabetha's Task starts in Ironforge")
+  ns.devFaction = "H"; assert(ns.QuestById(209, 2861).giverZone == "Thunder Bluff", "Horde: Tabetha's Task starts in Thunder Bluff")
   ns.devFaction = keepFaction
   print("ok   journey order")
 end

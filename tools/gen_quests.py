@@ -273,6 +273,42 @@ def main():
 
     def npc_names(ids):
         return sorted({cname[c] for c in ids if cname.get(c)})
+
+    # a quest that every race can take but whose givers stand in the capitals of both sides (Tabetha's Task: Orgrimmar, Undercity, Thunder Bluff,
+    # Stormwind, Ironforge, Darnassus): one giver per side, the one nearest the dungeon's entrance (written as giverAlt / turninAlt, applied by
+    # Quests.lua for the player's faction). The side of an NPC is the capital it stands in.
+    HUBS = {"A": [(0, -8850, 600), (0, -4900, -940), (1, 9950, 2300)], "H": [(1, 1500, -4400), (0, 1650, 300), (1, -1280, 120)]}
+    mapcsv = {int(r["ID"]): r for r in csv.DictReader(open(os.path.join(ROOT, f"data/raw/{build}/Map.csv"), encoding="utf-8"))}
+    def side_of(pos):
+        mp, x, y = pos
+        best = None
+        for side, hubs in HUBS.items():
+            for hm, hx, hy in hubs:
+                d = ((x - hx) ** 2 + (y - hy) ** 2) ** 0.5
+                if hm == mp and d < 900 and (best is None or d < best[0]):
+                    best = (d, side)
+        return best[1] if best else None
+    def entrance_dist(m, pos):
+        r = mapcsv.get(m)
+        if not r or not r["CorpseMapID"].lstrip("-").isdigit() or int(r["CorpseMapID"]) != pos[0]:
+            return 1e9
+        return ((pos[1] - float(r["Corpse_0"])) ** 2 + (pos[2] - float(r["Corpse_1"])) ** 2) ** 0.5
+    def side_alternatives(cs, m):
+        by_side = {}
+        names = {}
+        for c in sorted(cs):
+            if cname.get(c) and spos.get(c):
+                names.setdefault(cname[c], c)
+        for n in sorted(names):
+            pos = spos[names[n]][0]
+            side, loc = side_of(pos), locate([pos])
+            if side and loc:
+                d = entrance_dist(m, pos)
+                if side not in by_side or d < by_side[side][0]:
+                    by_side[side] = (d, n, loc)
+        if len(by_side) < 2:
+            return None
+        return {side: (n, loc) for side, (d, n, loc) in by_side.items()}
     def row_for(e, m, where):
         v = Q[e]
         r = dict(id=e, name=v["title"], level=v["lvl"], min=v["min"], faction=faction_of(v["races"]), where=where)
@@ -295,6 +331,9 @@ def main():
                 if loc[1] is not None:
                     r[key[0] + "x"], r[key[0] + "y"] = loc[1], loc[2]
                     r[key[0] + "map"] = loc[3]
+            alts = side_alternatives(cs, m) if (cs and not r.get("faction")) else None
+            if alts:
+                r[key + "Alt"] = {side: {key: n, key + "Zone": l[0], key[0] + "x": l[1], key[0] + "y": l[2], key[0] + "map": l[3]} for side, (n, l) in alts.items()}
         return r
 
     rows = collections.defaultdict(dict)   # dungeon -> id -> row
@@ -413,6 +452,18 @@ def main():
                 if k in ("gx", "gy", "tx", "ty"): f.append(f"{k} = {r[k]:.1f}")
                 elif k in ("gmap", "tmap"): f.append(f"{k} = {r[k]}")
                 else: f.append(f"{k} = {lua_str(r[k])}")
+            for k, fields in (("giverAlt", ("giver", "giverZone", "gx", "gy", "gmap")), ("turninAlt", ("turnin", "turninZone", "tx", "ty", "tmap"))):
+                if r.get(k):
+                    sides = []
+                    for side in ("H", "A"):
+                        a = r[k][side]
+                        parts = []
+                        for fk in fields:
+                            v = a.get(fk)
+                            if v is None or v == "": continue
+                            parts.append(f"{fk} = {v:.1f}" if fk[1:] in ("x", "y") and len(fk) == 2 else (f"{fk} = {v}" if fk.endswith("map") else f"{fk} = {lua_str(v)}"))
+                        sides.append(f"{side} = {{ " + ", ".join(parts) + " }")
+                    f.append(f"{k} = {{ " + ", ".join(sides) + " }")
             if r.get("objective"): f.append(f"objective = {lua_str(r['objective'])}")
             if r.get("pre"): f.append("pre = true")
             if r.get("unlocks"): f.append("unlocks = {" + ", ".join(str(x) for x in r["unlocks"]) + "}")

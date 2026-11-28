@@ -18,11 +18,33 @@ function ns.QuestTitle(q)
     return q.name or ("Quest " .. q.id)
 end
 
+-- A quest every race can take whose givers stand in the capitals of both sides has one giver per side in the data (giverAlt / turninAlt, from
+-- tools/gen_quests.py): the row takes the fields of the player's side, once per faction (the dev view of the other faction changes it again).
+local ALT_FIELDS = { giverAlt = { "giver", "giverZone", "gx", "gy", "gmap" }, turninAlt = { "turnin", "turninZone", "tx", "ty", "tmap" } }
+local altFor
+local function applyAlternatives(faction)
+    if not faction or altFor == faction then return end
+    altFor = faction
+    for _, list in pairs(ns.QuestData or {}) do
+        for _, q in ipairs(list) do
+            for key, fields in pairs(ALT_FIELDS) do
+                local alt = q[key] and q[key][faction]
+                if alt then for _, f in ipairs(fields) do q[f] = alt[f] end end
+            end
+        end
+    end
+end
+
 local function playerFaction()
-    if ns.devFaction then return ns.devFaction end -- (set only by Dev.lua, which is not in the release)
-    local f = safe(UnitFactionGroup, "player")
-    if f == "Horde" then return "H" end
-    if f == "Alliance" then return "A" end
+    local f
+    if ns.devFaction then -- (set only by Dev.lua, which is not in the release)
+        f = ns.devFaction
+    else
+        local g = safe(UnitFactionGroup, "player")
+        if g == "Horde" then f = "H" elseif g == "Alliance" then f = "A" end
+    end
+    applyAlternatives(f)
+    return f
 end
 
 -- class quests (Data: class = bitmask, bit = 2^(classID - 1)): shown only to that class
@@ -90,6 +112,7 @@ function ns.QuestIsDone(id) return isDone(id) end
 function ns.QuestIsActive(id) return isActive(id) end
 -- the quest with this id in this dungeon's data
 function ns.QuestById(instanceID, id)
+    playerFaction() -- (the row has the giver of this character's side)
     for _, q in ipairs(ns.QuestData and ns.QuestData[instanceID] or {}) do if q.id == id then return q end end
 end
 
