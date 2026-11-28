@@ -4,7 +4,10 @@
 local _, ns = ...
 
 local WIDTH, PAD, TITLE_H = 480, 18, 26
-local MAX_BODY = 300
+local MAX_BODY = 260
+local BANNER = "Interface\\AddOns\\DungeonCrawlerForever\\Art\\welcome-banner" -- the welcome window's banner (1024x512, the top 338 rows)
+local BANNER_V = 0.6602
+local BANNER_H = math.floor((WIDTH - 16) * 661 / 2000 + 0.5)
 local GOLD = "|cffffd100"
 local f
 
@@ -15,13 +18,21 @@ end
 local function build()
     f = ns.NewWindow("DungeonMapWhatsNew")
     f:SetWidth(WIDTH)
-    f:SetPoint("CENTER", 0, 80)
+    f:SetPoint("CENTER", 0, 60)
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:SetClampedToScreen(true)
     if f.SetTitle then f:SetTitle("What's new") end
 
+    f.banner = f:CreateTexture(nil, "ARTWORK")
+    f.banner:SetSize(WIDTH - 16, BANNER_H)
+    f.banner:SetPoint("TOP", 0, -TITLE_H)
+    f.banner:SetTexture(BANNER)
+    f.banner:SetTexCoord(0, 1, 0, BANNER_V)
+
     f.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    f.head:SetPoint("TOPLEFT", PAD, -(TITLE_H + 14))
+    f.head:SetPoint("TOPLEFT", f.banner, "BOTTOMLEFT", PAD - 8, -12)
+    f.head:SetWidth(WIDTH - 2 * PAD)
+    f.head:SetJustifyH("LEFT")
 
     f.scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
     f.scroll:SetPoint("TOPLEFT", f.head, "BOTTOMLEFT", 0, -10)
@@ -69,14 +80,14 @@ function ns.ShowWhatsNew()
     end
     if InCombatLockdown and InCombatLockdown() then return false end
     if not f then build() end
-    f.head:SetText("Version " .. log.version .. (log.date ~= "" and ("  |cff9a9a9a" .. log.date .. "|r") or ""))
+    f.head:SetText("Dungeon Crawler Forever has been updated to version " .. log.version .. (log.date ~= "" and ("\n|cff9a9a9a" .. log.date .. "|r") or ""))
     f.body:SetText(lines(log))
     local h = math.max(40, math.ceil(f.body:GetStringHeight() or 100) + 4)
     f.child:SetHeight(h)
     local view = math.min(h, MAX_BODY)
     f.scroll:SetHeight(view)
     f.scroll:SetVerticalScroll(0)
-    f:SetHeight(TITLE_H + 14 + 22 + 10 + view + 20 + 26 + 16)
+    f:SetHeight(TITLE_H + BANNER_H + 12 + math.ceil(f.head:GetStringHeight() or 36) + 10 + view + 20 + 26 + 16)
     f:Show()
     return true
 end
