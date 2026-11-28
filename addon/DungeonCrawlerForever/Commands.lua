@@ -80,6 +80,8 @@ SlashCmdList.DUNGEONMAP = function(msg)
         ns.OpenKeybindings()
     elseif msg == "welcome" or msg == "help me" then
         ns.ShowWelcome()
+    elseif msg == "whatsnew" or msg == "changelog" or msg == "new" then
+        if ns.ShowWhatsNew then ns.ShowWhatsNew() end
     elseif msg == "config" or msg == "options" then
         ns.OpenOptions()
     elseif msg == "auto" then

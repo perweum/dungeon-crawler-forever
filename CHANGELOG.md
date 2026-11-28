@@ -4,6 +4,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Added
+- **What's new:** after an update, a small window lists what changed in the new version, once. **Great news** closes it, **Don't show me this again** turns it off for good. Reopen it any time with `/dm whatsnew`, and switch it on or off on the first options page. A new player does not see it for the version they installed.
+
 ### Fixed
 - **Controller popup navigation:** D-pad chooses a control, the confirm button activates it, and Back closes the welcome, sharing and earlier-runs confirmation windows. Sharing choices require navigation first. Popup actions no longer open a closed world map through the unsafe controller path; use the assigned map/journal key or minimap button.
 - **Combat stats:** capture the starting totals before combat and updates after combat ends, when the client makes the meter readable. Earlier-sample fallbacks are labelled incomplete. Pending dungeon verification.

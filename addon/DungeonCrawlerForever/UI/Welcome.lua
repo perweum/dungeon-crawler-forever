@@ -61,9 +61,11 @@ local function build()
     f.minimapCheck = cb
     f.journalButton = button("Open the journal", 140, "BOTTOMLEFT", PAD - 2, function()
         f:Hide()
-        if ns.ControllerEnabled and ns.ControllerEnabled() then
-            ns.Print("Open the Journal with its assigned key or minimap button. Use Set a key to assign one.")
-            return -- opening the world map from this insecure handler taints the game's controller bindings
+        local pad = (ns.ControllerEnabled and ns.ControllerEnabled()) or ns.padInput
+        if pad then
+            -- opening the world map from this insecure handler taints the game's controller bindings: say how to open it instead
+            ns.Print("To use the addon with a controller, set a key for the Journal first: click Set a key in the welcome window (/dm welcome), or use the minimap button.")
+            return
         end
         ns.ShowJournal()
     end)

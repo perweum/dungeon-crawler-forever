@@ -65,6 +65,7 @@ local DEFAULTS = {
     showJournalButton = true, -- the Journal button at the right end of the world map's navigation bar
     showSharingStatus = true, -- the green "Sharing On" dot next to it (grey when your runs are private, yellow while the sharing question is open)
     welcomed = false,     -- the first-run welcome window has been shown
+    hideWhatsNew = false, -- "Don't show me this again" in the What's new window (UI/WhatsNew.lua); seenVersion = the version whose changes were shown
     showClassicRaids = true, -- raids whose Forever status is unconfirmed ("classic data")
     greyDefeated = true,
     announceKills = true, -- print the fight time in chat when a boss is defeated
@@ -397,6 +398,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         DungeonMapDB = DungeonMapDB or {}
         -- 0.3.6: the minimap button is on for a new player (the welcome window shows its checkbox) and off for one who already had the addon
         if DungeonMapDB.showMinimapButton == nil then DungeonMapDB.showMinimapButton = not DungeonMapDB.welcomed end
+        if ns.WhatsNewInit then ns.WhatsNewInit() end -- (before the defaults: needs to see a player who has never been welcomed)
         applyDefaults(DungeonMapDB)
         if ns.RunsMigrate then pcall(ns.RunsMigrate) end -- runs on an old route version that RouteAliases.lua still accepts
         DungeonMapDB.taintFirst, DungeonMapDB.taintScan, DungeonMapDB.stageDiag = nil, nil, nil -- (diagnostic leftovers of the controller work)
@@ -436,6 +438,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         C_Timer.After(1, autoOpen)
         C_Timer.After(5, function() if ns.MaybeWelcome then pcall(ns.MaybeWelcome) end end)
         C_Timer.After(9, function() if ns.MaybeIntro then pcall(ns.MaybeIntro) end end)
+        C_Timer.After(14, function() if ns.MaybeWhatsNew then pcall(ns.MaybeWhatsNew) end end)
         C_Timer.After(3, function() if ns.CommsRetryNow then pcall(ns.CommsRetryNow) end end) -- messages the game would not take inside the instance
         C_Timer.After(25, function() if ns.CommsLogin then pcall(ns.CommsLogin) end end) -- ask the guild for their runs (once the sharing question is answered)
         C_Timer.After(3, ns.NotifyUnknown)

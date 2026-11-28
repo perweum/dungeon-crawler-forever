@@ -8,7 +8,7 @@ local function loadAddonFile(path)
   local chunk, err = _G.load(src, "@" .. path); assert(chunk, err)
   return chunk("DungeonCrawlerForever", ns)
 end
-local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
+local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
 for _, p in ipairs(order) do loadAddonFile("addon/DungeonCrawlerForever/" .. p) end
 
 -- the route versions as shipped (D-073 guard below): taken now, before any test edits routes
@@ -3098,6 +3098,36 @@ do -- the journal: a card per dungeon / raid, search, tabs, a card opens the map
   assert(not ns.JournalShown(), "HideJournal")
   ns.HideView()
   print("ok   journal")
+end
+do -- what's new: once per version after an update, not for a new player, switched off by "Don't show me this again"
+  assert(ns.Changelog and ns.Changelog.sections and #ns.Changelog.sections > 0, "Data/Changelog.lua has the changes (run tools/gen_changelog.py)")
+  local ver = ns.Changelog.version
+  local oldAddOns, oldInInstance = _G.C_AddOns, _G.IsInInstance
+  _G.IsInInstance = function() return false end
+  if _G.DungeonMapRunDone then _G.DungeonMapRunDone:Hide() end
+  _G.C_AddOns = { GetAddOnMetadata = function() return ver end }
+  local db = DungeonMapDB
+  local was = { db.welcomed, db.seenVersion, db.hideWhatsNew }
+  db.welcomed, db.seenVersion, db.hideWhatsNew = false, nil, false
+  ns.WhatsNewInit()
+  assert(db.seenVersion == ver, "a new player is not shown the changelog of the version just installed")
+  db.welcomed, db.seenVersion = true, "0.0.1"
+  ns.MaybeWhatsNew()
+  assert(DungeonMapWhatsNew and DungeonMapWhatsNew.__shown and db.seenVersion == ver, "shown after an update")
+  DungeonMapWhatsNew:Hide()
+  ns.MaybeWhatsNew()
+  assert(not DungeonMapWhatsNew.__shown, "only once per version")
+  db.seenVersion = "0.0.1"
+  DungeonMapWhatsNew.never:GetScript("OnClick")()
+  assert(db.hideWhatsNew and not DungeonMapWhatsNew.__shown, "Don't show me this again switches it off")
+  db.seenVersion = "0.0.1"
+  ns.MaybeWhatsNew()
+  assert(not DungeonMapWhatsNew.__shown, "and it stays off")
+  assert(ns.ShowWhatsNew() and DungeonMapWhatsNew.__shown, "/dm whatsnew still shows it")
+  DungeonMapWhatsNew:Hide()
+  db.welcomed, db.seenVersion, db.hideWhatsNew = was[1], was[2], was[3]
+  _G.C_AddOns, _G.IsInInstance = oldAddOns, oldInInstance
+  print("ok   whatsnew")
 end
 do -- first run: the welcome window shows once
   DungeonMapDB.welcomed = false

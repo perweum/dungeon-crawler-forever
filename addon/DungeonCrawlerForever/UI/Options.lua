@@ -90,6 +90,9 @@ function ns.RegisterOptions()
             "Opens the game's keybindings: Dungeon Crawler Forever is under AddOns. Also /dm keys.")
         home.button("The welcome window shown the first time", "Show welcome", function() if ns.ShowWelcome then ns.ShowWelcome() end end,
             "Shows the introduction again: how to open the maps and the journal. Also /dm welcome.")
+        home.button("The list of changes shown after an update", "Show what's new", function() if ns.ShowWhatsNew then ns.ShowWhatsNew() end end,
+            "Shows what changed in this version. Also /dm whatsnew. Turn the automatic window off with the box below.")
+        home.checkbox("hideWhatsNew", "Do not show what's new after an update", "The window that lists the changes once after each update. Also the Don't show me this again button on it.", false)
         home.section("Help improve the maps")
         home.button("Boss positions and portraits you recorded in game", "Share my recordings", function() ns.ShowReport() end,
             "Shows a short text to copy and paste into an issue on GitHub, so what you recorded (/dm dev, then /dm edit) reaches the maps. Also /dm report.")
@@ -200,6 +203,8 @@ function ns.CaptureKey(action, title)
         f:SetSize(340, 140)
         f:SetPoint("CENTER", 0, 120)
         f:SetFrameStrata("FULLSCREEN_DIALOG")
+        f:SetToplevel(true)
+        f:SetFrameLevel(500) -- above the welcome window it is opened from (same strata)
         if f.SetTitle then f:SetTitle("Set a key") end
         f.text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         f.text:SetPoint("TOPLEFT", 16, -40)

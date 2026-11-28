@@ -466,10 +466,24 @@ end
 function ns.ControllerPopup(f, controls)
     ns.ControllerDismiss(f)
     local selected
+    -- the same gold border as the journal's focus ring (driver.ring)
+    local ring = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    ring:SetBackdrop({edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12})
+    ring:SetBackdropBorderColor(1,0.82,0,1)
+    ring:SetFrameLevel(f:GetFrameLevel() + 20)
+    ring:EnableMouse(false)
+    ring:Hide()
     local function selectButton(b)
         if selected and selected.UnlockHighlight then selected:UnlockHighlight() end
         selected = b
-        if selected and selected.LockHighlight then selected:LockHighlight() end
+        ring:Hide()
+        if selected then
+            if selected.LockHighlight then selected:LockHighlight() end
+            ring:ClearAllPoints()
+            ring:SetPoint("TOPLEFT", selected, "TOPLEFT", -3, 3)
+            ring:SetPoint("BOTTOMRIGHT", selected, "BOTTOMRIGHT", 3, -3)
+            ring:Show()
+        end
     end
     local function choices()
         local out = {}
@@ -497,6 +511,7 @@ function ns.ControllerPopup(f, controls)
             self:SetPropagateKeyboardInput(true)
             return
         end
+        if type(key) == "string" and key:sub(1, 3) == "PAD" then ns.padInput = true end -- (a controller is in use, whatever the UI mode says)
         local cancel = key == "ESCAPE" or key == (GAMEPAD_FACE_RIGHT or "PAD2")
         local dir = directions[key]
         local accept = key == (GAMEPAD_FACE_BOTTOM or "PAD1")

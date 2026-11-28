@@ -19,3 +19,5 @@ instanceMapID,boss,itemID,forever,note
 3039,Trash,287012,0,"maintainer 2026-11-11 (trash drops)"
 3039,Trash,287013,0,"maintainer 2026-11-11 (trash drops)"
 3039,Trash,287014,0,"maintainer 2026-11-11 (trash drops)"
+3039,Tunk,267137,0,"maintainer 2026-11-28: Tunk drops the Krol'dok Moulding quest item (Horde quest 94973; item id from Data/QuestSources.lua)"
+3039,Tunk,267138,0,"maintainer 2026-11-28: Tunk drops the Krol'dok Moulding quest item (Alliance quest 94980; item id from Data/QuestSources.lua)"

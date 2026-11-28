@@ -29,7 +29,7 @@ local function frame(kind,parent,x,y,w,h)
     function f:SetVerticalScroll(v) self.scroll=v end
     function f:CreateFontString() return frame('FontString',self) end
     function f:CreateTexture() return frame('Texture',self) end
-    for _,name in ipairs({'LockHighlight','UnlockHighlight','SetFrameStrata','ClearAllPoints','SetPoint','SetBackdrop','SetBackdropBorderColor','EnableMouse','RegisterEvent','EnableKeyboard','SetSize','SetWidth','SetColorTexture','SetAtlas','SetTexCoord','SetVertexColor'}) do f[name]=function() end end
+    for _,name in ipairs({'SetFrameLevel','SetToplevel','LockHighlight','UnlockHighlight','SetFrameStrata','ClearAllPoints','SetPoint','SetBackdrop','SetBackdropBorderColor','EnableMouse','RegisterEvent','EnableKeyboard','SetSize','SetWidth','SetColorTexture','SetAtlas','SetTexCoord','SetVertexColor'}) do f[name]=function() end end
     return f
 end
 UIParent=frame('Frame')
