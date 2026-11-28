@@ -8,7 +8,7 @@ local function loadAddonFile(path)
   local chunk, err = _G.load(src, "@" .. path); assert(chunk, err)
   return chunk("DungeonCrawlerForever", ns)
 end
-local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
+local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/ZoneWorld.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "Journey.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
 for _, p in ipairs(order) do loadAddonFile("addon/DungeonCrawlerForever/" .. p) end
 
 -- the route versions as shipped (D-073 guard below): taken now, before any test edits routes
@@ -3098,6 +3098,44 @@ do -- the journal: a card per dungeon / raid, search, tabs, a card opens the map
   assert(not ns.JournalShown(), "HideJournal")
   ns.HideView()
   print("ok   journal")
+end
+do -- the quest journey: availability and place decide the order (Journey.lua, D-084)
+  local keepFaction = ns.devFaction
+  for _, f in ipairs({ "H", "A" }) do
+    ns.devFaction = f
+    for id, qs in pairs(ns.QuestData) do
+      local steps = ns.GetQuestJourney(id)
+      if steps then
+        local pos = {}
+        for i, s in ipairs(steps) do pos[s.kind .. s.e.q.id] = i end
+        for i, s in ipairs(steps) do
+          local q = s.e.q
+          local label = ns.Dungeons[id].name .. " (" .. f .. ") " .. q.name
+          if s.kind == "handin" and pos["pickup" .. q.id] then assert(pos["pickup" .. q.id] < i, "a hand-in comes after its pickup: " .. label) end
+          if s.kind == "pickup" and q.prereq then
+            local need = pos["handin" .. q.prereq] or pos["dungeon" .. q.prereq]
+            if need then assert(need < i, "a pickup comes after the quest it needs: " .. label) end
+          end
+          if s.kind == "pickup" then assert(not (q.where == "inside" or q.where == "item") or s.place == ns.JOURNEY_DUNGEON, "a quest started inside is not picked up outside: " .. label) end
+        end
+      end
+    end
+  end
+  -- Maraudon (Horde): each place is visited once before the dungeon, and the giver by the entrance (Legends of Maraudon) is the last pickup
+  ns.devFaction = "H"
+  local steps = ns.GetQuestJourney(349)
+  local seen, last, lastPick = {}, nil, nil
+  for _, s in ipairs(steps) do
+    if s.kind == "dungeon" then break end
+    if s.place ~= last then
+      assert(not seen[s.place], "Maraudon: " .. tostring(s.place) .. " is visited twice before the dungeon")
+      seen[s.place] = true; last = s.place
+    end
+    if s.kind == "pickup" then lastPick = s.e.q.id end
+  end
+  assert(lastPick == 7044, "Maraudon: Legends of Maraudon (at the entrance) is the last pickup before the dungeon")
+  ns.devFaction = keepFaction
+  print("ok   journey order")
 end
 do -- what's new: once per version after an update, not for a new player, switched off by "Don't show me this again"
   assert(ns.Changelog and ns.Changelog.sections and #ns.Changelog.sections > 0, "Data/Changelog.lua has the changes (run tools/gen_changelog.py)")

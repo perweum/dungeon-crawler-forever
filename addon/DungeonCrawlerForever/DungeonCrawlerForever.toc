@@ -32,6 +32,7 @@ Data\Combined.lua
 Data\Routes.lua
 Data\ClearTimes.lua
 Data\Journal.lua
+Data\ZoneWorld.lua
 Data\Changelog.lua
 
 Core.lua
@@ -41,6 +42,7 @@ RouteAliases.lua
 Runs.lua
 Comms.lua
 Quests.lua
+Journey.lua
 ClearTimes.lua
 UI\Controller.lua
 UI\Opener.lua

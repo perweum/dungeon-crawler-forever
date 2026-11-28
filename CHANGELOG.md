@@ -5,6 +5,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 ## [Unreleased]
 
 ### Improved
+- **Quest journey order:** the journey now plans the walk, not just the list. Every stop has a place in the world, so you visit each zone once instead of crossing back and forth (Orgrimmar, Desolace, Mulgore and back again), the questgiver standing by the dungeon entrance (Legends of Maraudon) is the last stop before you go in, and the hand-ins after the dungeon start with the ones next to the entrance. Quests that start inside the dungeon (dropped items, NPCs in it) are no longer sent to an "Unknown place", and the quests inside follow the order of the bosses. On average the walk is about half as long as before.
 - **Blackmaw Hold:** two more stairs markers (an up and a down) on its floors.
 
 ## [0.4.3] - 2026-11-28

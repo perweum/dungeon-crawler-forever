@@ -114,6 +114,7 @@ def main():
     else:
         print("\n(boss abilities and dungeon quests not regenerated: pass --cdb <classic-db.sql> to refresh Data/Abilities.lua and Data/Quests.lua)")
         run(PY, os.path.join(ROOT, "tools/gen_clear_times.py"))  # clear-time ranges from the committed draft
+    run(PY, os.path.join(ROOT, "tools/gen_zoneworld.py"))  # after Entrances/Quests: where the zones are, for the quest journey's order
     run(PY, os.path.join(ROOT, "tools/coverage.py"))
     after = snapshot()
     print("\n===== WHAT CHANGED (needs a human) =====")
