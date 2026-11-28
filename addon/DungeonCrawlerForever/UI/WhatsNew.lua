@@ -25,6 +25,7 @@ local function build()
 
     f.scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
     f.scroll:SetPoint("TOPLEFT", f.head, "BOTTOMLEFT", 0, -10)
+    f.scroll:SetWidth(WIDTH - 2 * PAD - 26) -- (a scroll frame needs a width of its own; the bar sits in the 26 px to its right)
     f.child = CreateFrame("Frame", nil, f.scroll)
     f.child:SetSize(WIDTH - 2 * PAD - 26, 10)
     f.scroll:SetScrollChild(f.child)
@@ -91,13 +92,13 @@ function ns.MaybeWhatsNew()
         or (_G.DungeonMapWelcomeFrame and _G.DungeonMapWelcomeFrame:IsShown())
         or (_G.DungeonMapRunDone and _G.DungeonMapRunDone:IsShown())
         or (_G.DungeonMapKeyCapture and _G.DungeonMapKeyCapture:IsShown())
+        or (_G.DungeonMapShareConfirm and _G.DungeonMapShareConfirm:IsShown())
     if blocked then
         tries = tries + 1
         if tries < 10 then C_Timer.After(20, ns.MaybeWhatsNew) end
         return
     end
-    db.seenVersion = v
-    ns.ShowWhatsNew()
+    if ns.ShowWhatsNew() then db.seenVersion = v end
 end
 
 -- the first login with the addon: nothing to show for the version that was just installed

@@ -4,10 +4,18 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-11-28
+
 ### Added
 - **What's new:** after an update, a small window lists what changed in the new version, once. **Great news** closes it, **Don't show me this again** turns it off for good. Reopen it any time with `/dm whatsnew`, and switch it on or off on the first options page. A new player does not see it for the version they installed.
 
+### Improved
+- **Controller focus on popups:** the button you have selected in the welcome, sharing and confirmation windows now has the same gold border as the Journal.
+- **Set a key:** the window now sits on top of the welcome window instead of behind it.
+
 ### Fixed
+- **Tunk:** now lists the Krol'dok Moulding quest item he drops (Horde and Alliance versions).
+- **Welcome window with a controller:** "Open the journal" now tells you to set a key for the Journal (or use the minimap button) instead of closing silently.
 - **Controller popup navigation:** D-pad chooses a control, the confirm button activates it, and Back closes the welcome, sharing and earlier-runs confirmation windows. Sharing choices require navigation first. Popup actions no longer open a closed world map through the unsafe controller path; use the assigned map/journal key or minimap button.
 - **Combat stats:** capture the starting totals before combat and updates after combat ends, when the client makes the meter readable. Earlier-sample fallbacks are labelled incomplete. Pending dungeon verification.
 - **First-use sharing question:** retry after the welcome window closes or combat ends instead of skipping the prompt.
