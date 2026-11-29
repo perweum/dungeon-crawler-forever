@@ -6,3 +6,5 @@ instanceMapID,name,how,note
 
 3039,Tunk,"Optional: only for the Krol'dok Moulding quest","maintainer, 2026-11-25: he drops the Krol'dok Moulding that starts the quest; you do not have to kill him for the dungeon"
 209,Sergeant Bly,"Free him from his cage to start the event: waves of Sandfury trolls attack up the stairs, then Nekrum and Sezz'ziz wait below. He turns hostile as soon as Nekrum and Sezz'ziz are down (both factions). Optional: run past him","maintainer, 2026-11-25: skipped by running away, not needed for the highscore; the other prisoners have no loot"
+349,Maraudos,"Optional: only for the Gem of the Fourth Khan (The Pariah's Instructions)","maintainer, 2026-11-29: the Khans are optional NPCs that drop the gems for the Amulet of Union; you do not have to kill them for the dungeon"
+349,Veng,"Optional: only for the Gem of the Fifth Khan (The Pariah's Instructions)","maintainer, 2026-11-29: see Maraudos"

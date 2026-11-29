@@ -288,8 +288,8 @@ ns.Dungeons = {
     { id = 426, name = "Landslide", diff = 0, order = 4000, floor = 281, x = 0.4085, y = 0.4877, portrait = 607684 },
     { id = 428, name = "Rotgrip", diff = 0, order = 6000, floor = 281, x = 0.4139, y = 0.8176, portrait = 607761 },
     { id = 429, name = "Princess Theradras", diff = 0, order = 7000, floor = 281, x = 0.2582, y = 0.7889, portrait = 607747 },
-    { id = 953491, name = "Maraudos", diff = 0, order = 1200, floor = 280, x = 0.5075, y = 0.5233, display = 9441 },
-    { id = 953492, name = "Veng", diff = 0, order = 500, floor = 280, x = 0.4746, y = 0.1884, display = 9418 },
+    { id = 953491, name = "Maraudos", diff = 0, order = 1200, floor = 280, x = 0.5075, y = 0.5233, optional = true, how = "Optional: only for the Gem of the Fourth Khan (The Pariah's Instructions)", display = 9441 },
+    { id = 953492, name = "Veng", diff = 0, order = 500, floor = 280, x = 0.4746, y = 0.1884, optional = true, how = "Optional: only for the Gem of the Fifth Khan (The Pariah's Instructions)", display = 9418 },
   } },
   [389] = { name = "Ragefire Chasm", raid = false, hasArt = true, minLevel = 10, avail = 13, recMin = 13, recMax = 18, bosses = {
     { id = 2732, name = "Oggleflint", diff = 0, order = 0, floor = 213, x = 0.5652, y = 0.3816, display = 11611 },

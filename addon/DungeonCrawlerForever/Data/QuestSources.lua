@@ -98,9 +98,11 @@ ns.QuestSources = {
   },
   [349] = {
     ["Lord Vyletongue"] = { { q = 7044, item = 17703, kind = "drop" } },
+    ["Maraudos"] = { { q = 7067, item = 17764, kind = "drop" } },
     ["Noxxion"] = { { q = 7044, item = 17702, kind = "drop" } },
     ["Princess Theradras"] = { { q = 7064, kind = "kill" }, { q = 7065, kind = "kill" } },
     ["Trash"] = { { q = 7028, item = 17684, kind = "drop", mobs = "Barbed Lasher, Cavern Lurker, Cavern Shambler, Celebrian Dryad" }, { q = 7028, item = 17684, kind = "drop", mobs = "random drop from many mobs" } },
+    ["Veng"] = { { q = 7067, item = 17765, kind = "drop" } },
   },
   [389] = {
     ["Bazzalan"] = { { q = 5728, kind = "kill" } },
