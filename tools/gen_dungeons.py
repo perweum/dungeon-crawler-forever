@@ -323,7 +323,10 @@ def main():
             row = dict(row, recMinLevel="60", recMaxLevel="60")  # classic raids: level 60 content
         mn = row.get("minEnterLevel") or minlvl.get(mid)
         if mn: extra += f", minLevel = {int(float(mn))}"
-        if avail_levels.get(str(mid)): extra += f", avail = {avail_levels[str(mid)]}"   # the game's own Dungeon Finder level ("Available"; data/manual/avail_levels.csv)
+        if avail_levels.get(str(mid)):
+            # the game's own Dungeon Finder level ("Available"; data/manual/avail_levels.csv), but never below the level the game needs to zone in (Razorfen Kraul:
+            # Dungeon Finder 24, entry 25; Razorfen Downs 34 / 35): you cannot enter before that, so it is not "available"
+            extra += f", avail = {max(avail_levels[str(mid)], int(float(mn)) if mn else 0)}"
         if row.get("recMinLevel") and row.get("recMaxLevel"):
             extra += f", recMin = {int(float(row['recMinLevel']))}, recMax = {int(float(row['recMaxLevel']))}"
         if status.get(mid) == "classic":

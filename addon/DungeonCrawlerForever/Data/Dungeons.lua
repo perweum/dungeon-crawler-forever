@@ -43,7 +43,7 @@ ns.Dungeons = {
     { id = 592, name = "Mutanus the Devourer", diff = 0, order = 7000, floor = 800431, x = 0.3435, y = 0.1424, how = "Defeat the four Leaders of the Fang, then escort the Disciple of Naralex and defend him during the ritual", portrait = 607721 },
     { id = 950431, name = "Deviate Faerie Dragon", diff = 0, order = 9500, floor = 800431, x = 0.6740, y = 0.3625, display = 1267 },
   } },
-  [47] = { name = "Razorfen Kraul", raid = false, hasArt = true, minLevel = 25, avail = 24, recMin = 28, recMax = 33, bosses = {
+  [47] = { name = "Razorfen Kraul", raid = false, hasArt = true, minLevel = 25, avail = 25, recMin = 28, recMax = 33, bosses = {
     { id = 2773, name = "Roogug", diff = 0, order = 0, floor = 301, x = 0.8643, y = 0.3849, portrait = 607760 },
     { id = 2774, name = "Aggem Thorncurse", diff = 0, order = 1000, floor = 301, x = 0.8019, y = 0.5164, display = 6097 },
     { id = 2775, name = "Death Speaker Jargba", diff = 0, order = 2000, floor = 301, x = 0.8730, y = 0.4221, display = 4644 },
@@ -129,7 +129,7 @@ ns.Dungeons = {
     { id = 951091, name = "Ogom the Wretched", diff = 0, order = 7100, floor = 801091, x = 0.7515, y = 0.4550, display = 6709 },
     { id = 961091, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
-  [129] = { name = "Razorfen Downs", raid = false, hasArt = true, minLevel = 35, avail = 34, recMin = 36, recMax = 43, bosses = {
+  [129] = { name = "Razorfen Downs", raid = false, hasArt = true, minLevel = 35, avail = 35, recMin = 36, recMax = 43, bosses = {
     { id = 2780, name = "Tuten'kash", diff = 0, order = 0, floor = 300, x = 0.5943, y = 0.3402, how = "Ring the gong in the spider cavern three times", display = 7845 },
     { id = 2781, name = "Plaguemaw the Rotting", diff = 0, order = 1000, floor = 300, x = 0.4858, y = 0.2108, how = "Speak to Belnistrasz and protect him through the waves", display = 6124 },
     { id = 2782, name = "Mordresh Fire Eye", diff = 0, order = 2000, floor = 300, x = 0.8607, y = 0.4672, portrait = 607718 },

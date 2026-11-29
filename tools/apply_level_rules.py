@@ -69,6 +69,10 @@ def main():
     ip = os.path.join(ROOT, "data/manual/dungeon_info.csv")
     irows = list(csv.DictReader(open(ip, encoding="utf-8")))
     ifields = list(irows[0].keys())
+    for r in irows:  # Available is never below the level the game needs to zone in (Razorfen Kraul: Dungeon Finder 24, entry 25), as in gen_dungeons.py
+        inst_ = int(r["instanceMapID"]) if r["instanceMapID"] else None
+        if inst_ in avail and r["minEnterLevel"]:
+            avail[inst_] = max(avail[inst_], int(float(r["minEnterLevel"])))
     wp = os.path.join(ROOT, "data/manual/wings.csv")
     wrows = list(csv.DictReader(open(wp, encoding="utf-8")))
     wfields = list(wrows[0].keys())

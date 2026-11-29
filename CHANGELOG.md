@@ -5,6 +5,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 ## [Unreleased]
 
 ### Fixed
+- **Dungeon levels:** Razorfen Kraul and Razorfen Downs said you could enter one level too early (24 and 34). The game lets you in at 25 and 35, which is now what Available shows.
 - **Quest tracker steps made no sense:** a quest you have finished now says "Hand in X" with who and where, instead of sending you back inside the dungeon. A quest you are still on says what is left ("0/1 Princess Theradras slain"), and a hand-in for one you have not finished says "Finish X, then hand in".
 
 ### Improved
