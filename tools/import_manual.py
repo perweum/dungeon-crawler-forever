@@ -223,6 +223,25 @@ def main():
         for i_, r in enumerate(rrows): first.setdefault((r["instanceMapID"], r["wing"], r["route"]), i_)
         for r in sorted(rrows, key=lambda r: (int(r["instanceMapID"]), int(r["wing"]), r["route"] != "", first[(r["instanceMapID"], r["wing"], r["route"])], int(r["seq"]))): w.writerow(r)
     print(f"{len(rrows)} route points in {rout} ({nroutes} routes from the saved variables)")
+    # where quest objectives were done (DungeonMapDB.questWhere, the addon's recorder) -> data/manual/quest_objectives.csv (questID,objective,where,note)
+    qop = os.path.join(ROOT, "data/manual/quest_objectives.csv")
+    QF = ["questID", "objective", "where", "note"]
+    qrows = {}
+    if os.path.exists(qop):
+        for r in csv.DictReader(open(qop, encoding="utf-8")):
+            qrows[(r["questID"], r["objective"])] = {k: r.get(k, "") for k in QF}
+    qnew = 0
+    for qid, objs in ((db["questWhere"] or {}).items() if db else []):
+        for name, where in objs.items():
+            key = (str(int(qid)), str(name))
+            if key not in qrows or qrows[key]["where"] != where:
+                qnew += 1
+            qrows[key] = {"questID": key[0], "objective": key[1], "where": where, "note": "recorded in game"}
+    with open(qop, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=QF)
+        w.writeheader()
+        for k in sorted(qrows, key=lambda k: (int(k[0]), k[1])): w.writerow(qrows[k])
+    print(f"{len(qrows)} quest objectives in {qop} ({qnew} new/changed)")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["instanceMapID", "uiMapID", "name", "x", "y"])

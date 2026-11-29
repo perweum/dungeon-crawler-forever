@@ -231,17 +231,40 @@ local function improve(acts, start, finish)
     return best
 end
 
--- Is the part of the quest that is done inside the dungeon finished? The quest is ready to hand in, or (a quest with a part outside too) the log objective the
--- data names as the part inside (insideKey: "Vial of Earth Song Water") is done. Only for a quest in your log.
+-- Is the part of the quest that is done inside the dungeon finished? The quest is ready to hand in, or (a quest with a part outside too) every log objective the
+-- data names as a part inside (insideKey: "Vial of Earth Song Water") is done. Only for a quest in your log.
+local function insideKeys(q)
+    local k = q.insideKey
+    if type(k) == "string" then return { k } end
+    return k
+end
 function ns.QuestInsideDone(q, progress)
     progress = progress or ns.QuestProgress(q.id)
     if progress.ready then return true end
-    if q.insideKey then
+    local keys = insideKeys(q)
+    if not keys then return false end
+    for _, key in ipairs(keys) do
+        local ok = false
         for _, o in ipairs(progress.objectives) do
-            if o.done and o.text:find(q.insideKey, 1, true) then return true end
+            if o.done and o.text:find(key, 1, true) then ok = true break end
+        end
+        if not ok then return false end
+    end
+    return true
+end
+-- the objectives still open inside the dungeon, as text ("0/1 Vial of Earth Song Water"), or nil when the data does not say which are inside
+function ns.QuestInsideLeft(q, progress)
+    local keys = insideKeys(q)
+    if not keys then return nil end
+    local out = {}
+    for _, o in ipairs((progress or ns.QuestProgress(q.id)).objectives) do
+        if not o.done then
+            for _, key in ipairs(keys) do
+                if o.text:find(key, 1, true) then out[#out + 1] = o.text break end
+            end
         end
     end
-    return false
+    return #out > 0 and table.concat(out, ", ") or nil
 end
 
 function ns.GetQuestJourney(instanceID)

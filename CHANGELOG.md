@@ -8,6 +8,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 - **Quest tracker steps made no sense:** a quest you have finished now says "Hand in X" with who and where, instead of sending you back inside the dungeon. A quest you are still on says what is left ("0/1 Princess Theradras slain"), and a hand-in for one you have not finished says "Finish X, then hand in".
 
 ### Improved
+- **Quests with a part inside and a part outside:** the tracker splits them into one step inside the dungeon and one outside, and the step inside is done as soon as its objective is. It now works for Leaders of the Fang, Find the Gems, Three Kings of Flame, Rig Wars and other classic quests, and for Rot and Regret.
 - **Rot and Regret:** the tracker now says what to do inside (collect the Vial of Earth Song Water) and what to do outside (extinguish Woodwyrd, then hand in). Once you have the vial, the step inside is done.
 - **Restore skipped steps:** `/dm unskip` brings back every step you skipped.
 - **Maraudon:** a second quest item marker, where to loot the crystal for An'she's Radiance. <!--minor-->

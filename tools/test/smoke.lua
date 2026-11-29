@@ -3176,6 +3176,31 @@ do -- the quest journey: availability and place decide the order (Journey.lua, D
     assert(seen["dungeon93404"], "without the vial the step inside stays")
     _G.C_QuestLog = oldQL
   end
+  -- the objectives recorder: an objective that turns done while you are in the dungeon is "in", one done elsewhere is "out"; one already done when first seen is not recorded
+  do
+    ns.devFaction = "H"
+    local oldQL, oldInst = _G.C_QuestLog, ns.GetCurrentInstance
+    local objs = { { text = "0/1 Vial of Earth Song Water", finished = false }, { text = "0/1 Woodwyrd extinguished", finished = true } }
+    _G.C_QuestLog = { IsOnQuest = function(id) return id == 93404 end, IsQuestFlaggedCompleted = function() return false end, IsComplete = function() return false end,
+      GetQuestObjectives = function() return objs end, GetTitleForQuestID = function() return nil end }
+    DungeonMapDB.questWhere = nil
+    ns.GetCurrentInstance = function() return 349 end
+    ns.QuestObjectivesRecord() -- the first sighting: the baseline
+    assert(DungeonMapDB.questWhere == nil, "nothing is recorded for what was already done")
+    objs[1].finished = true; objs[1].text = "1/1 Vial of Earth Song Water"
+    ns.QuestObjectivesRecord()
+    assert(DungeonMapDB.questWhere[93404]["Vial of Earth Song Water"] == "in", "done inside the dungeon is recorded as in")
+    ns.GetCurrentInstance = function() return nil end
+    objs[2].finished = false; ns.QuestObjectivesRecord(); objs[2].finished = true
+    ns.QuestObjectivesRecord()
+    assert(DungeonMapDB.questWhere[93404]["Woodwyrd extinguished"] == "out", "done elsewhere is recorded as out")
+    local q = ns.QuestById(349, 93404)
+    assert(ns.QuestInsideLeft(q, ns.QuestProgress(93404)) == nil, "nothing left inside once the vial is done")
+    objs[1].finished = false; objs[1].text = "0/1 Vial of Earth Song Water"
+    assert(ns.QuestInsideLeft(q, ns.QuestProgress(93404)) == "0/1 Vial of Earth Song Water", "what is left inside is named")
+    DungeonMapDB.questWhere = nil
+    _G.C_QuestLog, ns.GetCurrentInstance = oldQL, oldInst
+  end
   -- a skipped step: the tracker leaves it out, the journey keeps it (the view shows it dimmed with a Restore button)
   ns.devFaction = "H"
   do

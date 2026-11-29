@@ -514,3 +514,47 @@ function ns.TrackedQuests()
     table.sort(out, function(a, b) return a.q.id < b.q.id end)
     return out
 end
+
+-- ---- Recorder: where objectives get done ----
+-- When an objective of one of our dungeon quests turns done while we watch, the addon notes whether you were inside that dungeon at that moment
+-- (DungeonMapDB.questWhere[questID][objective] = "in" | "out", the first sighting counts). tools/import_manual.py turns it into
+-- data/manual/quest_objectives.csv and tools/gen_quests.py splits a quest with both kinds into a step inside and a step outside. Nothing is sent anywhere.
+local watched = {}  -- [questID][objective] = done, as last seen this session (an objective already done at login is not recorded: where it was done is unknown)
+local instsOf        -- [questID] = { [instanceID] = true }
+local function objectiveName(text)
+    return ((text or ""):gsub("%s*%d+%s*/%s*%d+%s*", " "):gsub("%s+slain$", ""):gsub("^%s+", ""):gsub("[%s:]+$", ""))
+end
+function ns.QuestObjectivesRecord()
+    if not DungeonMapDB then return end
+    if not instsOf then
+        instsOf = {}
+        for inst, list in pairs(ns.QuestData or {}) do
+            for _, q in ipairs(list) do instsOf[q.id] = instsOf[q.id] or {}; instsOf[q.id][inst] = true end
+        end
+    end
+    local here = ns.GetCurrentInstance and ns.GetCurrentInstance()
+    for id, insts in pairs(instsOf) do
+        if isActive(id) then
+            local seen = watched[id] or {}
+            watched[id] = seen
+            for _, o in ipairs(ns.QuestProgress(id).objectives) do
+                local n = objectiveName(o.text)
+                if n ~= "" then
+                    if seen[n] == false and o.done then
+                        DungeonMapDB.questWhere = DungeonMapDB.questWhere or {}
+                        local rec = DungeonMapDB.questWhere[id] or {}
+                        DungeonMapDB.questWhere[id] = rec
+                        if rec[n] == nil then rec[n] = (here and insts[here]) and "in" or "out" end
+                    end
+                    seen[n] = o.done and true or false
+                end
+            end
+        end
+    end
+end
+local recordPending
+function ns.QuestObjectivesRecordSoon()
+    if recordPending or not (C_Timer and C_Timer.After) then return end
+    recordPending = true
+    C_Timer.After(1, function() recordPending = nil; pcall(ns.QuestObjectivesRecord) end)
+end

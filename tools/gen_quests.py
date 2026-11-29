@@ -151,6 +151,7 @@ def main():
             for c in loot2c.get(int(r[lc["entry"]]), ()):
                 qdrop[int(r[lc["item"]])].add(c)
     ic, ir = tab("item_template")
+    iname = {int(r[ic["entry"]]): r[ic["name"]] or "" for r in ir}
     iclass = {int(r[ic["entry"]]): int(r[ic["class"]] or 0) for r in ir if "key" in (r[ic["name"]] or "").lower()}  # key-class items named "... Key"
     areas = collections.defaultdict(set)
     for r in csv.DictReader(open(os.path.join(ROOT, f"data/raw/{build}/AreaTable.csv"), encoding="utf-8")):
@@ -309,12 +310,34 @@ def main():
         if len(by_side) < 2:
             return None
         return {side: (n, loc) for side, (d, n, loc) in by_side.items()}
+    def objective_split(e, m):
+        """The quest's required kills / objects / items: names of the ones that are only inside dungeon m, and of the others (-> insideKey / outside)."""
+        v = Q[e]
+        ins, outs = [], []
+        def add(lst, kind, name):
+            if name and (kind, name) not in lst: lst.append((kind, name))
+        for c in v["kill"]:
+            if c > 0: add(ins if inside_only(spawn.get(c, set()), m) else outs, "kill", cname.get(c))
+            elif c < 0: add(ins if inside_only(gspawn.get(-c, set()), m) else outs, "use", goname.get(-c))
+        for it in v["items"]:
+            if it: add(ins if (it in qdrop and inside_only(maps_of(qdrop[it]), m)) else outs, "get", iname.get(it))
+        return ins, outs
+    def outside_text(outs):
+        parts = []
+        for verb, word in (("get", "Collect"), ("kill", "Kill"), ("use", "Use")):
+            names = [n for k, n in outs if k == verb][:3]
+            if names: parts.append(word + " " + ", ".join(names))
+        return "; ".join(parts)[:80]
     def row_for(e, m, where):
         v = Q[e]
         r = dict(id=e, name=v["title"], level=v["lvl"], min=v["min"], faction=faction_of(v["races"]), where=where)
         rm = v["races"] & 0xFF  # classic races only (Human 1, Orc 2, Dwarf 4, Night Elf 8, Undead 16, Tauren 32, Gnome 64, Troll 128)
         if rm not in (0, 178, 77, 255) and not v["classes"]: r["race"] = rm  # narrower than a whole faction (for example "not Undead"): the addon hides the quest from the others (not for class quests: Forever may allow more races to a class than 1.12 did)
         if v["classes"]: r["class"] = v["classes"]  # class bitmask (Warrior 1, Paladin 2, Hunter 4, Rogue 8, Priest 16, Shaman 64, Mage 128, Warlock 256, Druid 1024)
+        ins, outs = objective_split(e, m)
+        if ins and outs:  # a part inside the dungeon and a part elsewhere: the tracker splits the steps (Quests.lua: insideKey, outside)
+            r["insideKey"] = [n for _, n in ins]
+            r["outside"] = outside_text(outs)
         g, t = npc_names(giverC.get(e, ())), npc_names(endC.get(e, ()))
         if g: r["giver"] = g[0]
         if t: r["turnin"] = t[0]
@@ -396,7 +419,7 @@ def main():
             tz = o.get("turninZone") or ""
             tmid = zone_id.get(tz) or zone_id.get(tz.split(",")[0].strip())
             if tmid: o["tmap"] = tmid
-        if (r.get("insidekey") or "").strip(): o["insideKey"] = r["insidekey"].strip()   # the quest log objective that is the part inside ("Vial of Earth Song Water"): done = the step inside is done
+        if (r.get("insidekey") or "").strip(): o["insideKey"] = [x.strip() for x in r["insidekey"].split("|") if x.strip()]   # the quest log objective that is the part inside ("Vial of Earth Song Water"): done = the step inside is done
         if (r.get("outside") or "").strip(): o["outside"] = r["outside"].strip()   # what to do outside before the hand-in ("Extinguish Woodwyrd"), for a quest with a part inside and a part outside
         if (r.get("objective") or "").strip(): o["objective"] = r["objective"].strip()   # what to do in this dungeon (a quest with objectives in several)
         if r["prereq"].strip().isdigit(): o["prereq"] = int(r["prereq"])
@@ -419,6 +442,20 @@ def main():
         rows[m][q] = o
         stats[m]["manual"] += 1
 
+    # data/manual/quest_objectives.csv (questID,objective,where,note): objectives seen completing in game, inside the dungeon or outside (the addon's recorder,
+    # tools/import_manual.py); a quest with both gets its steps split, unless its row already says how
+    qo_path = os.path.join(ROOT, "data/manual/quest_objectives.csv")
+    if os.path.exists(qo_path):
+        rec = collections.defaultdict(lambda: {"in": [], "out": []})
+        for r in csv.DictReader(open(qo_path, encoding="utf-8")):
+            if r["questID"].strip() and r["objective"].strip() and r["where"] in ("in", "out"):
+                rec[int(r["questID"])][r["where"]].append(r["objective"].strip())
+        for m in rows:
+            for e, r in rows[m].items():
+                d = rec.get(e)
+                if d and d["in"] and d["out"] and not r.get("insideKey"):
+                    r["insideKey"] = d["in"]
+                    if not r.get("outside"): r["outside"] = "Finish: " + ", ".join(d["out"][:3])
     # data/manual/quest_overrides.csv (questID,field,value,source): values the game has and CMaNGOS (vanilla 1.12) does not, set on the generated rows
     ov_path = os.path.join(ROOT, "data/manual/quest_overrides.csv")
     if os.path.exists(ov_path):
@@ -468,7 +505,7 @@ def main():
                     f.append(f"{k} = {{ " + ", ".join(sides) + " }")
             if r.get("objective"): f.append(f"objective = {lua_str(r['objective'])}")
             if r.get("outside"): f.append(f"outside = {lua_str(r['outside'])}")
-            if r.get("insideKey"): f.append(f"insideKey = {lua_str(r['insideKey'])}")
+            if r.get("insideKey"): f.append("insideKey = { " + ", ".join(lua_str(x) for x in r["insideKey"]) + " }")
             if r.get("pre"): f.append("pre = true")
             if r.get("unlocks"): f.append("unlocks = {" + ", ".join(str(x) for x in r["unlocks"]) + "}")
             if r.get("prereq"): f.append(f"prereq = {r['prereq']}")

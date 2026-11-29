@@ -438,6 +438,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         C_Timer.After(1, autoOpen)
         C_Timer.After(5, function() if ns.MaybeWelcome then pcall(ns.MaybeWelcome) end end)
         C_Timer.After(9, function() if ns.MaybeIntro then pcall(ns.MaybeIntro) end end)
+        C_Timer.After(6, function() if ns.QuestObjectivesRecord then pcall(ns.QuestObjectivesRecord) end end) -- the baseline of the objectives recorder (Quests.lua)
         C_Timer.After(14, function() if ns.MaybeWhatsNew then pcall(ns.MaybeWhatsNew) end end)
         C_Timer.After(3, function() if ns.CommsRetryNow then pcall(ns.CommsRetryNow) end end) -- messages the game would not take inside the instance
         C_Timer.After(25, function() if ns.CommsLogin then pcall(ns.CommsLogin) end end) -- ask the guild for their runs (once the sharing question is answered)
@@ -478,6 +479,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         pcall(onSystemMessage, a)
     elseif event == "QUEST_TURNED_IN" or event == "QUEST_ACCEPTED" or event == "QUEST_REMOVED" or event == "QUEST_WATCH_UPDATE" or event == "UNIT_QUEST_LOG_CHANGED" or event == "PLAYER_LEVEL_UP" or event == "GROUP_ROSTER_UPDATE" then
         if event == "GROUP_ROSTER_UPDATE" and ns.CommsRoster then pcall(ns.CommsRoster) end
+        if (event == "QUEST_WATCH_UPDATE" or event == "UNIT_QUEST_LOG_CHANGED" or event == "QUEST_ACCEPTED") and ns.QuestObjectivesRecordSoon then ns.QuestObjectivesRecordSoon() end
         -- the Quests list shows completed / in-log state, level requirements and Share buttons (in a group): redraw it when they change
         if ns.ViewShown and ns.ViewShown() and ns.GetState().tab == "quests" then C_Timer.After(0.3, function() ns.RefreshMap() end) end
         -- the quest badges on bosses and loot (UI/View.lua) follow what is in the log

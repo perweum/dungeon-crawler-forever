@@ -41,7 +41,7 @@ local function stepText(s, instanceID)
         end
         local detail -- the part inside, when the data says what it is (Rot and Regret: the vial), else what the quest log says is left ("0/1 Princess Theradras slain")
         if q.objective then detail = q.objective
-        elseif progress then detail = ns.QuestActiveText(q.id)
+        elseif progress then detail = ns.QuestInsideLeft(q, progress) or ns.QuestActiveText(q.id)
         else detail = ns.QuestWhere(q) end
         return format("In %s: |cffffd100%s|r", dname, title), detail
     elseif s.kind == "handin" then
