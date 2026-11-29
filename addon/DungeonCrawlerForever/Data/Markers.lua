@@ -77,7 +77,7 @@ ns.Markers = {
   },
   [349] = {
     [280] = { { kind = "entrance", x = 0.6239, y = 0.2824 }, { kind = "entrance", x = 0.7662, y = 0.6543 }, { kind = "left", x = 0.1479, y = 0.5882 } },
-    [281] = { { kind = "left", x = 0.2995, y = 0.0736 }, { kind = "questend", x = 0.2448, y = 0.1440, quest = 7044 }, { kind = "questend", x = 0.2448, y = 0.1440, quest = 7046 }, { kind = "questitem", x = 0.4625, y = 0.8094, label = "Collect from water spout", quest = 93404 } },
+    [281] = { { kind = "left", x = 0.2995, y = 0.0736 }, { kind = "questend", x = 0.2448, y = 0.1440, quest = 7044 }, { kind = "questend", x = 0.2448, y = 0.1440, quest = 7046 }, { kind = "questitem", x = 0.4190, y = 0.4748, label = "Loot crystal", quest = 96776 }, { kind = "questitem", x = 0.4625, y = 0.8094, label = "Collect from water spout", quest = 93404 } },
   },
   [389] = {
     [213] = { { kind = "entrance", x = 0.6120, y = 0.0724 }, { kind = "questend", x = 0.5810, y = 0.3811, quest = 5722 }, { kind = "queststart", x = 0.5810, y = 0.3811, quest = 5724 } },

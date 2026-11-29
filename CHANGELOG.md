@@ -5,6 +5,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 ## [Unreleased]
 
 ### Improved
+- **Maraudon:** a second quest item marker, where to loot the crystal for An'she's Radiance.
 - **Zul'Farrak route:** after the stair event the route goes straight to Chief Ukorz Sandscalp and Ruuzlu, and Hydromancer Velratha is the last stop, so you no longer run down to him and back up. Existing Zul'Farrak times stay on the board.
 
 ## [0.4.4] - 2026-11-29
