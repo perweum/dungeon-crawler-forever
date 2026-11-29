@@ -907,10 +907,12 @@ function ui.Update(panel, instanceID, show, wide, S, top)
                 elseif act == "handin" then
                     local t = q.turnin and (q.turnin .. (q.turninZone and (", " .. q.turninZone) or "")) or (q.giver and ("back to " .. q.giver) or "the quest giver")
                     local prog = e.status == "active" and ns.QuestActiveText(q.id)
-                    if prog and prog ~= "Ready to turn in" then sub, kind = prog .. " - then hand in: " .. t, "active"
+                    if q.outside and prog ~= "Ready to turn in" then sub, kind = q.outside .. ", then hand in: " .. t, e.status == "active" and "active" or "ready"
+                    elseif prog and prog ~= "Ready to turn in" then sub, kind = prog .. " - then hand in: " .. t, "active"
                     else sub, kind = "Hand in: " .. t, e.status == "active" and "active" or "ready" end
                 else
-                    if e.status == "active" then sub, kind = ns.QuestActiveText(q.id), "active"
+                    if q.objective and e.status == "active" then sub, kind = q.objective, "active"
+                    elseif e.status == "active" then sub, kind = ns.QuestActiveText(q.id), "active"
                     elseif q.objective then sub, kind = q.objective, "ready"
                     elseif q.where == "inside" or q.where == "item" then sub, kind = ns.QuestWhere(q), "ready"
                     else sub, kind = "Complete it in the dungeon", "ready" end

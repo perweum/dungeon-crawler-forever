@@ -39,12 +39,16 @@ local function stepText(s, instanceID)
         if progress and progress.ready then -- finished, and handed in inside the dungeon
             return format("Hand in |cffffd100%s|r", title), who(q.turnin, nil) and (who(q.turnin, nil) .. " (in " .. dname .. ")") or ("in " .. dname)
         end
-        local detail
-        if progress then detail = ns.QuestActiveText(q.id) -- "0/1 Princess Theradras slain"
-        else detail = q.objective or ns.QuestWhere(q) end
+        local detail -- the part inside, when the data says what it is (Rot and Regret: the vial), else what the quest log says is left ("0/1 Princess Theradras slain")
+        if q.objective then detail = q.objective
+        elseif progress then detail = ns.QuestActiveText(q.id)
+        else detail = ns.QuestWhere(q) end
         return format("In %s: |cffffd100%s|r", dname, title), detail
     elseif s.kind == "handin" then
         local where = who(q.turnin, q.turninZone) or who(q.giver, q.giverZone)
+        if q.outside and not (progress and progress.ready) then -- a part of the quest is done outside (Rot and Regret: extinguish Woodwyrd), then it is handed in
+            return format("%s, then hand in |cffffd100%s|r", q.outside, title), where
+        end
         if progress and not progress.ready then -- you are not done with it yet
             local left = ns.QuestActiveText(q.id)
             return format("Finish |cffffd100%s|r, then hand in", title), (left and left ~= "In your quest log" and (left .. "\n") or "") .. "Hand in: " .. (where or "the quest giver")

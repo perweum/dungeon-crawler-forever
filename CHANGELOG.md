@@ -8,6 +8,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 - **Quest tracker steps made no sense:** a quest you have finished now says "Hand in X" with who and where, instead of sending you back inside the dungeon. A quest you are still on says what is left ("0/1 Princess Theradras slain"), and a hand-in for one you have not finished says "Finish X, then hand in".
 
 ### Improved
+- **Rot and Regret:** the tracker now says what to do inside (collect the Vial of Earth Song Water) and what to do outside (extinguish Woodwyrd, then hand in).
 - **Restore skipped steps:** `/dm unskip` brings back every step you skipped.
 - **Maraudon:** a second quest item marker, where to loot the crystal for An'she's Radiance. <!--minor-->
 - **Zul'Farrak route:** after the stair event the route goes straight to Chief Ukorz Sandscalp and Ruuzlu, and Hydromancer Velratha is the last stop, so you no longer run down to him and back up. Existing Zul'Farrak times stay on the board.
