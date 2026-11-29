@@ -405,7 +405,11 @@ function ns.GetQuestJourney(instanceID)
         end
         inDungeon = ordered
     end
-    for _, e in ipairs(inDungeon) do steps[#steps + 1] = { kind = "dungeon", place = DUNGEON, e = e } end
+    for _, e in ipairs(inDungeon) do
+        -- a quest you have finished (ready to hand in) that is handed in outside has nothing left to do inside: only its hand-in is a step
+        local finished = e.status == "active" and not endsInside(e.q) and ns.QuestProgress(e.q.id).ready
+        if not finished then steps[#steps + 1] = { kind = "dungeon", place = DUNGEON, e = e } end
+    end
     here = entrance
 
     -- after it: hand in what is handed in outside (a hand-in with no zone is done inside the dungeon: no trip afterwards), then what that unlocks
@@ -469,3 +473,9 @@ end
 function ns.StepSkipped(kind, id) return DungeonMapDB ~= nil and skipSet()[kind .. id] == true end
 function ns.SkipStep(kind, id) skipSet()[kind .. id] = true end
 function ns.UnskipStep(kind, id) skipSet()[kind .. id] = nil end
+function ns.ClearSkippedSteps() -- every skipped step of this character
+    local n = 0
+    local set = skipSet()
+    for k in pairs(set) do set[k] = nil; n = n + 1 end
+    return n
+end

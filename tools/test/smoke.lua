@@ -3146,6 +3146,20 @@ do -- the quest journey: availability and place decide the order (Journey.lua, D
   -- a quest with a giver in the capital of each side: the giver of the player's side (Tabetha's Task: Zul'Farrak)
   ns.devFaction = "A"; assert(ns.QuestById(209, 2861).giver == "Bink", "Alliance: Tabetha's Task starts in Ironforge")
   ns.devFaction = "H"; assert(ns.QuestById(209, 2861).giverZone == "Thunder Bluff", "Horde: Tabetha's Task starts in Thunder Bluff")
+  -- a finished quest that is handed in outside (Seed of Life: Keeper Remulos, Moonglade) is only a hand-in step; one you are still on stays a step inside
+  do
+    ns.devFaction = "H"
+    local oldQL = _G.C_QuestLog
+    local ready = { [7066] = true }
+    _G.C_QuestLog = { IsOnQuest = function(id) return id == 7066 or id == 7029 end, IsQuestFlaggedCompleted = function() return false end,
+      IsComplete = function(id) return ready[id] == true end, GetQuestObjectives = function() return {} end, GetTitleForQuestID = function() return nil end }
+    local steps = ns.GetQuestJourney(349)
+    local seen = {}
+    for _, st in ipairs(steps) do seen[st.kind .. st.e.q.id] = true end
+    assert(not seen["dungeon7066"] and seen["handin7066"], "a finished quest has only its hand-in left")
+    assert(seen["dungeon7029"] and seen["handin7029"], "a quest you are still on keeps its step inside the dungeon")
+    _G.C_QuestLog = oldQL
+  end
   -- a skipped step: the tracker leaves it out, the journey keeps it (the view shows it dimmed with a Restore button)
   ns.devFaction = "H"
   do

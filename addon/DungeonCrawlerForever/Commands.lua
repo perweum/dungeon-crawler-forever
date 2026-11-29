@@ -104,6 +104,11 @@ SlashCmdList.DUNGEONMAP = function(msg)
             ns.Print("Demo mode on (" .. ns.demo.mode .. "): fake players on the highscore for screenshots. Not saved, never shared. /dm demo off or /reload clears it. Modes: low (you are far down, shows your pinned row), mid, top (you lead).")
         end
         if ns.RefreshMap then ns.RefreshMap() end
+    elseif msg == "unskip" then
+        local n = ns.ClearSkippedSteps()
+        ns.Print(n > 0 and format("%d skipped quest steps are back in the journey and the tracker.", n) or "No quest steps were skipped.")
+        if ns.TrackerRefresh then ns.TrackerRefresh() end
+        if ns.RefreshMap then ns.RefreshMap() end
     elseif msg == "tracker" then
         if ns.TrackerCommand then ns.TrackerCommand() end
     elseif msg == "questlog" then

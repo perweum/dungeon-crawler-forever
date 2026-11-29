@@ -26,21 +26,32 @@ function ns.TrackerSteps(instanceID)
 end
 
 local function stepText(s, instanceID)
-    local q = s.e.q
+    local q, e = s.e.q, s.e
     local title = ns.QuestTitle(q)
     local dname = ns.Dungeons[instanceID] and ns.Dungeons[instanceID].name or "the dungeon"
+    local progress = e.status == "active" and ns.QuestProgress(q.id) or nil -- the game's own state of the quest: what is left, or ready to hand in
+    local function who(name, zoneText)
+        local n = name and name ~= "" and name or nil
+        local z = zoneText and ns.JourneyZone(zoneText) or nil
+        return n and (z and (n .. ", " .. z) or n) or z
+    end
     if s.kind == "dungeon" then
-        return format("In %s: |cffffd100%s|r", dname, title), q.objective
+        if progress and progress.ready then -- finished, and handed in inside the dungeon
+            return format("Hand in |cffffd100%s|r", title), who(q.turnin, nil) and (who(q.turnin, nil) .. " (in " .. dname .. ")") or ("in " .. dname)
+        end
+        local detail
+        if progress then detail = ns.QuestActiveText(q.id) -- "0/1 Princess Theradras slain"
+        else detail = q.objective or ns.QuestWhere(q) end
+        return format("In %s: |cffffd100%s|r", dname, title), detail
     elseif s.kind == "handin" then
-        local who = q.turnin and q.turnin ~= "" and q.turnin or nil
-        local zone = q.turninZone and ns.JourneyZone(q.turninZone) or nil
-        local where = who and (zone and (who .. ", " .. zone) or who) or zone
+        local where = who(q.turnin, q.turninZone) or who(q.giver, q.giverZone)
+        if progress and not progress.ready then -- you are not done with it yet
+            local left = ns.QuestActiveText(q.id)
+            return format("Finish |cffffd100%s|r, then hand in", title), (left and left ~= "In your quest log" and (left .. "\n") or "") .. "Hand in: " .. (where or "the quest giver")
+        end
         return format("Hand in |cffffd100%s|r", title), where
     end
-    local who = q.giver and q.giver ~= "" and q.giver or nil
-    local zone = q.giverZone and ns.JourneyZone(q.giverZone) or nil
-    local where = who and (zone and (who .. ", " .. zone) or who) or zone
-    return format("Pick up |cffffd100%s|r", title), where
+    return format("Pick up |cffffd100%s|r", title), who(q.giver, q.giverZone)
 end
 
 -- where the step is on a zone map: uiMapID, x, y (percent) or nil
