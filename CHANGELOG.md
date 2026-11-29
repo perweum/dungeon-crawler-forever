@@ -4,14 +4,16 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-11-29
+
 ### Fixed
 - **Dungeon levels:** Razorfen Kraul and Razorfen Downs said you could enter one level too early (24 and 34). The game lets you in at 25 and 35, which is now what Available shows.
 - **Quest tracker steps made no sense:** a quest you have finished now says "Hand in X" with who and where, instead of sending you back inside the dungeon. A quest you are still on says what is left ("0/1 Princess Theradras slain"), and a hand-in for one you have not finished says "Finish X, then hand in".
 
 ### Improved
 - **Quests with a part inside and a part outside:** the tracker splits them into one step inside the dungeon and one outside, and the step inside is done as soon as its objective is. It now works for Leaders of the Fang, Find the Gems, Three Kings of Flame, Rig Wars and other classic quests, and for Rot and Regret.
-- **Rot and Regret:** the tracker now says what to do inside (collect the Vial of Earth Song Water) and what to do outside (extinguish Woodwyrd, then hand in). Once you have the vial, the step inside is done.
-- **Restore skipped steps:** `/dm unskip` brings back every step you skipped.
+- **Rot and Regret:** the tracker now says what to do inside (collect the Vial of Earth Song Water) and what to do outside (extinguish Woodwyrd, then hand in). Once you have the vial, the step inside is done. <!--minor-->
+- **Restore skipped steps:** `/dm unskip` brings back every step you skipped. <!--minor-->
 - **Maraudon:** a second quest item marker, where to loot the crystal for An'she's Radiance. <!--minor-->
 - **Zul'Farrak route:** after the stair event the route goes straight to Chief Ukorz Sandscalp and Ruuzlu, and Hydromancer Velratha is the last stop, so you no longer run down to him and back up. Existing Zul'Farrak times stay on the board.
 
