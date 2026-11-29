@@ -3160,6 +3160,22 @@ do -- the quest journey: availability and place decide the order (Journey.lua, D
     assert(seen["dungeon7029"] and seen["handin7029"], "a quest you are still on keeps its step inside the dungeon")
     _G.C_QuestLog = oldQL
   end
+  -- Rot and Regret: with the vial in the log the part inside is done, the part outside (Woodwyrd) is what is left
+  do
+    ns.devFaction = "H"
+    local oldQL = _G.C_QuestLog
+    _G.C_QuestLog = { IsOnQuest = function(id) return id == 93404 end, IsQuestFlaggedCompleted = function() return false end, IsComplete = function() return false end,
+      GetQuestObjectives = function(id) return { { text = "1/1 Vial of Earth Song Water", finished = true }, { text = "0/1 Woodwyrd extinguished", finished = false } } end,
+      GetTitleForQuestID = function() return nil end }
+    local seen = {}
+    for _, st in ipairs(ns.GetQuestJourney(349)) do seen[st.kind .. st.e.q.id] = true end
+    assert(not seen["dungeon93404"] and seen["handin93404"], "with the vial the part inside is done, the part outside is left")
+    _G.C_QuestLog.GetQuestObjectives = function() return { { text = "0/1 Vial of Earth Song Water", finished = false }, { text = "0/1 Woodwyrd extinguished", finished = false } } end
+    seen = {}
+    for _, st in ipairs(ns.GetQuestJourney(349)) do seen[st.kind .. st.e.q.id] = true end
+    assert(seen["dungeon93404"], "without the vial the step inside stays")
+    _G.C_QuestLog = oldQL
+  end
   -- a skipped step: the tracker leaves it out, the journey keeps it (the view shows it dimmed with a Restore button)
   ns.devFaction = "H"
   do

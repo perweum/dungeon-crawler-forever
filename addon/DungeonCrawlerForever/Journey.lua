@@ -231,6 +231,19 @@ local function improve(acts, start, finish)
     return best
 end
 
+-- Is the part of the quest that is done inside the dungeon finished? The quest is ready to hand in, or (a quest with a part outside too) the log objective the
+-- data names as the part inside (insideKey: "Vial of Earth Song Water") is done. Only for a quest in your log.
+function ns.QuestInsideDone(q, progress)
+    progress = progress or ns.QuestProgress(q.id)
+    if progress.ready then return true end
+    if q.insideKey then
+        for _, o in ipairs(progress.objectives) do
+            if o.done and o.text:find(q.insideKey, 1, true) then return true end
+        end
+    end
+    return false
+end
+
 function ns.GetQuestJourney(instanceID)
     local list = ns.GetQuestEntries(instanceID)
     if not list then return nil end
@@ -407,7 +420,7 @@ function ns.GetQuestJourney(instanceID)
     end
     for _, e in ipairs(inDungeon) do
         -- a quest you have finished (ready to hand in) that is handed in outside has nothing left to do inside: only its hand-in is a step
-        local finished = e.status == "active" and not endsInside(e.q) and ns.QuestProgress(e.q.id).ready
+        local finished = e.status == "active" and not endsInside(e.q) and ns.QuestInsideDone(e.q)
         if not finished then steps[#steps + 1] = { kind = "dungeon", place = DUNGEON, e = e } end
     end
     here = entrance

@@ -396,6 +396,7 @@ def main():
             tz = o.get("turninZone") or ""
             tmid = zone_id.get(tz) or zone_id.get(tz.split(",")[0].strip())
             if tmid: o["tmap"] = tmid
+        if (r.get("insidekey") or "").strip(): o["insideKey"] = r["insidekey"].strip()   # the quest log objective that is the part inside ("Vial of Earth Song Water"): done = the step inside is done
         if (r.get("outside") or "").strip(): o["outside"] = r["outside"].strip()   # what to do outside before the hand-in ("Extinguish Woodwyrd"), for a quest with a part inside and a part outside
         if (r.get("objective") or "").strip(): o["objective"] = r["objective"].strip()   # what to do in this dungeon (a quest with objectives in several)
         if r["prereq"].strip().isdigit(): o["prereq"] = int(r["prereq"])
@@ -467,6 +468,7 @@ def main():
                     f.append(f"{k} = {{ " + ", ".join(sides) + " }")
             if r.get("objective"): f.append(f"objective = {lua_str(r['objective'])}")
             if r.get("outside"): f.append(f"outside = {lua_str(r['outside'])}")
+            if r.get("insideKey"): f.append(f"insideKey = {lua_str(r['insideKey'])}")
             if r.get("pre"): f.append("pre = true")
             if r.get("unlocks"): f.append("unlocks = {" + ", ".join(str(x) for x in r["unlocks"]) + "}")
             if r.get("prereq"): f.append(f"prereq = {r['prereq']}")
