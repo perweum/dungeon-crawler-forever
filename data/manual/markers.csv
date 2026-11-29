@@ -280,6 +280,7 @@ instanceMapID,uiMapID,kind,x,y,boss,label,quest
 349,281,left,0.2995,0.0736,,,
 349,281,questend,0.2448,0.1440,,,7044
 349,281,questend,0.2448,0.1440,,,7046
+349,281,questitem,0.4625,0.8094,,Collect from water spout,93404
 389,213,entrance,0.6120,0.0724,,,
 389,213,questend,0.5810,0.3811,,,5722
 389,213,queststart,0.5810,0.3811,,,5724
