@@ -2,14 +2,10 @@
 local _, ns = ...
 ns.Changelog = { version = "0.4.4", date = "2026-11-29", sections = {
   { title = "Fixed", items = {
-    "|cffffd100Maraudon:|r Khan Maraudos, who is optional, is no longer a stop on the official route, so a run without him counts for the Highscore (existing Maraudon times stay on the board). He and Khan Veng, who only drop the gems for The Pariah's Instructions, are marked as optional bosses (green ring, quest icon). The route line is redrawn, and a quest item marker shows where to collect the water for Rot and Regret.",
-    "|cffffd100Journey and tracker disagreed on the step you are on:|r a step you skipped in the tracker stayed in the journey. The journey now shows skipped steps dimmed, with a |cffffd100Restore|r button, and the current stop is the first one with a step left. Skipping in the tracker updates the journey at once.",
-    "|cffffd100Quests with a giver in every capital:|r Tabetha's Task and similar class quests (Zul'Farrak, Sunken Temple, Uldaman) sent everyone to the same city, Undercity for the Alliance too. The journey now uses the giver of your own side, the one nearest the dungeon.",
+    "|cffffd100Journey and tracker disagreed on the step you are on:|r skipped steps now show dimmed in the journey, with a |cffffd100Restore|r button.",
+    "|cffffd100Quests with a giver in every capital:|r Tabetha's Task and similar class quests (Zul'Farrak, Sunken Temple, Uldaman) sent everyone to the same city, Undercity for the Alliance too.",
   } },
   { title = "Improved", items = {
-    "|cffffd100What's new window:|r the logo across the top and the title \"What's new in version X\".",
-    "|cffffd100Damage and healing diagnostics:|r when a run ends without damage and healing numbers, the run now keeps the reason (shown in chat in developer mode), so a missing reading can be traced.",
-    "|cffffd100Quest journey order:|r the journey now plans the walk, not just the list. Every stop has a place in the world, so you visit each zone once instead of crossing back and forth (Orgrimmar, Desolace, Mulgore and back again), the questgiver standing by the dungeon entrance (Legends of Maraudon) is the last stop before you go in, and the hand-ins after the dungeon start with the ones next to the entrance. Quests that start inside the dungeon (dropped items, NPCs in it) are no longer sent to an \"Unknown place\", and the quests inside follow the order of the bosses. On average the walk is about half as long as before.",
-    "|cffffd100Blackmaw Hold:|r two more stairs markers (an up and a down) on its floors.",
+    "|cffffd100Quest journey order:|r the journey now plans a walk, so you visit each zone once and finish at the dungeon entrance.",
   } },
 } }

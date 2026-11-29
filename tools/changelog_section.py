@@ -8,13 +8,14 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-def section(version):
+def section(version, keep_markers=False):
     text = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
     v = version.lstrip("v")
     for cand in (v, v.split("-")[0]):
         m = re.search(r"^## \[" + re.escape(cand) + r"\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
         if m and m.group(1).strip():
-            return m.group(1).strip() + "\n"
+            body = m.group(1).strip()
+            return (body if keep_markers else body.replace(" <!--minor-->", "")) + "\n" # (the marker only matters to tools/gen_changelog.py)
     return None
 
 if __name__ == "__main__":
