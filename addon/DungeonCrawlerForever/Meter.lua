@@ -24,19 +24,19 @@ function ns.MeterAvailable() return meter() ~= nil end
 -- { [normalised name] = { dmg = total, heal = total } } of the Overall session, or nil when the meter cannot be read.
 function ns.MeterRead()
     local dm = meter()
-    if not dm then return nil end
+    if not dm then return nil, "the damage meter is not available" end
     local out, any = {}, false
     for _, def in ipairs({ { "dmg", "DamageDone" }, { "heal", "HealingDone" } }) do
         local kind = Enum.DamageMeterType[def[2]]
         if kind ~= nil then
             local ok, s = pcall(dm.GetCombatSessionFromType, Enum.DamageMeterSessionType.Overall, kind)
             if ok and type(s) == "table" and type(s.combatSources) == "table" then
-                if not readable(s.durationSeconds) then return nil end
+                if not readable(s.durationSeconds) then return nil, "the meter numbers are hidden (in combat)" end
                 any = true
                 for _, src in ipairs(s.combatSources) do
                     local name, total = src.name, src.totalAmount
                     -- A secret snapshot is unavailable, not an empty meter or a zero baseline.
-                    if not readable(name) or not readable(total) then return nil end
+                    if not readable(name) or not readable(total) then return nil, "a player's name or total is hidden" end
                     -- The meter also lists creatures; pet damage is already included in the owner's number.
                     local creature = type(src.sourceCreatureID) == "number" and readable(src.sourceCreatureID)
                     if not creature and type(name) == "string" and type(total) == "number" then
@@ -46,14 +46,23 @@ function ns.MeterRead()
                     end
                 end
             else
-                return nil -- do not replace a complete snapshot with only damage or only healing
+                return nil, "no " .. def[2] .. " session" -- do not replace a complete snapshot with only damage or only healing
             end
         else
-            return nil
+            return nil, "no " .. def[2] .. " meter type"
         end
     end
-    return any and out or nil
+    if not any then return nil, "the meter is empty" end
+    return out
 end
+
+-- What happened to the readings of this visit, for a run that ends without stats (v.meterLog: at most 12 short lines, saved with the visit).
+local function note(v, text)
+    if not v then return end
+    v.meterLog = v.meterLog or {}
+    if #v.meterLog < 12 then v.meterLog[#v.meterLog + 1] = text end
+end
+local function count(t) local n = 0 for _ in pairs(t or {}) do n = n + 1 end return n end
 
 local function merge(into, reading)
     into = into or {}
@@ -65,16 +74,18 @@ end
 function ns.MeterBegin(v)
     if not v then return end
     -- PLAYER_REGEN_DISABLED already hides meter values on Forever. Keep the baseline taken before the pull.
-    v.meterBase = ns.MeterRead() or v.meterBase
+    local reading, why = ns.MeterRead()
+    v.meterBase = reading or v.meterBase
     v.meterLast = nil
+    note(v, v.meterBase and format("start: %d players in the base%s", count(v.meterBase), reading and "" or " (taken earlier)") or ("start: no base (" .. tostring(why) .. ")"))
 end
 
 -- A boss fell (or any good moment): remember the newest numbers of everybody, so a player who leaves is not lost.
 -- Nothing is sampled once the run is done or its numbers are being finished: later fights (quests, trash, the world) are not the run's.
 function ns.MeterSample(v)
     if not (v and v.meterBase) or v.done or v.meterFrozen or v.meterStats ~= nil then return end
-    local cur = ns.MeterRead()
-    if cur then v.meterLast = merge(v.meterLast, cur) end
+    local cur, why = ns.MeterRead()
+    if cur then v.meterLast = merge(v.meterLast, cur) else note(v, "sample: " .. tostring(why)) end
 end
 
 -- Read before the first pull, and after each fight. Never replace a missing baseline with totals from a later fight.
@@ -85,8 +96,8 @@ function ns.MeterCalm(v)
         if v.left or v.done or v.meterFrozen or (InCombatLockdown and InCombatLockdown()) then return end
         if not (ns.GetCurrentInstance and ns.GetCurrentInstance() == v.instance) then return end
         if not v.started then
-            local reading = ns.MeterRead()
-            if reading then v.meterBase = reading end
+            local reading, why = ns.MeterRead()
+            if reading then v.meterBase = reading else note(v, "calm: no base (" .. tostring(why) .. ")") end
         else
             ns.MeterSample(v)
         end
@@ -125,6 +136,7 @@ function ns.MeterStats(v, noRead)
     if not noRead then reading = ns.MeterRead() end
     local last = merge(v.meterLast, reading)
     local out, partial, any = {}, noRead or reading == nil, false
+    if not noRead and reading == nil then note(v, "finish: no fresh reading") end
     for k, now in pairs(last) do
         local base = v.meterBase[k] or { dmg = 0, heal = 0 }
         local d, h = now.dmg - base.dmg, now.heal - base.heal
@@ -142,13 +154,18 @@ end
 -- combat does not end within 20 s (you went straight on to the next pull), or you have left the dungeon, the last readable sample is used and marked incomplete.
 local waiters = setmetatable({}, { __mode = "k" }) -- callbacks wait here, not in the saved visit
 function ns.MeterFinish(v, done)
-    if not (v and v.meterBase and ns.MeterAvailable()) then done(nil, false) return end
+    if not (v and v.meterBase and ns.MeterAvailable()) then
+        note(v, v and v.meterBase and "finish: the meter is not available" or "finish: there was no base reading")
+        done(nil, false)
+        return
+    end
     if v.meterStats ~= nil then done(v.meterStats or nil, v.meterPartial) return end -- already finished (another route ended at the same kill)
     if waiters[v] then table.insert(waiters[v], done) return end
     waiters[v] = { done }
     v.meterFrozen = true
     local function conclude(noRead)
         local stats, partial = ns.MeterStats(v, noRead)
+        note(v, format("finish: %s, base %d, last %d, result %d", noRead and "no fresh reading" or "fresh reading", count(v.meterBase), count(v.meterLast), count(stats)))
         v.meterStats, v.meterPartial = stats or false, partial or nil
         local list = waiters[v] or {}
         waiters[v] = nil

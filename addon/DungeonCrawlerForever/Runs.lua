@@ -10,7 +10,7 @@
 --   { id, inst, wing, route = routeId, rv = routeVersion, rname, started = time(), finished = time(), total = seconds, kills = { [normalised boss] = cumulative seconds },
 --     names = { [normalised boss] = display name }, pulls = { {boss, at, len, ok} }, deaths, wipes, size, level, bracket = "in"|"over", diff,
 --     members = { {name, class} }, ranked = bool, why = reason it is not ranked, v = addon version, start = "combat"|"encounter"|"kill",
---     stats = { [normalised name] = { dmg, heal } } (what each player did, from the damage meter, Meter.lua; absent when it could not be read), statsPartial }
+--     stats = { [normalised name] = { dmg, heal } } (what each player did, from the damage meter, Meter.lua; absent when it could not be read), statsPartial, statsWhy = why there are none (Meter.lua's log) }
 local _, ns = ...
 
 local MAX_RUNS = 300
@@ -317,7 +317,11 @@ function ns.RecordRun(v, route, cum)
     ns.lastRun = { rec = rec, ctx = ctx }
     -- the stats come from a last reading of the damage meter once the fight is over; sharing and the summary window wait for them
     local function finish(stats, partial)
-        if stats then rec.stats, rec.statsPartial = stats, partial or nil end
+        if stats then rec.stats, rec.statsPartial = stats, partial or nil
+        elseif v.meterLog then
+            rec.statsWhy = table.concat(v.meterLog, "; ") -- why there is no damage / healing (kept with the run, for a bug report)
+            if DungeonMapDB and DungeonMapDB.dev then ns.Print("No damage/healing recorded: " .. rec.statsWhy) end
+        end
         if ns.CommsShareRun then pcall(ns.CommsShareRun, rec) end
         if ns.OnRunRecorded then pcall(ns.OnRunRecorded, rec, ctx) end
     end
