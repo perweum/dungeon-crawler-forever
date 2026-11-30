@@ -35,7 +35,7 @@ def import_ignore():
     """data/manual/import_ignore.csv (what,instanceMapID,name,kind,quest,x,y,reason): recordings in the maintainer's game that must not be imported (a boss
     pin moved by accident, a marker replaced by another). what = boss (instanceMapID + name: the shipped position stays) or marker (instanceMapID + kind +
     quest, and x / y when given: within 0.004). Needed because a recording stays in the saved variables until it is removed in game."""
-    bosses, markers = set(), []
+    bosses, markers, removals = set(), [], []
     p = os.path.join(ROOT, "data/manual/import_ignore.csv")
     if os.path.exists(p):
         for r in csv.DictReader(open(p, encoding="utf-8")):
@@ -43,13 +43,15 @@ def import_ignore():
                 bosses.add((r["instanceMapID"], r["name"]))
             elif r["what"] == "marker":
                 markers.append(r)
-    return bosses, markers
+            elif r["what"] == "removal":   # a removal recorded in this game that is stale (the marker was recorded again on another machine)
+                removals.append(r)
+    return bosses, markers, removals
 
 
 def main():
     global REN
     REN = boss_renames()
-    IGN_BOSS, IGN_MARKER = import_ignore()
+    IGN_BOSS, IGN_MARKER, IGN_REMOVAL = import_ignore()
     ignored = 0
     files = sorted(glob.glob(WTF), key=os.path.getmtime, reverse=True)  # several accounts or clients: the file saved last has the latest recordings
     if "--file" in sys.argv:  # a SavedVariables file copied from another machine (e.g. the Mac)
@@ -127,6 +129,10 @@ def main():
     # markers removed in game (DungeonMapDB.markerRemovals) are deleted from the shipped data
     removed = 0
     for r in ((db["markerRemovals"] or {}).values() if db else []):
+        if any(g["instanceMapID"] == str(int(r["instance"])) and g["kind"] == r["kind"] and (g["quest"] or "") == (str(int(r["quest"])) if r["quest"] else "")
+               and (not g["x"] or abs(float(g["x"]) - r["x"]) <= 0.004) and (not g["y"] or abs(float(g["y"]) - r["y"]) <= 0.004) for g in IGN_REMOVAL):
+            ignored += 1
+            continue
         for k in [k for k, row in mrows.items() if k[:3] == (str(int(r["instance"])), str(int(r["floor"])), r["kind"]) and k[5] == (str(int(r["quest"])) if r["quest"] else "")
                   and abs(float(row["x"]) - r["x"]) <= 0.004 and abs(float(row["y"]) - r["y"]) <= 0.004]:
             del mrows[k]

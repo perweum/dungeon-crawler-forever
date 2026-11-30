@@ -2159,11 +2159,14 @@ function ns.RefreshMap()
     local limitText = ns.InstanceLimitText and ns.InstanceLimitText()
     if limitText then
         panel.limit:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
+        panel.limit:SetWidth(math.max(120, pw - 36)) -- the narrower panel of the compact map: the line wraps instead of running out of the panel
+        panel.limit:SetJustifyH("LEFT")
+        panel.limit:SetWordWrap(true)
         panel.limit:SetText(limitText)
         panel.limit:ClearAllPoints()
         panel.limit:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -(y - 2 * S))
         panel.limit:Show()
-        y = y + 16 * S
+        y = y + math.max(16 * S, (panel.limit:GetStringHeight() or 0) + 4 * S)
     else
         panel.limit:Hide()
     end
