@@ -991,6 +991,13 @@ do
     assert(not back, "a deleted run does not come back")
     DungeonMapDB.runs, DungeonMapDB.board, DungeonMapDB.deletedRuns = savedRuns, savedBoard, savedGone
   end)
+  try("  Sunken Temple: Larion is in Un'Goro Crater, The Sunken Temple is done before the dungeon", function()
+    local lar = ns.QuestById(109, 4145)
+    assert(lar and lar.giverZone == "Un'Goro Crater" and lar.gmap == 1449 and lar.turninZone == "Un'Goro Crater", "Larion stands in Marshal's Refuge in Un'Goro Crater")
+    assert(ns.QuestById(109, 4146).turninZone == "Un'Goro Crater" and ns.QuestById(109, 4147).giverZone == "Un'Goro Crater", "so do the other two Zapper Fuel steps")
+    local st = ns.QuestById(109, 3380)
+    assert(st and st.pre == true and st.turninZone == "Tanaris", "The Sunken Temple is handed in at Marvon in Tanaris before the dungeon")
+  end)
   try("  active-only quest", function()
     local function listed() for _, e in ipairs(ns.GetQuestEntries(36) or {}) do if e.q and e.q.id == 95036 then return true end end return false end
     local q = ns.QuestById(36, 95036)

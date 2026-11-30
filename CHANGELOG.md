@@ -4,6 +4,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Fixed
+- **Sunken Temple quests:** Larion (Larion and Muigin, Marvon's Workshop, Zapper Fuel) is in Marshal's Refuge in Un'Goro Crater, not in Thousand Needles, and The Sunken Temple (handed in to Marvon Rivetseeker in Tanaris) is a step before the dungeon, so a delivery in Tanaris comes before the trip on.
+
 ## [0.4.5] - 2026-11-29
 
 ### Fixed
