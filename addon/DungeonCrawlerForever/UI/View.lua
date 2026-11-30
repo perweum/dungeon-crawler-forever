@@ -7,7 +7,8 @@ local SILVER = { 0.78, 0.80, 0.88 }
 local PURPLE = { 0.68, 0.45, 0.95 } -- ring of a summoned boss (Dreadsteed, 0.5 gear ...)
 local SAGE = { 0.55, 0.78, 0.6 } -- ring of an optional boss (one you do not have to kill: the Grim Guzzler regulars)
 local GOLD = { 0.86, 0.68, 0.22 }
-local SIDE_W = 400 -- sidebar width in "side" mode
+local SIDE_W = 400 -- sidebar width in the full-size map
+local COMPACT_SIDE_W = 300 -- narrower panel beside the map when Blizzard's quest log is visible
 local PANEL_W = SIDE_W
 local GLOW = "Interface\\AddOns\\DungeonCrawlerForever\\Art\\glow"
 local PIN_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
@@ -34,9 +35,15 @@ local function sideMode()
     if m == "side" or m == "wide" or m == "hidden" then return m end
     return windowMode() == "full" and "side" or "hidden"
 end
+-- The compact world map has less canvas because Blizzard keeps the quest log beside it. Keep the panel narrower
+-- there, and let the dungeon art use the width this returns; do not resize or move Blizzard's own frames.
+local function sideWidth()
+    return windowMode() == "full" and SIDE_W or COMPACT_SIDE_W
+end
+
 -- Width taken from the map area by the sidebar (the map is centred in what is left).
 local function reserved()
-    return sideMode() == "side" and (SIDE_W + 12) or 0
+    return sideMode() == "side" and (sideWidth() + 12) or 0
 end
 
 local function container()
@@ -1229,7 +1236,7 @@ local function buildPanel()
     local base = view:GetFrameLevel() + 100 -- above the art and its pins
     panel = CreateFrame("Frame", nil, view)
     panel:SetFrameLevel(base)
-    panel:SetWidth(SIDE_W)
+    panel:SetWidth(sideWidth())
     panel:SetPoint("TOPRIGHT", view, "TOPRIGHT", -6, -6)
     panel:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", -6, 6)
     panel:EnableMouse(true)
@@ -1457,7 +1464,7 @@ ns.UpdateScrollbars = updateScrollbars
 local function layoutPanel(nBosses, nAbil)
     local mode = sideMode()
     local wide = mode == "wide"
-    local pw = wide and (view:GetWidth() - 12) or SIDE_W
+    local pw = wide and (view:GetWidth() - 12) or sideWidth()
     local ph = view:GetHeight() - 12
     panel:SetWidth(pw)
     panel:SetShown(mode ~= "hidden")
@@ -1696,7 +1703,7 @@ local function buildView()
     view.credit:Hide()
 
     view.editBanner = view:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    view.editBanner:SetPoint("TOP", view, "TOP", -(PANEL_W + 24) / 2, -12)
+    view.editBanner:SetPoint("TOP", view, "TOP", -(sideWidth() + 24) / 2, -12)
     view.editBanner:SetText("EDIT MODE: pick what to place (button below), then click the map")
     view.editBanner:SetTextColor(1, 0.82, 0)
     view.editBanner:Hide()
@@ -1724,7 +1731,7 @@ local function buildView()
     view.toast:Hide()
 
     view.empty = view:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-    view.empty:SetPoint("CENTER", -PANEL_W / 2, 0)
+    view.empty:SetPoint("CENTER", -sideWidth() / 2, 0)
     view.empty:SetText("No map art for this dungeon yet")
     view.empty:SetTextColor(0.8, 0.7, 0.5)
 
@@ -1751,7 +1758,7 @@ local function buildView()
     view.modeButton = CreateFrame("Button", nil, view, "UIPanelButtonTemplate")
     view.modeButton:SetFrameLevel(view:GetFrameLevel() + 100)
     view.modeButton:SetSize(150, 22)
-    view.modeButton:SetPoint("TOP", view, "TOP", -(PANEL_W + 24) / 2, -40)
+    view.modeButton:SetPoint("TOP", view, "TOP", -(sideWidth() + 24) / 2, -40)
     view.modeButton:SetScript("OnClick", function()
         local order = { "boss", unpack(ns.MARKER_ORDER) }
         for i, k in ipairs(order) do
@@ -2073,7 +2080,7 @@ function ns.RefreshMap()
     panel.dungeonButton.label:SetFontObject(S > 1 and "GameFontNormalHuge" or "GameFontNormalLarge")
     panel.dungeonButton.label:SetText(ns.DungeonTitle(id, state.wing))
     panel.dungeonButton.label:SetTextColor(1, 0.82, 0)
-    local pw = (mode == "wide") and (view:GetWidth() - 12) or SIDE_W
+    local pw = (mode == "wide") and (view:GetWidth() - 12) or sideWidth()
     local y = 12 + 26 * S + 8
     panel.level:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
     panel.lock:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
