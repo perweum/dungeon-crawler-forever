@@ -378,6 +378,7 @@ local function getQuestPin(i, canvas)
             local low = type(lvl) == "number" and lvl < q.min
             GameTooltip:AddLine("Requires level " .. q.min, low and 1 or 0.85, low and 0.55 or 0.85, low and 0.38 or 0.85)
         end
+        if self.later then GameTooltip:AddLine("A later step of your quest journey", 0.6, 0.7, 0.85) end
         GameTooltip:AddLine("Click to put a map pin here", 0.5, 0.8, 1)
         GameTooltip:AddLine(self.tracker and "Right-click to close the quest tracker" or "Right-click to stop tracking", 0.5, 0.8, 1)
         GameTooltip:Show()
@@ -430,7 +431,8 @@ function ns.RefreshQuestPins(canvas, mapID, scale)
             if x then
                 used = used + 1
                 local p = getQuestPin(used, canvas)
-                p.q, p.instance, p.tracker = t.q, t.instance, t.tracker
+                p.q, p.instance, p.tracker, p.later = t.q, t.instance, t.tracker, t.later
+                p:SetAlpha(t.later and 0.6 or 1)
                 if t.q.handin then
                     p.icon:SetAtlas("QuestTurnin"); p.hl:SetAtlas("QuestTurnin")
                 else

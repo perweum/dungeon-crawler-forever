@@ -580,6 +580,15 @@ do
         f.collapse:GetScript("OnClick")()
         assert(not DungeonMapDB.tracker.collapsed and f.body:IsShown(), "expand restores the body")
         assert(f.collapse.tip == "Collapse")
+        local pins = ns.TrackerPins()
+        local anyNext, seen = false, {}
+        for _, pin in ipairs(pins) do
+          assert(pin.tracker and pin.q.gmap and pin.q.gx, "a pin has a spot")
+          local k = (pin.q.handin and "h" or "p") .. pin.q.id
+          assert(not seen[k], "a step is drawn once")
+          seen[k] = true
+          if pin.later then anyNext = true elseif anyNext then error("a full pin after a later one") end -- (anyNext: a later pin has been seen)
+        end
         local steps = ns.TrackerSteps(id)
         ns.TrackerWaypoint()
         if #steps > 0 then

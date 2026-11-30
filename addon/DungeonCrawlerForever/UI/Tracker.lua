@@ -78,26 +78,30 @@ local function setWaypoint(map, x, y)
     return ok
 end
 
--- Blue markers on the world map for the tracked steps: the next step and the steps after it in the same place that have a known spot. Returns the
--- same { q, instance } list as ns.TrackedQuests (q is a copy whose gmap / gx / gy is the spot of the step; handin = true for a hand-in).
+-- Blue markers on the world map for the tracked journey: every step still to do that has a known spot, so the whole trip can be seen at once. The next step
+-- and the steps after it in the same place are drawn in full (later = nil), the rest dimmer (later = true). The same step is drawn once. Returns the same
+-- { q, instance } list as ns.TrackedQuests (q is a copy whose gmap / gx / gy is the spot of the step; handin = true for a hand-in).
 function ns.TrackerPins()
     local inst = ns.TrackerInstance()
     if not inst then return {} end
     local steps = ns.TrackerSteps(inst)
-    local out, place = {}, nil
+    local out, place, drawn, left = {}, nil, {}, false
     for _, s in ipairs(steps) do
-        if place and s.place ~= place then break end
         local m, x, y = stepSpot(s)
         if m then
-            place = s.place
-            local q = {}
-            for k, v in pairs(s.e.q) do q[k] = v end
-            q.gmap, q.gx, q.gy = m, x, y
-            if s.kind == "handin" then q.handin = true; q.giver = s.e.q.turnin end
-            out[#out + 1] = { q = q, instance = inst, tracker = true }
+            if not place then place = s.place end
+            if s.place ~= place then left = true end -- the next place is done with: from here on the steps are later ones
+            local key = s.kind .. s.e.q.id
+            if not drawn[key] then
+                drawn[key] = true
+                local q = {}
+                for k, v in pairs(s.e.q) do q[k] = v end
+                q.gmap, q.gx, q.gy = m, x, y
+                if s.kind == "handin" then q.handin = true; q.giver = s.e.q.turnin end
+                out[#out + 1] = { q = q, instance = inst, tracker = true, later = left or nil }
+            end
         elseif not place then
-            -- the next step has no spot (inside the dungeon, or unknown): nothing to mark yet
-            break
+            left = true -- the next step has no spot (inside the dungeon, or unknown): the ones with a spot after it are later steps
         end
     end
     return out

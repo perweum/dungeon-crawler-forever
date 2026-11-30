@@ -4,6 +4,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Improved
+- **The whole quest journey on the map:** when you track a dungeon's quests, every step still to do that has a known spot gets a blue marker on the world map (a "?" for a hand-in), not only the next one. The next step and the steps in the same place are in full colour, later steps dimmer, so you can see the whole trip at once.
+
 ### Fixed
 - **Sunken Temple quests:** Larion (Larion and Muigin, Marvon's Workshop, Zapper Fuel) is in Marshal's Refuge in Un'Goro Crater, not in Thousand Needles, and The Sunken Temple (handed in to Marvon Rivetseeker in Tanaris) is a step before the dungeon, so a delivery in Tanaris comes before the trip on.
 
