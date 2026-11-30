@@ -473,6 +473,7 @@ ns.QuestDetails = {
   [96332] = { obj = "Strashaz Soldier slain (15), Strashaz Enchantress slain (8), Ca'zass's Head", xp = 9700, rep = { { "Orgrimmar", 75 } }, choose = { { 279824 }, { 279826 }, { 279829 } } },
   [96334] = { obj = "Blood Red Bandana (8)", xp = 9700, rep = { { "Orgrimmar", 75 } }, choose = { { 279448 }, { 279473 } } },
   [96335] = { obj = "Ornate Shackle Key", xp = 2850 },
+  [96337] = { obj = "Find Mason Connery's Treasure", xp = 11550, get = { { 274041 } } },
   [96369] = { xp = 2400, rep = { { "Orgrimmar", 50 } } },
   [96381] = { obj = "Strashaz Soldier slain (15), Strashaz Enchantress slain (8), Ca'zass's Head", xp = 11550, rep = { { "Stormwind", 100 }, { "Ironforge", 100 } }, choose = { { 279825 }, { 279826 }, { 279829 } } },
   [96771] = { xp = 11500 },

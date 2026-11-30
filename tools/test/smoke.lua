@@ -1007,6 +1007,11 @@ do
     local st = ns.QuestById(109, 3380)
     assert(st and st.pre == true and st.turninZone == "Tanaris", "The Sunken Temple is handed in at Marvon in Tanaris before the dungeon")
   end)
+  try("  Alcaz Prison: More Valuable Than Gold ends in Westfall", function()
+    local q = ns.QuestById(2994, 96337)
+    assert(q and q.prereq == 96335 and q.turnin == "Connery's Trunk" and q.turninZone == "Westfall" and q.tmap and q.tx == 43.4, "the quest ends at Connery's Trunk in Westfall (43.4, 67.9)")
+    assert(ns.QuestById(2994, 96335).chain == q.chain, "it is the second step of The Man in the Iron Chains")
+  end)
   try("  active-only quest", function()
     local function listed() for _, e in ipairs(ns.GetQuestEntries(36) or {}) do if e.q and e.q.id == 95036 then return true end end return false end
     local q = ns.QuestById(36, 95036)

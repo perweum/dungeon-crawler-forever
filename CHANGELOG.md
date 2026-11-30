@@ -4,6 +4,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Added
+- **More Valuable Than Gold (Alcaz Prison):** the follow-up to The Man in the Iron Chains is listed. Mason Connery gives you a note when he is freed; in Westfall, click the loose floorboard at Connery's Trunk (43.4, 67.9) and hand it in. The quest tracker sends you there.
+
 ### Improved
 - **The whole quest journey on the map:** when you track a dungeon's quests, every step still to do that has a known spot gets a blue marker on the world map (a "?" for a hand-in), not only the next one. The next step and the steps in the same place are in full colour, later steps dimmer, so you can see the whole trip at once.
 
