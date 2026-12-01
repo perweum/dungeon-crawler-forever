@@ -9,6 +9,8 @@ local _, ns = ...
 ns.RouteAliases = {
     -- Rebuilt from the release tags (0.2.0 to 0.3.6, D-073): the routes that changed. Each old route had every regular boss (or one more boss) and the
     -- current route is a subset; the extra bosses were rares / optional bosses / one not yet found, so the times stay comparable.
+    -- Temple of Atal'Hakkar: Avatar of Hakkar is quest-item gated, so it left the required route (2026-11-29); existing times remain comparable.
+    { inst = 109, rv = "8ebb1", to = "main", bosses = { "Atal'alarion", "Jammal'an the Prophet", "Ogom the Wretched", "Dreamscythe", "Weaver", "Morphaz", "Hazzas", "Shade of Eranikus", "Avatar of Hakkar" } },
     -- Upper Blackrock Spire 0.2.0-0.3.0: all regular bosses
     { inst = 229, wing = 2, rv = "91496", to = "main", bosses = { "Pyroguard Emberseer", "Solakar Flamewreath", "Jed Runewatcher", "Warchief Rend Blackhand", "The Beast", "General Drakkisath", "Gyth" } },
     -- Lower Blackrock Spire: Urok Doomhowl is summoned (optional), so he left the route (2026-11-26); the times stay comparable

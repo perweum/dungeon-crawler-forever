@@ -1584,6 +1584,9 @@ do -- ranked runs (D-066): the official route is the yardstick; kill times per b
     local brd = ns.OfficialRoutes(230, nil)[1]
     local ks = brd and brd.keys or {}
     assert(brd and ks[ns.NormName("Phalanx")] and ks[ns.NormName("Hurley Blackbreath")] and not ks[ns.NormName("Ribbly Screwspigot")] and not ks[ns.NormName("Plugger Spazzring")], "optional bosses are not in the official route")
+  local temple = ns.OfficialRoutes(109)[1]
+  assert(temple and temple.keys[ns.NormName("Shade of Eranikus")] and not temple.keys[ns.NormName("Avatar of Hakkar")], "Avatar of Hakkar is not required for the Temple of Atal'Hakkar route")
+  assert(ns.RouteAlias(109, 0, "8ebb1"), "old Temple route with Avatar of Hakkar remains compatible")
     local rib
     for _, b in ipairs(ns.GetBosses(230)) do if b.name == "Ribbly Screwspigot" then rib = b end end
     assert(rib and rib.optional and rib.x, "...but they stay on the map as optional bosses")
