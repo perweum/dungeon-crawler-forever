@@ -28,12 +28,13 @@ def main():
     ship_mk = []  # (instance, floor, kind, x, y); compared by distance, since coordinates are rounded when imported
     for r in csv.DictReader(open(os.path.join(ROOT, "data/manual/markers.csv"), encoding="utf-8")):
         ship_mk.append((r["instanceMapID"], r["uiMapID"], r["kind"], float(r["x"]), float(r["y"])))
-    ign, ign_removal = set(), []  # recordings listed in data/manual/import_ignore.csv are not imported, so they must not fail the check
+    ign, ign_removal, ign_routes = set(), [], set()  # recordings listed in data/manual/import_ignore.csv are not imported, so they must not fail the check
     ip = os.path.join(ROOT, "data/manual/import_ignore.csv")
     if os.path.exists(ip):
         rows = list(csv.DictReader(open(ip, encoding="utf-8")))
         ign = {(r["instanceMapID"], r["name"]) for r in rows if r["what"] == "boss"}
         ign_removal = [r for r in rows if r["what"] == "removal"]
+        ign_routes = {(r["instanceMapID"], r["name"] or "0") for r in rows if r["what"] == "route"}
     problems = []
     ov = overview_floors()  # dungeons shown as one overview map: positions on their old game floors are ignored
     for f in files:
@@ -120,6 +121,8 @@ def main():
                 for _, e in arr.items():
                     entries.append((inst, wk, str(e["name"]).strip(), e["pts"]))
         for inst, wk, rname, pts in entries:
+            if (str(int(inst)), str(int(wk))) in ign_routes:
+                continue
             valid = [p for _, p in pts.items() if floor_ok(ov, inst, p["f"])]
             shipped = ship_routes.get((str(int(inst)), str(int(wk)), rname), [])
             if len(valid) != len(shipped):

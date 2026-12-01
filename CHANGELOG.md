@@ -4,6 +4,18 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-01
+
+### Fixed
+- **Temple of Atal'Hakkar highscore:** Avatar of Hakkar is no longer required. He needs a quest item to summon, so the route now ends at Shade of Eranikus. Existing times stay on the board.
+- **Alcaz Prison loot:** Zarla Ober keeps her loot and now lists Zarla's Journal.
+
+### Improved
+- **Compact map:** the dungeon sidebar is narrower beside the quest log, so the map gets more room.
+- **Quest tracker on the world map:** the whole remaining journey is marked in blue, the next steps in full colour and later ones dimmer.
+- **City of Dalaran loot:** Unstable Sentinel lists Blueprint: Spinning Wheel. <!--minor-->
+- **Quests and routes:** More Valuable Than Gold (Alcaz Prison), a corrected Sunken Temple start, the Hall of Thanes route and recorded quest objectives. <!--minor-->
+
 ### Added
 - **More Valuable Than Gold (Alcaz Prison):** the follow-up to The Man in the Iron Chains is listed. Mason Connery gives you a note when he is freed; in Westfall, click the loose floorboard at Connery's Trunk (43.4, 67.9) and hand it in. The quest tracker sends you there.
 

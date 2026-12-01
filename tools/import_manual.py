@@ -37,12 +37,15 @@ def import_ignore():
     quest, and x / y when given: within 0.004). Needed because a recording stays in the saved variables until it is removed in game."""
     bosses, markers, removals = set(), [], []
     p = os.path.join(ROOT, "data/manual/import_ignore.csv")
+    import_ignore.routes = set()  # (instanceMapID, wing): a saved route that is older than the shipped one (what = route)
     if os.path.exists(p):
         for r in csv.DictReader(open(p, encoding="utf-8")):
             if r["what"] == "boss":
                 bosses.add((r["instanceMapID"], r["name"]))
             elif r["what"] == "marker":
                 markers.append(r)
+            elif r["what"] == "route":     # the shipped route was changed on purpose; this machine's saved route is the old one
+                import_ignore.routes.add((r["instanceMapID"], r["name"] or "0"))
             elif r["what"] == "removal":   # a removal recorded in this game that is stale (the marker was recorded again on another machine)
                 removals.append(r)
     return bosses, markers, removals
@@ -202,6 +205,8 @@ def main():
                 for _, e in sorted(arr.items()):
                     entries.append((inst, wk, str(e["name"]).strip(), e["pts"]))
         for inst, wk, rname, pts in entries:
+            if (str(int(inst)), str(int(wk))) in import_ignore.routes:
+                continue
             if True:
                 valid = [p for _, p in sorted(pts.items()) if floor_ok(ov, inst, p["f"])]
                 # a route saved with a cut still open (grey part) or with one boss as two stops would ship as it is: say so (it shows as two numbers on one boss)
