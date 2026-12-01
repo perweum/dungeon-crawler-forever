@@ -7,3 +7,4 @@ composite,Festering Rotslime,Balcony Minibosses,"Sunken Temple (other difficulty
 composite,Atal'ai Defenders,Balcony Minibosses,"Sunken Temple (other difficulty list): AtlasLoot's Balcony Minibosses table"
 alias,Geilhast,Gelihast,"Blackfathom Deeps: Data/Dungeons.lua has Geilhast (two difficulty lists) and Gelihast (one), AtlasLoot Gelihast; an alias works both ways"
 alias,Ras Frostwhisperer,Ras Frostwhisper,"Scholomance: the client calls him Ras Frostwhisperer, AtlasLoot Ras Frostwhisper; an alias works both ways"
+alias,Zarla Ober,Blazeroar,"Alcaz Prison: we name the boss Zarla Ober (data/manual/boss_names.csv); AtlasLoot renamed its table Zarla Ober to Blazeroar (seen 2026-12-01), so an alias keeps the loot"
