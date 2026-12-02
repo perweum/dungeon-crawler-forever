@@ -240,7 +240,7 @@ end
 -- Source: the maintainer's notes (data/manual/boss_summoned.csv) and the client's encounter list (one encounter for the Ring of Law, one for the
 -- Blackrock arena ...). Stops without a source here (Maraudos, Bossman Toof) are credited when the run finishes (ns.BossUndetectable).
 ns.EncounterCredits = {
-    [109] = { ["Ogom the Wretched"] = "Jammal'an the Prophet" },
+    [109] = { ["Ogom the Wretched"] = "Jammal'an the Prophet", ["Hazzas"] = "Morphaz" }, -- the dragons die together; the game reports only Morphaz (seen 2026-12-02)
     [209] = { ["Ruuzlu"] = "Chief Ukorz Sandscalp" },
     [229] = { ["Gyth"] = "Warchief Rend Blackhand" },
     [230] = { ["Watchman Doomgrip"] = "The Vault" },

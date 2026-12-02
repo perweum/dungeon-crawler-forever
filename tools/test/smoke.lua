@@ -1492,8 +1492,8 @@ do -- real encounter events (client ids and names) must finish a run: renamed bo
     local fired, skipped = 0, 0
     for _, b in ipairs(ns.Dungeons[inst].bosses) do
         if route.keys[ns.NormName(b.name)] then
-            if b.id >= 900000 then
-                skipped = skipped + 1 -- the game sends nothing for this boss
+            if b.id >= 900000 or (ns.EncounterCredits[inst] and ns.EncounterCredits[inst][b.name]) then
+                skipped = skipped + 1 -- the game sends nothing for this boss (or reports it through another encounter)
             else
                 local nm = clientName[b.name] or b.name
                 t = t + 100; ns.HandleEvent("ENCOUNTER_START", b.id, nm, 1, 5)
@@ -1509,8 +1509,22 @@ do -- real encounter events (client ids and names) must finish a run: renamed bo
     assert(ns.CommsEncode(rec), case[2] .. ": the record can be shared")
     if inst == 109 then
         assert(rec.kills[ns.NormName("Ogom the Wretched")] == rec.kills[ns.NormName("Jammal'an the Prophet")], "Ogom is down when Jammal'an's encounter ends")
+        assert(rec.kills[ns.NormName("Hazzas")] == rec.kills[ns.NormName("Morphaz")], "Hazzas is down when Morphaz's encounter ends (the dragons die together)")
     end
     DungeonMapDB.visit = nil
+  end
+  do -- /dm recover credits a stop that was added to EncounterCredits after the visit (Hazzas with Morphaz, 2026-12-02) and records the finished route
+    DungeonMapDB.runs, DungeonMapDB.board = {}, {}
+    local route = ns.OfficialRoutes(109)[1]
+    local kills, t = {}, 0
+    for k in pairs(route.keys) do
+      if k ~= ns.NormName("Hazzas") then t = t + 100; kills[k] = t end
+    end
+    DungeonMapDB.visit = { fmt = 2, instance = 109, started = 1796209264, kills = kills, pulls = {}, members = {}, size = 5, level = 51, startedBy = "combat", routesDone = {} }
+    ns.SplitsRecover()
+    assert(#DungeonMapDB.runs == 1, "the stored visit is recorded once Hazzas is credited with Morphaz (" .. #DungeonMapDB.runs .. " runs)")
+    assert(DungeonMapDB.runs[1].kills[ns.NormName("Hazzas")] == DungeonMapDB.runs[1].kills[ns.NormName("Morphaz")], "Hazzas has Morphaz's time")
+    DungeonMapDB.visit, DungeonMapDB.runs = nil, {}
   end
   do -- leaving with the route one boss short says which boss was not seen; an unknown name is noted once
     local said = {}; ns.Print = function(m) said[#said + 1] = m end

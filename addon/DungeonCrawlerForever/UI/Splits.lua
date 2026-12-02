@@ -104,6 +104,35 @@ end
 function ns.SplitsRecover()
     local v = DungeonMapDB and DungeonMapDB.visit
     if not (v and v.fmt == 2) then ns.Print("No dungeon visit is stored to recover.") return end
+    -- a stop the game never reports on its own (credited with another boss, Runs.lua EncounterCredits) that a fix added after the visit: credited now,
+    -- at the time of the boss it goes with, and every route that is complete as a result is recorded
+    if v.started and v.kills and ns.RecordRun then
+        local credited = false
+        for stop, src in pairs(ns.EncounterCredits and ns.EncounterCredits[v.instance] or {}) do
+            local sk, tk = ns.NormName(src), ns.NormName(stop)
+            if v.kills[sk] and not v.kills[tk] then v.kills[tk] = v.kills[sk]; credited = true end
+        end
+        if credited then
+            v.routesDone = v.routesDone or {}
+            local saved = false
+            for _, rt in ipairs(ns.OfficialRoutes(v.instance, v.wing)) do
+                local rk = ns.RouteKey(rt)
+                if not v.routesDone[rk] then
+                    local complete, cum = true, 0
+                    for k in pairs(rt.keys) do
+                        if v.kills[k] then if v.kills[k] > cum then cum = v.kills[k] end
+                        elseif not (ns.BossUndetectable and ns.BossUndetectable(v.instance, k)) then complete = false break end
+                    end
+                    if complete and cum > 0 then
+                        v.routesDone[rk] = cum
+                        pcall(ns.RecordRun, v, rt, cum)
+                        saved = true
+                    end
+                end
+            end
+            if saved then return end
+        end
+    end
     if not salvageUnmatched(v) then ns.Print("Nothing to recover: the stored visit is either complete or too far from a finished route (more than one boss missing).") end
 end
 
