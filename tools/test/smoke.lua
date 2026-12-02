@@ -804,6 +804,37 @@ do
       end
       ns.editKind = keep
     end
+    -- edit mode: the label of a recorded marker, and of a marker that ships with the addon, can be changed
+    do
+      local keep = ns.editKind
+      local fl = ns.GetFloors(33)[1].uiMapID
+      local savedMarkers, savedShipped = DungeonMapDB.markers, ns.Markers
+      DungeonMapDB.markers = {}
+      ns.Markers = { [33] = { [fl] = { { kind = "trainer", x = 0.3, y = 0.3, label = "Old name" }, { kind = "entrance", x = 0.9, y = 0.9 } } } }
+      local mk
+      for _, m in ipairs(ns.GetMarkers(33, fl)) do if m.kind == "trainer" then mk = m end end
+      assert(mk and mk.label == "Old name" and not mk.db, "the shipped marker is listed with its label")
+      assert(ns.MarkerLabelKind("trainer") and ns.MarkerLabelKind("trigger") and not ns.MarkerLabelKind("entrance"), "only markers with a label can be edited")
+      ns.EditMarkerLabel(mk)
+      local box = _G.DungeonMapLabelFrame
+      assert(box:IsShown() and box.edit:GetText() == "Old name", "the label window opens with the current label")
+      box.edit:SetText("New name: Enchanting")
+      box.edit:GetScript("OnEnterPressed")(box.edit)
+      local list = DungeonMapDB.markers[33] and DungeonMapDB.markers[33][fl]
+      assert(list and #list == 1 and list[1].label == "New name: Enchanting", "a recorded copy with the new label is made")
+      mk = nil
+      for _, m in ipairs(ns.GetMarkers(33, fl)) do if m.kind == "trainer" then mk = m end end
+      assert(mk and mk.label == "New name: Enchanting" and #ns.GetMarkers(33, fl) == 2, "the new label shows at once, with no second marker")
+      ns.EditMarkerLabel(mk)
+      box.edit:SetText("Third")
+      box.edit:GetScript("OnEnterPressed")(box.edit)
+      assert(#DungeonMapDB.markers[33][fl] == 1 and DungeonMapDB.markers[33][fl][1].label == "Third", "editing again changes the same copy")
+      ns.EditMarkerLabel(mk) -- cancelled: Escape leaves it as it was
+      box.edit:GetScript("OnEscapePressed")(box.edit)
+      assert(DungeonMapDB.markers[33][fl][1].label == "Third", "Escape changes nothing")
+      DungeonMapDB.markers, ns.Markers = savedMarkers, savedShipped
+      ns.editKind = keep
+    end
     DungeonMapDB.markers = DungeonMapDB.markers or {}
     DungeonMapDB.markers[33] = DungeonMapDB.markers[33] or {}
     DungeonMapDB.markers[33][floors[1].uiMapID] = DungeonMapDB.markers[33][floors[1].uiMapID] or {}

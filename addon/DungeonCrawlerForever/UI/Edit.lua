@@ -202,7 +202,7 @@ end
 -- Label prompt for a trigger marker (and a quest item marker: "Roughshod Pike", "Urok's Tribute Pile"). Our own small window: writing into Blizzard's StaticPopupDialogs (or UISpecialFrames)
 -- taints those tables, and the client then blocks Blizzard's own calls (for example the Escape key).
 local labelBox
-local function askTriggerLabel(entry)
+local function askTriggerLabel(entry, initial, commit)
     local isItem = entry.kind == "questitem"
     local npcKind = ns.MARKER_KINDS[entry.kind] and ns.MARKER_KINDS[entry.kind].npc
     if not labelBox then
@@ -221,7 +221,11 @@ local function askTriggerLabel(entry)
         eb:SetMaxLetters(80)
         eb:SetAutoFocus(false)
         local function accept()
-            if f.entry then f.entry.label = strtrim(eb:GetText() or ""); ns.RefreshMap() end
+            if f.entry then
+                f.entry.label = strtrim(eb:GetText() or "")
+                if f.commit then f.commit(f.entry) end -- an edit of a shipped marker: the recorded copy is made only now
+                ns.RefreshMap()
+            end
             f:Hide()
         end
         eb:SetScript("OnEnterPressed", accept)
@@ -229,14 +233,42 @@ local function askTriggerLabel(entry)
         f.edit = eb
         labelBox = f
     end
-    labelBox.entry = entry
+    labelBox.entry, labelBox.commit = entry, commit
     if labelBox.SetTitle then labelBox:SetTitle(npcKind and (ns.MARKER_KINDS[entry.kind].label .. " label") or (isItem and "Quest item label" or "Trigger label")) end
     labelBox.prompt:SetText(npcKind and "Who is this and what do they do? (for example: Annora: Artisan Enchanting trainer, 225-300; Plugger Spazzring: drinks and food)"
         or isItem and "What is here? (for example: Roughshod Pike, Urok's Tribute Pile; Enter with nothing typed leaves it unlabeled)"
         or "Short label for this trigger (for example 1, 2 or: Statue, Kill 12 Atal'ai here)")
-    labelBox.edit:SetText("")
+    labelBox.edit:SetText(initial or "")
     labelBox:Show()
     labelBox.edit:SetFocus()
+end
+
+-- Edit mode: change the label of a marker that has one (trigger, quest item, trainer, vendor ...). A marker that ships with the addon gets a recorded copy
+-- with the new label (shown at once; the next import puts it into the data).
+function ns.MarkerLabelKind(kind)
+    local k = ns.MARKER_KINDS[kind]
+    return k and (k.npc or kind == "trigger" or kind == "questitem") or false
+end
+function ns.EditMarkerLabel(mk)
+    if not (mk and ns.MarkerLabelKind(mk.kind)) then return end
+    local list = DungeonMapDB.markers and DungeonMapDB.markers[mk.instance] and DungeonMapDB.markers[mk.instance][mk.floor]
+    local entry
+    if mk.db and list then entry = list[mk.idx] end
+    if entry then
+        askTriggerLabel(entry, entry.label)
+    else
+        local copy = { kind = mk.kind, x = mk.x, y = mk.y, boss = mk.boss, quest = mk.quest, label = mk.label }
+        askTriggerLabel(copy, mk.label, function(e)
+            DungeonMapDB.markers = DungeonMapDB.markers or {}
+            DungeonMapDB.markers[mk.instance] = DungeonMapDB.markers[mk.instance] or {}
+            DungeonMapDB.markers[mk.instance][mk.floor] = DungeonMapDB.markers[mk.instance][mk.floor] or {}
+            local l = DungeonMapDB.markers[mk.instance][mk.floor]
+            for _, o in ipairs(l) do -- a recorded copy on this spot already: its label is changed
+                if o.kind == e.kind and o.quest == e.quest and math.abs(o.x - e.x) < 0.004 and math.abs(o.y - e.y) < 0.004 then o.label = e.label return end
+            end
+            l[#l + 1] = e
+        end)
+    end
 end
 
 -- `at` (optional): { floor = uiMapID, x, y } puts the marker exactly there (a click on a marker that is already there: a quest hand-in on a pick-up

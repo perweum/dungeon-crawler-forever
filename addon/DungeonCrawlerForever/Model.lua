@@ -501,15 +501,19 @@ end
 function ns.GetMarkers(instanceID, floorUiMapID)
     local out = {}
     local gen = ns.Markers and ns.Markers[instanceID] and ns.Markers[instanceID][floorUiMapID]
+    local db = DungeonMapDB and DungeonMapDB.markers and DungeonMapDB.markers[instanceID] and DungeonMapDB.markers[instanceID][floorUiMapID]
     local removed = DungeonMapDB and DungeonMapDB.markerRemovals or {}
     for _, m in ipairs(gen or {}) do
         local gone = false
         for _, r in ipairs(removed) do -- a shipped marker the maintainer removed in game, until the next import deletes it from the data
             if r.instance == instanceID and r.floor == floorUiMapID and r.kind == m.kind and r.quest == m.quest and math.abs(r.x - m.x) < 0.004 and math.abs(r.y - m.y) < 0.004 then gone = true end
         end
-        if not gone and questMarkerShown(m, instanceID) then out[#out + 1] = { kind = m.kind, x = m.x, y = m.y, boss = m.boss, label = m.label, quest = m.quest, instance = instanceID, floor = floorUiMapID } end
+        local label = m.label
+        for _, d in ipairs(db or {}) do -- a label edited in game (a recorded copy on the same spot) wins until the next import puts it into the data
+            if d.kind == m.kind and d.quest == m.quest and math.abs(d.x - m.x) < 0.004 and math.abs(d.y - m.y) < 0.004 and d.label then label = d.label end
+        end
+        if not gone and questMarkerShown(m, instanceID) then out[#out + 1] = { kind = m.kind, x = m.x, y = m.y, boss = m.boss, label = label, quest = m.quest, instance = instanceID, floor = floorUiMapID } end
     end
-    local db = DungeonMapDB and DungeonMapDB.markers and DungeonMapDB.markers[instanceID] and DungeonMapDB.markers[instanceID][floorUiMapID]
     for i, m in ipairs(db or {}) do
         local dup = false
         for _, g in ipairs(gen or {}) do
