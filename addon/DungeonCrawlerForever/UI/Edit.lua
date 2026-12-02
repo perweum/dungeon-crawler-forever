@@ -416,7 +416,10 @@ function ns.EditLinkClick(mk, unlink)
         local rem = DungeonMapDB.linkRemovals or {}
         for i = #rem, 1, -1 do
             local r = rem[i]
-            if r.instance == mk.instance and ((r.fa == from.floor and r.fb == mk.floor) or (r.fa == mk.floor and r.fb == from.floor)) then table.remove(rem, i) end
+            -- (by position, not by floor: in a dungeon whose links all join the same floor (Sunken Temple) a match by floor brought every removed link back)
+            local function at(f, x, y, g, gx, gy) return f == g and math.abs(x - gx) < 0.006 and math.abs(y - gy) < 0.006 end
+            if r.instance == mk.instance and ((at(r.fa, r.xa, r.ya, from.floor, from.x, from.y) and at(r.fb, r.xb, r.yb, mk.floor, mk.x, mk.y))
+                or (at(r.fa, r.xa, r.ya, mk.floor, mk.x, mk.y) and at(r.fb, r.xb, r.yb, from.floor, from.x, from.y))) then table.remove(rem, i) end
         end
         ns.linkFrom = nil
         ns.Print("Floors linked. Clicking either marker outside edit mode now opens the other floor.")

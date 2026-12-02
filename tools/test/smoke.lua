@@ -804,6 +804,27 @@ do
       end
       ns.editKind = keep
     end
+    -- linking again after removing links: only a removal of that very link is cancelled, not every removal on the same floor (Sunken Temple joins one floor to itself)
+    do
+      local fl = ns.GetFloors(33)[1].uiMapID
+      local savedL, savedR, savedS = DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks
+      DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals = {}, {}
+      ns.MarkerLinks = { [33] = {
+        { fa = fl, xa = 0.10, ya = 0.10, fb = fl, xb = 0.20, yb = 0.20 },
+        { fa = fl, xa = 0.30, ya = 0.30, fb = fl, xb = 0.40, yb = 0.40 },
+        { fa = fl, xa = 0.50, ya = 0.50, fb = fl, xb = 0.60, yb = 0.60 } } }
+      local function mk(x, y) return { instance = 33, floor = fl, x = x, y = y } end
+      ns.EditLinkClick(mk(0.10, 0.10), true) -- shift-click: the first link is removed
+      ns.EditLinkClick(mk(0.30, 0.30), true) -- and the second
+      assert(#ns.GetLinks(33) == 1 and #DungeonMapDB.linkRemovals == 2, "two shipped links removed")
+      ns.EditLinkClick(mk(0.10, 0.10)) -- link a door to another door: a new link
+      ns.EditLinkClick(mk(0.70, 0.70))
+      assert(#DungeonMapDB.linkRemovals == 2 and #ns.GetLinks(33) == 2, "the other removals stay: " .. #DungeonMapDB.linkRemovals .. " removals, " .. #ns.GetLinks(33) .. " links")
+      ns.EditLinkClick(mk(0.30, 0.30)) -- linking the removed link's own markers again cancels its removal
+      ns.EditLinkClick(mk(0.40, 0.40))
+      assert(#DungeonMapDB.linkRemovals == 1, "re-making a removed link cancels only that removal")
+      DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks = savedL, savedR, savedS
+    end
     -- edit mode: the label of a recorded marker, and of a marker that ships with the addon, can be changed
     do
       local keep = ns.editKind
