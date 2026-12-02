@@ -4,6 +4,15 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-02
+
+### Added
+- **Trainers and vendors on the dungeon maps:** Annora (Artisan Enchanting) in Uldaman, Plugger Spazzring and Lokhtos Darkbargainer in the Grim Guzzler (Blackrock Depths), and the vendors in Dire Maul. Hover a marker to see who it is and what they offer.
+- **Boss portraits** for The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold and The Shaper's Terrace.
+
+### Fixed
+- **Krol'dok Stronghold:** Slavecrusher Grox and the route stop to him are in the right place. <!--minor-->
+
 ## [0.4.6] - 2026-12-01
 
 ### Fixed
