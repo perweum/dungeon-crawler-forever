@@ -453,7 +453,7 @@ ns.Dungeons = {
     { id = 3453, name = "War Handler Ashka", diff = 0, order = 4000, floor = 830391, x = 0.6404, y = 0.5342, display = 141443 },
     { id = 3449, name = "Nar'gurk", diff = 0, order = 4500, floor = 830391, x = 0.3806, y = 0.5579, display = 141215 },
     { id = 3451, name = "Overlord Mugg", diff = 0, order = 5000, floor = 830391, x = 0.6910, y = 0.1714, display = 141218 },
-    { id = 980391, name = "Bossman Toof", diff = 0, order = 3000, floor = 830391, x = 0.6181, y = 0.4335, how = "Starts a boss event on the bridge" },
+    { id = 980391, name = "Bossman Toof", diff = 0, order = 3000, floor = 830391, x = 0.6181, y = 0.4335, how = "Starts a boss event on the bridge", display = 14424 },
     { id = 980392, name = "Tunk", diff = 0, order = 4600, floor = 830391, x = 0.6917, y = 0.4796, optional = true, how = "Optional: only for the Krol'dok Moulding quest", display = 144671 },
     { id = 990391, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
