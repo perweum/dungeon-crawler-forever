@@ -132,8 +132,8 @@ instanceMapID,uiMapID,kind,x,y,boss,label,quest
 109,801091,down,0.8361,0.1955,,,
 109,801091,down,0.8565,0.2627,,,
 109,801091,entrance,0.7435,0.2776,,,
-109,801091,questend,0.5465,0.5206,,,3447
-109,801091,questend,0.5541,0.4674,,,3446
+109,801091,questend,0.5476,0.8529,,,3447
+109,801091,questend,0.6590,0.8506,,,3447
 109,801091,questend,0.6827,0.6683,,,3373
 109,801091,trigger,0.1629,0.2181,Jammal'an the Prophet,Clear the Troll Mini-Bosses,
 109,801091,trigger,0.1678,0.8281,Atal'alarion,3rd statue,

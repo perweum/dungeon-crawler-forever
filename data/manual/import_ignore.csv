@@ -6,4 +6,3 @@ boss,3065,Faldrim Anvilmar,,,,,"maintainer, 2026-11-26: the shipped position was
 marker,70,,questend,2280,0.4990,0.3246,"maintainer, 2026-11-26: the Platinum Discs hand-in is in Thunder Bluff, not in Uldaman; the stale marker is still in this machine's saved variables"
 removal,2974,,up,,0.7315,0.6851,"maintainer, 2026-11-30: this stairs marker was recorded again on another machine (Import recordings, 11-28); the removal recorded on this machine earlier is stale and must not delete it again"
 removal,2974,,down,,0.4492,0.6109,"maintainer, 2026-11-30: the second stairs marker recorded again on another machine (see the row above)"
-route,109,0,,,,,"maintainer, 2026-12-01: Avatar of Hakkar left the Temple route (quest-gated summon, D-086); this machine's saved route is the old one. Run /dm route reset on the Temple map to clear it"
