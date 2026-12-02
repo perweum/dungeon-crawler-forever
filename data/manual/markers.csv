@@ -65,6 +65,7 @@ instanceMapID,uiMapID,kind,x,y,boss,label,quest
 70,230,queststart,0.5326,0.6383,,,2201
 70,230,queststart,0.5326,0.6383,,,2318
 70,230,queststart,0.5907,0.9354,,,2240
+70,230,trainer,0.4857,0.6085,,Annora (Artisan Enchanting),
 70,230,trigger,0.4249,0.7411,Ironaya,Insert Staff of Prehistoria,
 70,230,trigger,0.5231,0.7075,Ironaya,Loot The Shaft of Tsol,
 70,230,trigger,0.5664,0.9058,Ironaya,Loot chest for Gni'kiv Medallion,
@@ -243,6 +244,8 @@ instanceMapID,uiMapID,kind,x,y,boss,label,quest
 230,243,queststart,0.9309,0.1212,,,4363
 230,243,trigger,0.7160,0.1510,Magmus,Light the brazier 1/2,
 230,243,trigger,0.7175,0.0744,Magmus,Light the brazier 2/2,
+230,243,vendor,0.4997,0.6043,,"Plugger Spazzring (Drinks, Food, Recipes)",
+230,243,vendor,0.5058,0.5841,,Lokhtos Darkbargainer (Thorium Brotherhood recipes),
 289,306,down,0.6665,0.3390,,,
 289,306,entrance,0.3898,0.6510,,,
 289,307,down,0.2823,0.3245,,,
@@ -304,6 +307,7 @@ instanceMapID,uiMapID,kind,x,y,boss,label,quest
 429,235,queststart,0.2857,0.5517,,,5525
 429,235,queststart,0.3183,0.5061,,,7703
 429,235,queststart,0.6120,0.6926,,,5528
+429,235,vendor,0.6124,0.6832,,Vendor (alcohol / buff drinks),
 429,236,down,0.2461,0.1867,,,
 429,236,entrance,0.9350,0.7170,,,
 429,236,entrance,0.9376,0.5087,,,
@@ -347,6 +351,7 @@ instanceMapID,uiMapID,kind,x,y,boss,label,quest
 429,238,right,0.8543,0.1340,,,
 429,238,trigger,0.4789,0.3838,Immol'thar,Destroy Pylon,
 429,238,trigger,0.4871,0.7322,Immol'thar,Destroy Pylon,
+429,238,vendor,0.8399,0.2018,,Shen'dralar Provisioner (Repair & Drinks Vendor),
 429,239,down,0.5052,0.6280,,,
 429,239,entrance,0.0706,0.3945,,,
 429,240,exit,0.2819,0.5529,,,

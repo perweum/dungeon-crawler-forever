@@ -448,7 +448,7 @@ ns.Dungeons = {
     { id = 3502, name = "Nanaya", diff = 0, order = 8000, floor = 930011, x = 0.7490, y = 0.4937, display = 143832 },
   } },
   [3039] = { name = "Krol'dok Stronghold", raid = false, hasArt = true, avail = 40, recMin = 40, recMax = 45, bosses = {
-    { id = 3450, name = "Slavecrusher Grox", diff = 0, order = 1000, floor = 830391, x = 0.2735, y = 0.7896, display = 141217 },
+    { id = 3450, name = "Slavecrusher Grox", diff = 0, order = 1000, floor = 830391, x = 0.2892, y = 0.7411, display = 141217 },
     { id = 3452, name = "Twilight Commander Zarmok", diff = 0, order = 1500, floor = 830391, x = 0.4121, y = 0.7374, display = 141219 },
     { id = 3453, name = "War Handler Ashka", diff = 0, order = 4000, floor = 830391, x = 0.6404, y = 0.5342, display = 141443 },
     { id = 3449, name = "Nar'gurk", diff = 0, order = 4500, floor = 830391, x = 0.3806, y = 0.5579, display = 141215 },
