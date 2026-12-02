@@ -264,6 +264,7 @@ local function createMarker(parent)
                 GameTooltip:AddLine("Also here: " .. ok.label .. (oq and (": " .. ns.QuestTitle(oq) .. " (" .. o.quest .. ")") or ""), 0.6, 0.85, 1, true)
             end
         end
+        if kind and kind.npc and self.mk.label and self.mk.label ~= "" then GameTooltip:AddLine(self.mk.label, 1, 0.82, 0, true) end -- who it is and what they do
         if self.mk.kind == "trigger" then
             if self.mk.boss then GameTooltip:AddLine("Starts " .. self.mk.boss, 0.7, 0.9, 1) end
             if self.mk.label and self.mk.label ~= "" then GameTooltip:AddLine(self.mk.label, 1, 1, 1, true) end
@@ -324,6 +325,18 @@ local function fillMarker(m, mk, size)
     if kind.quest then -- the world map's blue "!" (a yellow "?" for a hand-in)
         m.icon:SetTexCoord(0, 1, 0, 1)
         if kind.quest == "end" then m.icon:SetAtlas("QuestTurnin"); m.icon:SetDesaturated(false) else ns.SetQuestMarker(m.icon) end
+    elseif kind.atlases then -- an NPC marker: the first atlas this client has, else a client icon file
+        local use
+        for _, a in ipairs(kind.atlases) do
+            if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(a) then use = a break end
+        end
+        if use then
+            m.icon:SetTexCoord(0, 1, 0, 1)
+            m.icon:SetAtlas(use)
+        else
+            m.icon:SetTexture(kind.icon)
+            m.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
     elseif kind.texture then
         m.icon:SetTexture(kind.texture)
         m.icon:SetTexCoord(0, 1, 0, 1)

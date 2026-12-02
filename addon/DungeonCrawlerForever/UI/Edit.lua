@@ -204,6 +204,7 @@ end
 local labelBox
 local function askTriggerLabel(entry)
     local isItem = entry.kind == "questitem"
+    local npcKind = ns.MARKER_KINDS[entry.kind] and ns.MARKER_KINDS[entry.kind].npc
     if not labelBox then
         local f = ns.NewWindow("DungeonMapLabelFrame")
         f:SetSize(380, 110)
@@ -217,7 +218,7 @@ local function askTriggerLabel(entry)
         local eb = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
         eb:SetSize(350, 22)
         eb:SetPoint("TOPLEFT", 18, -66)
-        eb:SetMaxLetters(40)
+        eb:SetMaxLetters(80)
         eb:SetAutoFocus(false)
         local function accept()
             if f.entry then f.entry.label = strtrim(eb:GetText() or ""); ns.RefreshMap() end
@@ -229,8 +230,9 @@ local function askTriggerLabel(entry)
         labelBox = f
     end
     labelBox.entry = entry
-    if labelBox.SetTitle then labelBox:SetTitle(isItem and "Quest item label" or "Trigger label") end
-    labelBox.prompt:SetText(isItem and "What is here? (for example: Roughshod Pike, Urok's Tribute Pile; Enter with nothing typed leaves it unlabeled)"
+    if labelBox.SetTitle then labelBox:SetTitle(npcKind and (ns.MARKER_KINDS[entry.kind].label .. " label") or (isItem and "Quest item label" or "Trigger label")) end
+    labelBox.prompt:SetText(npcKind and "Who is this and what do they do? (for example: Annora: Artisan Enchanting trainer, 225-300; Plugger Spazzring: drinks and food)"
+        or isItem and "What is here? (for example: Roughshod Pike, Urok's Tribute Pile; Enter with nothing typed leaves it unlabeled)"
         or "Short label for this trigger (for example 1, 2 or: Statue, Kill 12 Atal'ai here)")
     labelBox.edit:SetText("")
     labelBox:Show()
@@ -289,7 +291,7 @@ function ns.EditPlaceMarker(canvas, state, at)
     local entry = { kind = ns.editKind, x = x, y = y, boss = triggerBoss }
     if ns.MARKER_KINDS[ns.editKind].quest then entry.quest = ns.editQuest end -- a quest marker belongs to the quest picked in the Quests tab
     table.insert(m[state.instanceID][floor.uiMapID], entry)
-    if triggerBoss or ns.editKind == "questitem" then askTriggerLabel(entry) end -- a quest can have several item spots: the label says which is which
+    if triggerBoss or ns.editKind == "questitem" or ns.MARKER_KINDS[ns.editKind].npc then askTriggerLabel(entry) end -- a quest can have several item spots: the label says which is which
     -- placing a marker where one was removed before cancels that removal
     local rem = DungeonMapDB.markerRemovals or {}
     for i = #rem, 1, -1 do
@@ -535,6 +537,8 @@ end
 -- Route tool: a click on a marker adds a step there (stairs, doors, arrows, triggers ...). A linked marker also adds its other end, so the route
 -- continues on the other side (drawn dotted between the two).
 function ns.EditRouteMarker(mk)
+    local mkind = ns.MARKER_KINDS[mk.kind]
+    if mkind and (mkind.npc or mkind.quest) then return end -- a trainer or a quest marker is no step of a route
     local state = ns.GetState()
     local function tagOf(m)
         if m.kind == "trigger" then return m.label end

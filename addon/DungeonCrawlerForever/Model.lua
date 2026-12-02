@@ -444,7 +444,7 @@ function ns.IsRare(instanceID, bossName)
 end
 
 -- Floor markers (entrance, exit, stairs, portal): authored with /dm edit, shipped in Data/Markers.lua, plus the ones recorded locally.
-ns.MARKER_ORDER = { "entrance", "exit", "up", "down", "left", "right", "portal", "trigger", "queststart", "questend", "questitem" }
+ns.MARKER_ORDER = { "entrance", "exit", "up", "down", "left", "right", "portal", "trigger", "queststart", "questend", "questitem", "trainer", "vendor", "repair", "npc" }
 -- the game's own door icons show direction: up / down are used for stairs, left / right as plain direction markers
 ns.MARKER_KINDS = {
     entrance = { label = "Entrance", atlas = "Dungeon", color = { 0.55, 1, 0.55 }, scale = 1.6 }, -- the artwork has a lot of empty margin: drawn bigger
@@ -459,6 +459,12 @@ ns.MARKER_KINDS = {
     queststart = { label = "Quest start", quest = "start", color = { 1, 1, 1 }, scale = 0.9 },
     questend = { label = "Quest hand-in", quest = "end", color = { 1, 1, 1 }, scale = 0.9 },
     questitem = { label = "Quest item", quest = "item", color = { 1, 1, 1 }, scale = 0.7 },
+    -- NPCs that serve you inside the dungeon (a profession trainer, a vendor, a repair vendor, anything else useful): the label is "Name: what they do".
+    -- `atlases` are tried in order (the first one this client has), then `icon`, a client icon file, so a missing atlas never leaves a blank marker.
+    trainer = { label = "Trainer", npc = true, atlases = { "Class", "Profession", "poi-workorders" }, icon = "Interface\\Icons\\INV_Misc_Book_09", color = { 1, 1, 1 }, scale = 0.8 },
+    vendor = { label = "Vendor", npc = true, atlases = { "Vendor", "Reagents", "Banker" }, icon = "Interface\\Icons\\INV_Misc_Coin_01", color = { 1, 1, 1 }, scale = 0.8 },
+    repair = { label = "Repair", npc = true, atlases = { "Repair", "Anvil" }, icon = "Interface\\Icons\\Trade_BlackSmithing", color = { 1, 1, 1 }, scale = 0.8 },
+    npc = { label = "Other NPC", npc = true, atlases = { "Innkeeper", "Mailbox", "Banker" }, icon = "Interface\\Icons\\INV_Misc_Note_01", color = { 1, 1, 1 }, scale = 0.8 },
     trigger = { label = "Trigger", texture = "Interface\\AddOns\\DungeonCrawlerForever\\Art\\trigger_gear", color = { 1, 0.85, 0.4 }, scale = 0.55 },
 }
 -- names used briefly in earlier builds

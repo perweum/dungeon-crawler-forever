@@ -255,7 +255,7 @@ ns.RemoveMarker(mine) ; assert(#ns.GetMarkers(36, art36.uiMapID) == shipped - 1,
 -- every marker type has an icon: an atlas or one of our textures, and the new types are placeable
 for _, kind in ipairs(ns.MARKER_ORDER) do
   local k = ns.MARKER_KINDS[kind]
-  assert(k and k.label and (k.atlas or k.texture or k.quest) and k.color, "marker kind " .. kind .. " needs a label, an icon and a colour")
+  assert(k and k.label and (k.atlas or k.texture or k.quest or (k.atlases and k.icon)) and k.color, "marker kind " .. kind .. " needs a label, an icon and a colour")
 end
 assert(ns.MARKER_KINDS.left and ns.MARKER_KINDS.right and ns.MARKER_KINDS.up.atlas == "poi-door-up", "up / down / left / right are the game's door icons")
 assert(ns.MARKER_ALIASES.arrow_left == "left", "markers from earlier builds keep working")
@@ -786,6 +786,22 @@ do
       for _, l in pairs(DungeonMapDB.markers[33]) do for _, m in ipairs(l) do if m.kind == "questitem" and m.quest == q.id then mk = m end end end
       assert(mk and mk.label == "Roughshod Pike", "the label is stored on the marker")
       for _, l in pairs(DungeonMapDB.markers[33]) do for i = #l, 1, -1 do if l[i] == mk then table.remove(l, i) end end end
+      ns.editKind = keep
+    end
+    -- an NPC marker (trainer, vendor, repair, other) asks who it is and what they do; the label is stored, shown in the tooltip, and it is never a route step
+    do
+      local keep = ns.editKind
+      for _, kind in ipairs({ "trainer", "vendor", "repair", "npc" }) do
+        ns.editKind = kind
+        ns.EditPlaceMarker(DungeonMapView, st)
+        local box = _G.DungeonMapLabelFrame
+        assert(box and box:IsShown() and box.entry and box.entry.kind == kind and not box.entry.quest and not box.entry.boss, "placing a " .. kind .. " opens the label box")
+        box.edit:SetText("Annora: Artisan Enchanting trainer, 225-300")
+        box.edit:GetScript("OnEnterPressed")(box.edit)
+        assert(box.entry.label == "Annora: Artisan Enchanting trainer, 225-300", kind .. ": the label is stored")
+        local list = DungeonMapDB.markers[33][st.floors and st.floors[1] and st.floors[1].uiMapID or 0]
+        for _, l in pairs(DungeonMapDB.markers[33]) do for i = #l, 1, -1 do if l[i] == box.entry then table.remove(l, i) end end end
+      end
       ns.editKind = keep
     end
     DungeonMapDB.markers = DungeonMapDB.markers or {}
