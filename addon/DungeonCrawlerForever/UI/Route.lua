@@ -861,8 +861,13 @@ function ns.RenderRoute(host, art, instanceID, wing, floor, toDisplay, bosses, s
                 local leg = legOf[k]
                 local r, g, bl = colorOf(leg, statusAt(k, leg) or legStatus(leg))
                 f.icon:SetVertexColor(r, g, bl, 1)
-                f.text = ns.RouteStepText(p)
-                local tag = p.tag
+                -- the letter of a step at linked markers is the marker's letter NOW (letters follow the order of the links, so they shift when a link is
+                -- removed or added; the one stored in the route when it was drawn would no longer match the map)
+                local live = p.kind ~= "trigger" and ns.LinkLetter(instanceID, p.f, p.x, p.y) or nil
+                local shown = p
+                if live and live ~= p.tag then shown = { kind = p.kind, tag = live, mboss = p.mboss } end
+                f.text = ns.RouteStepText(shown)
+                local tag = shown.tag
                 -- the marker the step stands on already shows its letter next to its own icon: a second one would double it
                 local onMarker = false
                 for _, m in ipairs(ns.GetMarkers(instanceID, p.f) or {}) do
