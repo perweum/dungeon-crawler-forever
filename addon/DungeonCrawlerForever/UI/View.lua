@@ -1285,7 +1285,7 @@ local function buildPanel()
 
     -- the header's buttons (D-090): minimize (the panel shrinks to its "Bosses & loot" tab; it does not close anything) and the options gear, the same size,
     -- always at the right end of the title row
-    panel.minimizeButton = ns.Kit.IconButton(panel, "minimize", "Minimize the panel", "Back to the map only. \"Bosses & loot\" at the top right brings it back.",
+    panel.minimizeButton = ns.Kit.StateButton(panel, "collapse", "Minimize the panel", "Back to the map only. \"Bosses & loot +\" at the top right brings it back.",
         function() ns.SetSideMode("hidden") end)
     panel.minimizeButton:SetFrameLevel(base + 6)
     panel.minimizeButton:SetPoint("TOPRIGHT", -ns.Kit.PAD, -ns.Kit.PAD)
@@ -1849,12 +1849,13 @@ local function buildView()
     -- the closed panel's way back: one labelled tab in the top right corner (the panel's own X closes it)
     view.sideTab = CreateFrame("Button", nil, view, "UIPanelButtonTemplate")
     view.sideTab:SetFrameLevel(view:GetFrameLevel() + 110)
-    -- the minimize button turned around: where "-" was it says "Bosses & loot +", in the same place on the screen (the panel sits 6 from the corner, its buttons
-    -- Kit.PAD further in)
-    view.sideTab:SetText("Bosses & loot  +")
-    view.sideTab:SetSize(math.max(96, ns.Kit.Measure("GameFontNormal", "Bosses & loot  +") + 28), ns.Kit.ICON)
-    view.sideTab:SetPoint("TOPRIGHT", view, "TOPRIGHT", -(6 + ns.Kit.PAD), -(6 + ns.Kit.PAD))
-    view.sideTab:SetScript("OnClick", function() ns.SetSideMode("side") end)
+    -- the minimize button turned around: where the "-" was there is the game's "+" with "Bosses & loot" in front of it, in the same place on the screen (the panel
+    -- sits 6 from the corner, its buttons Kit.PAD further in). The label and the "+" both bring the panel back.
+    view.sideTab:SetText("Bosses & loot")
+    view.sideTab:SetSize(ns.Kit.Measure("GameFontNormal", "Bosses & loot") + 28, ns.Kit.ICON)
+    view.sideTab:SetPoint("TOPRIGHT", view, "TOPRIGHT", -(6 + ns.Kit.PAD + ns.Kit.ICON + 4), -(6 + ns.Kit.PAD))
+    local function showPanel() ns.SetSideMode("side") end
+    view.sideTab:SetScript("OnClick", showPanel)
     view.sideTab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
         GameTooltip:SetText("Show the panel")
@@ -1862,6 +1863,8 @@ local function buildView()
         GameTooltip:Show()
     end)
     view.sideTab:SetScript("OnLeave", GameTooltip_Hide)
+    view.sideTab.plus = ns.Kit.StateButton(view.sideTab, "expand", "Show the panel", "Bosses, loot, abilities and quests of this dungeon.", showPanel)
+    view.sideTab.plus:SetPoint("LEFT", view.sideTab, "RIGHT", 4, 0)
     view.sideTab:Hide()
     local vw, vh -- (no OnSizeChanged script: it would run inside the map's own resize chain; the size is compared in the update below)
     -- Leaving the dungeon view when the player navigates the world map elsewhere: compare the map id a few times a second

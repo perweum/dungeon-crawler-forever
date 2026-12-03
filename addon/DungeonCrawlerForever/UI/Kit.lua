@@ -47,6 +47,42 @@ function Kit.IconButton(parent, draw, title, tip, onClick)
     return b
 end
 
+-- The game's own minus / plus (the collapse and expand buttons of the damage meter and the quest tracker): state "collapse" = "-", "expand" = "+".
+-- Falls back to a red button with a drawn bar or cross on a client without the atlas.
+local function hasAtlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) ~= nil end
+Kit.Icons.plus = function(b)
+    b.icon = b:CreateTexture(nil, "OVERLAY")
+    b.icon:SetSize(12, 3)
+    b.icon:SetPoint("CENTER", 0, 0)
+    b.icon:SetColorTexture(1, 0.82, 0, 1)
+    b.icon2 = b:CreateTexture(nil, "OVERLAY")
+    b.icon2:SetSize(3, 12)
+    b.icon2:SetPoint("CENTER", 0, 0)
+    b.icon2:SetColorTexture(1, 0.82, 0, 1)
+end
+
+function Kit.StateButton(parent, state, title, tip, onClick)
+    local base = "ui-questtrackerbutton-" .. state .. "-all"
+    if hasAtlas(base) and hasAtlas(base .. "-pressed") then
+        local b = CreateFrame("Button", nil, parent)
+        b:SetSize(Kit.ICON, Kit.ICON)
+        b:SetNormalAtlas(base)
+        b:SetPushedAtlas(base .. "-pressed")
+        if hasAtlas("ui-questtrackerbutton-red-highlight") then b:SetHighlightAtlas("ui-questtrackerbutton-red-highlight", "ADD") end
+        b.title, b.tip = title, tip
+        b:SetScript("OnClick", function(self) if onClick then onClick(self) end end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+            GameTooltip:SetText(self.title or "")
+            if self.tip then GameTooltip:AddLine(self.tip, 1, 1, 1, true) end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", GameTooltip_Hide)
+        return b
+    end
+    return Kit.IconButton(parent, state == "collapse" and Kit.Icons.minimize or Kit.Icons.plus, title, tip, onClick)
+end
+
 -- Text that fits ---------------------------------------------------------------------------------------------------------------------
 -- One line in a fixed width: the game cuts it with "..." when it is longer. Left aligned.
 function Kit.Fit(fs, width)

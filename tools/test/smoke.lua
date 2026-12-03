@@ -2853,7 +2853,7 @@ do -- navigation: one header (gear, minimize), a labelled tab when minimized, wi
   assert(panel.wideButton == nil and panel.close == nil, "no expand arrow and no close X any more")
   assert(panel.minimizeButton.__w == ns.Kit.ICON and panel.optionsButton.__w == ns.Kit.ICON and panel.minimizeButton.__h == ns.Kit.ICON, "the two header buttons are the same size")
   panel.minimizeButton:GetScript("OnClick")(panel.minimizeButton)
-  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot  +", "minimized: the same button, now \"Bosses & loot +\", brings it back")
+  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot" and V.sideTab.plus and V.sideTab.plus.__w == ns.Kit.ICON, "minimized: \"Bosses & loot\" with the plus button brings it back")
   assert(V.sideTab.__h == ns.Kit.ICON, "and it is as high as the minimize button")
   V.sideTab:GetScript("OnClick")()
   assert(V.sideTab.__shown == false and panel.__shown == true, "the tab reopens the panel")
