@@ -327,6 +327,10 @@ local function build(panel)
     panel.recordsBox = box
 end
 
+-- a highscore row: three lines in the narrow panel, two where there is room
+function ui.CompactRows(w) return w < 330 end
+function ui.RowHeight(w) return ui.CompactRows(w) and 56 or ROW_H end
+
 local function getRow(box, i)
     local r = box.rows[i]
     if r then return r end
@@ -358,6 +362,11 @@ local function getRow(box, i)
     r.sub = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     r.sub:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 52, 5)
     r.sub:SetJustifyH("LEFT")
+    r.sub:SetWordWrap(false)
+    r.stats = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall") -- the narrow panel: the group's dps and hps on a line of their own
+    r.stats:SetJustifyH("LEFT")
+    r.stats:SetWordWrap(false)
+    r.stats:Hide()
     r.time = r:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     r.time:SetPoint("TOPRIGHT", -10, -4)
     r.delta = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -657,9 +666,20 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
     box.syncBtn:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 10, 8)
     box.syncBtn:SetShown(IsInGuild and IsInGuild() and true or false)
     box.ioBtn:ClearAllPoints()
-    if box.syncBtn:IsShown() then box.ioBtn:SetPoint("LEFT", box.syncBtn, "RIGHT", 6, 0) else box.ioBtn:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 10, 8) end
+    local half = math.floor((box:GetWidth() - 20 - 6) / 2)
+    for _, b in ipairs({ box.syncBtn, box.ioBtn }) do b:SetNormalFontObject("GameFontNormalSmall"); b:SetHighlightFontObject("GameFontHighlightSmall") end
+    if box.syncBtn:IsShown() then
+        box.syncBtn:SetSize(half, 22)
+        box.ioBtn:SetSize(half, 22)
+        box.ioBtn:SetPoint("LEFT", box.syncBtn, "RIGHT", 6, 0)
+    else
+        box.ioBtn:SetSize(math.min(150, box:GetWidth() - 20), 22)
+        box.ioBtn:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 10, 8)
+    end
 
-    -- rows
+    -- rows: three lines in the narrow panel (the group, the date, the numbers), two where there is room
+    local compact = ui.CompactRows(w)
+    local rowH = ui.RowHeight(w)
     local y, nr, nl = 0, 0, 0
     local animating = false
     for _, it in ipairs(items) do
@@ -679,6 +699,7 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
             r:ClearAllPoints()
             r:SetPoint("TOPLEFT", box.content, "TOPLEFT", 0, -y)
             r:SetWidth(w)
+            r:SetHeight(rowH)
             local mineRow = not run.from
             local medal = it.rank and MEDAL[it.rank]
             -- rank: a trophy for #1, a coloured number for the next two, white after; "-" for a run that is not on the board
@@ -697,14 +718,34 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
             r.bg:SetColorTexture(it.tag and 1 or 0.1, it.tag and 0.82 or 0.1, it.tag and 0 or 0.1, it.tag and 0.14 or 0.45)
             r.name:SetWidth(math.max(60, w - 52 - 10 - 90 - 10))
             r.name:SetText(groupLine(run))
-            r.sub:SetText(GREY .. stamp(run.finished) .. (it.unranked and ("  not ranked: " .. tostring(run.why)) or "") .. "|r" .. (run.verified and (GREEN .. "  verified|r") or "") .. statsLine(run))
+            local subMain = GREY .. stamp(run.finished) .. (it.unranked and ("  not ranked: " .. tostring(run.why)) or "") .. "|r" .. (run.verified and (GREEN .. "  verified|r") or "")
+            local subStats = statsLine(run)
+            r.sub:ClearAllPoints()
+            r.delta:ClearAllPoints()
+            if compact then -- three lines: group and time, date and the gap to the best, dps and hps
+                r.sub:SetPoint("TOPLEFT", r, "TOPLEFT", 52, -24)
+                r.sub:SetWidth(math.max(60, w - 52 - 80))
+                r.sub:SetText(subMain)
+                r.delta:SetPoint("TOPRIGHT", r, "TOPRIGHT", -10, -25)
+                r.stats:ClearAllPoints()
+                r.stats:SetPoint("TOPLEFT", r, "TOPLEFT", 52, -39)
+                r.stats:SetWidth(math.max(60, w - 52 - 10))
+                r.stats:SetText((subStats:gsub("^%s+", "")))
+                r.stats:SetShown(subStats ~= "")
+            else
+                r.sub:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 52, 5)
+                r.sub:SetWidth(math.max(60, w - 52 - 90)) -- (the gap to the best has the right end of the line)
+                r.sub:SetText(subMain .. subStats)
+                r.delta:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -10, 5)
+                r.stats:Hide()
+            end
             r.time:SetText(WHITE .. ns.FormatTime(run.total) .. "|r")
             r.tag:SetText(it.tag and (GOLD .. it.tag .. "|r") or "")
             if it.behind and it.behind > 0 then r.delta:SetText(RED .. "+" .. ns.FormatTime(it.behind) .. "|r")
             elseif it.rank == 1 then r.delta:SetText(GREEN .. "fastest|r")
             else r.delta:SetText("") end
             r:Show()
-            y = y + ROW_H + ROW_GAP
+            y = y + rowH + ROW_GAP
             local open = (st.recOpen and st.recOpen[run.id]) and true or false
             ui.prog = ui.prog or {}
             local p = ui.prog[run.id]
@@ -732,7 +773,7 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
     if animating then ui.StartAnim() end
     for i = nr + 1, #box.rows do
         local hr = box.rows[i]
-        hr:Hide(); hr.clip:Hide(); hr.detail:Hide(); hr.detailR:Hide(); hr.detailBg:Hide()
+        hr:Hide(); hr.clip:Hide(); hr.detail:Hide(); hr.detailR:Hide(); hr.detailBg:Hide(); hr.stats:Hide()
         if hr.detail2 then hr.detail2:Hide(); hr.detail2R:Hide() end
         ui.HideGroupBars(hr)
     end

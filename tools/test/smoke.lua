@@ -2878,6 +2878,12 @@ do -- the Bosses tab is one page: the three boxes take the height of their conte
   ns.GetState().tab = nil; ns.RefreshMap()
   print("ok   boss tab page")
 end
+do -- highscore rows: taller in the narrow panel (three lines), as before where there is room
+  local ui = ns.RecordsUI
+  assert(ui.RowHeight(232) == 56 and ui.CompactRows(232), "narrow (300 panel): a row of three lines")
+  assert(ui.RowHeight(332) == 38 and not ui.CompactRows(332), "the 400 panel: two lines")
+  print("ok   highscore rows")
+end
 do -- the kit: tab plan, text fit
   local K = ns.Kit
   assert(K.ICON == 26 and K.BTN_H == 22, "the shared sizes")

@@ -2551,7 +2551,9 @@ function ns.RefreshMap()
         end
         ri:SetWidth(ri.text:GetStringWidth() + 30)
         ri:ClearAllPoints()
-        ri:SetPoint("TOP", view, "TOP", -reserved() / 2, -12)
+        -- under the wing row when there is one (the label used to run over the last wing button), else at the top
+        local wingRow = view.wingButtons and view.wingButtons[1] and view.wingButtons[1]:IsShown()
+        ri:SetPoint("TOP", view, "TOP", -reserved() / 2, wingRow and -(12 + ns.Kit.ICON + 8) or -12)
         ri:Show()
     else
         ri:Hide()
