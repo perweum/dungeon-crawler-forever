@@ -135,6 +135,8 @@ SlashCmdList.DUNGEONMAP = function(msg)
         if ns.ProbeLockouts then ns.ProbeLockouts() end
     elseif msg == "probe lfg" then
         if ns.ProbeLfg then ns.ProbeLfg() end
+    elseif msg == "probe loot" or msg:match("^probe loot ") then
+        if ns.ProbeLoot then ns.ProbeLoot(msg:match("^probe loot%s+(%S+)")) end
     elseif msg == "probe meter" then
         if ns.ProbeMeter then ns.ProbeMeter() end
     elseif msg == "icons" or msg:match("^icons ") then

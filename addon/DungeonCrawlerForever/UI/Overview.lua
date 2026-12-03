@@ -246,6 +246,50 @@ end
 
 -- Floor strip -----------------------------------------------------------------------------------
 
+-- Would the strip show for these floors (two or more floors that are not an overview map, and not switched off)? The panel then leaves its own floor buttons out.
+function ns.StripWanted(floors, hidden)
+    if hidden then return false end
+    local n = 0
+    for _, fl in ipairs(floors or {}) do
+        if not fl.overview then n = n + 1 end
+    end
+    return n >= 2
+end
+
+-- Wing switch of a multi-wing dungeon (Lower / Upper Blackrock Spire, Dire Maul, Scarlet Monastery) as a row of buttons at the top left of the map,
+-- above the floor strip. `wings` nil hides it. Returns how far down the strip has to start (0 when there is no row).
+function ns.UpdateWingBar(view, state, id, wings, y0)
+    view.wingButtons = view.wingButtons or {}
+    for _, b in ipairs(view.wingButtons) do b:Hide() end
+    if not wings then return 0 end
+    for i, w in ipairs(wings) do
+        local b = view.wingButtons[i]
+        if not b then
+            b = CreateFrame("Button", nil, view, "UIPanelButtonTemplate")
+            b:SetFrameLevel(view:GetFrameLevel() + 100)
+            b:SetSize(76, 22)
+            view.wingButtons[i] = b
+        end
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", view, "TOPLEFT", 8 + (i - 1) * 78, -y0)
+        b:SetText(w.name:match("%- (.+)$") or w.name:match("^(%a+)") or w.name)
+        b:SetEnabled(w.wing ~= state.wing)
+        b:SetScript("OnClick", function()
+            state.wing, state.selected, state.floorIndex = w.wing, nil, 1
+            DungeonMapDB.lastWing[id] = w.wing
+            ns.RefreshMap()
+        end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+            GameTooltip:SetText(w.name)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", GameTooltip_Hide)
+        b:Show()
+    end
+    return 28
+end
+
 local strip
 function ns.RenderStrip(ctx)
     if not strip then
@@ -265,14 +309,15 @@ function ns.RenderStrip(ctx)
     local aspect = f1.yards and (f1.w / f1.h) or ((CROP[2] - CROP[1]) * f1.w / ((CROP[4] - CROP[3]) * f1.h))
     local th = tw / aspect
     local gap = 6
-    local avail = ctx.view:GetHeight() - 24 - 40 -- keep clear of the zoom buttons at the bottom
+    local top = ctx.top or 0
+    local avail = ctx.view:GetHeight() - 24 - 40 - top -- keep clear of the zoom buttons at the bottom (and of the wing row)
     if n * (th + gap) - gap > avail then -- too many floors for the height: shrink
         th = (avail + gap) / n - gap
         tw = th * aspect
     end
     strip:SetSize(tw + 4, n * (th + gap))
     strip:ClearAllPoints()
-    strip:SetPoint("TOPLEFT", ctx.view, "TOPLEFT", 8, -12)
+    strip:SetPoint("TOPLEFT", ctx.view, "TOPLEFT", 8, -(12 + top))
     for i, item in ipairs(items) do
         local floor = item.floor
         local b = strip.thumbs[i]

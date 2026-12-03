@@ -2837,6 +2837,31 @@ do -- combined map (no dungeon ships one now: test with a small made-up layout o
   ns.GetState().floorIndex = 1
   print("ok   combined map")
 end
+do -- navigation: one header (gear, expand, close), a labelled tab when closed, wings and floors on the map
+  ns.ShowInstance(189, nil, true) -- Scarlet Monastery: several wings
+  ns.SetSideMode("side")
+  local V = DungeonMapView
+  assert(V.collapse == nil, "the divider arrow is gone (the panel's X closes it)")
+  assert(V.sideTab.__shown == false, "no tab while the panel is open")
+  local wings = ns.GetWings(189)
+  if wings and #wings > 1 then
+    assert(V.wingButtons and V.wingButtons[#wings] and V.wingButtons[#wings].__shown == true, "the wing switch is on the map")
+  end
+  local panel
+  for _, f in ipairs(mock.frames) do if rawget(f, "wideButton") then panel = f end end
+  assert(panel and panel.close.__shown == true, "the close X shows with the panel open")
+  panel.close:GetScript("OnClick")()
+  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot", "closed: one labelled tab brings it back")
+  V.sideTab:GetScript("OnClick")()
+  assert(V.sideTab.__shown == false and panel.__shown == true, "the tab reopens the panel")
+  ns.SetSideMode("wide")
+  assert(not (V.wingButtons and V.wingButtons[1] and V.wingButtons[1].__shown), "wide view: the wing switch moves into the panel")
+  assert(panel.close.__shown == true, "wide view: the same X goes back to the map")
+  panel.close:GetScript("OnClick")()
+  assert(ns.StripWanted({ { }, { } }, false) and not ns.StripWanted({ { }, { overview = true } }, false) and not ns.StripWanted({ { }, { } }, true), "strip rule")
+  ns.SetSideMode("side")
+  print("ok   navigation header, tab, wing bar")
+end
 do -- a dungeon with an overview map (Shadowfang Keep): one big map replaces the floors; links work inside it
   ns.ShowInstance(33, nil, true)
   local fl = ns.GetFloors(33)

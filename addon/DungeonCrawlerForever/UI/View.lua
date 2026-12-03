@@ -1276,14 +1276,15 @@ local function buildPanel()
     panel.wideButton = CreateFrame("Button", nil, panel)
     panel.wideButton:SetFrameLevel(base + 5)
     panel.wideButton:SetSize(26, 26)
-    panel.wideButton:SetPoint("TOPLEFT", 14, -12)
+    panel.wideButton:SetPoint("TOPRIGHT", -40, -12) -- right-hand cluster next to the close X (re-anchored in RefreshMap)
     panel.wideButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
     panel.wideButton:SetScript("OnClick", function()
         if sideMode() == "wide" then ns.LeaveWide() else ns.SetSideMode("wide", true) end
     end)
     panel.wideButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText(sideMode() == "wide" and "Show the map" or "Wide view: hide the map")
+        GameTooltip:SetText(sideMode() == "wide" and "Shrink the panel" or "Expand the panel")
+        GameTooltip:AddLine(sideMode() == "wide" and "Show the map again." or "Fills the whole window and hides the map.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     panel.wideButton:SetScript("OnLeave", GameTooltip_Hide)
@@ -1299,21 +1300,22 @@ local function buildPanel()
     close:SetFrameLevel(base + 6)
     close:SetSize(30, 30)
     close:SetPoint("TOPRIGHT", -8, -8)
-    close:SetScript("OnClick", function() ns.LeaveWide() end)
+    close:SetScript("OnClick", function()
+        if sideMode() == "wide" then ns.LeaveWide() else ns.SetSideMode("hidden") end
+    end)
     close:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("Back to the map")
+        GameTooltip:SetText(sideMode() == "wide" and "Back to the map" or "Hide the panel")
         GameTooltip:Show()
     end)
     close:SetScript("OnLeave", GameTooltip_Hide)
-    close:Hide()
     panel.close = close
 
     panel.dungeonButton = CreateFrame("Button", nil, panel)
     panel.dungeonButton:SetFrameLevel(base + 5)
     panel.dungeonButton:SetHeight(26)
-    panel.dungeonButton:SetPoint("TOPLEFT", panel.wideButton, "TOPRIGHT", 6, 0)
-    panel.dungeonButton:SetPoint("TOPRIGHT", -54, -12) -- leaves room for the gear button
+    panel.dungeonButton:SetPoint("TOPLEFT", 14, -12)
+    panel.dungeonButton:SetPoint("TOPRIGHT", -126, -12) -- leaves room for the gear, expand and close buttons
     panel.dungeonButton.label = panel.dungeonButton:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     panel.dungeonButton.label:SetPoint("LEFT")
     panel.dungeonButton.label:SetJustifyH("LEFT")
@@ -1484,10 +1486,16 @@ local function layoutPanel(nBosses, nAbil)
     local ph = view:GetHeight() - 12
     panel:SetWidth(pw)
     panel:SetShown(mode ~= "hidden")
-    local dir = wide and "NextPage" or "PrevPage" -- "<" widens the sidebar over the map, ">" gives the map back
-    panel.wideButton:SetNormalTexture(ARROW .. dir .. "-Up")
-    panel.wideButton:SetPushedTexture(ARROW .. dir .. "-Down")
-    view.collapse:SetShown(mode == "side")
+    -- expand / shrink: Blizzard's own red maximize pair when the client has it, else the page arrows ("<" widens the panel, ">" gives the map back)
+    local up, down = ARROW .. (wide and "NextPage" or "PrevPage") .. "-Up", ARROW .. (wide and "NextPage" or "PrevPage") .. "-Down"
+    local xa, xp = wide and "RedButton-Condense" or "RedButton-Expand", wide and "RedButton-Condense-Pressed" or "RedButton-Expand-Pressed"
+    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(xa) and C_Texture.GetAtlasInfo(xp) and panel.wideButton.SetNormalAtlas then
+        panel.wideButton:SetNormalAtlas(xa)
+        panel.wideButton:SetPushedAtlas(xp)
+    else
+        panel.wideButton:SetNormalTexture(up)
+        panel.wideButton:SetPushedTexture(down)
+    end
     view.sideTab:SetShown(mode == "hidden")
     local top = panel.listTop
     local bodyH = ph - top - 42
@@ -1839,27 +1847,20 @@ local function buildView()
     end
 
     buildPanel()
-    -- collapse arrow on the divider (sidebar open) and the tab that brings it back (sidebar hidden)
-    local function arrowButton(dir, tip, onClick)
-        local b = CreateFrame("Button", nil, view)
-        b:SetFrameLevel(view:GetFrameLevel() + 110)
-        b:SetSize(38, 38) -- square, same page-arrow icons as the wide button (30 until 0.1.24: too easy to miss)
-        b:SetNormalTexture(ARROW .. dir .. "-Up")
-        b:SetPushedTexture(ARROW .. dir .. "-Down")
-        b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-        b:SetScript("OnClick", onClick)
-        b:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-            GameTooltip:SetText(tip)
-            GameTooltip:Show()
-        end)
-        b:SetScript("OnLeave", GameTooltip_Hide)
-        return b
-    end
-    view.collapse = arrowButton("NextPage", "Hide the sidebar", function() ns.SetSideMode("hidden") end)
-    view.collapse:SetPoint("RIGHT", panel, "LEFT", 6, 0)
-    view.sideTab = arrowButton("PrevPage", "Show the sidebar", function() ns.SetSideMode("side") end)
-    view.sideTab:SetPoint("RIGHT", view, "RIGHT", -6, 0)
+    -- the closed panel's way back: one labelled tab in the top right corner (the panel's own X closes it)
+    view.sideTab = CreateFrame("Button", nil, view, "UIPanelButtonTemplate")
+    view.sideTab:SetFrameLevel(view:GetFrameLevel() + 110)
+    view.sideTab:SetSize(118, 26)
+    view.sideTab:SetText("Bosses & loot")
+    view.sideTab:SetPoint("TOPRIGHT", view, "TOPRIGHT", -8, -8)
+    view.sideTab:SetScript("OnClick", function() ns.SetSideMode("side") end)
+    view.sideTab:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:SetText("Show the panel")
+        GameTooltip:AddLine("Bosses, loot, abilities and quests of this dungeon.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    view.sideTab:SetScript("OnLeave", GameTooltip_Hide)
     view.sideTab:Hide()
     local vw, vh -- (no OnSizeChanged script: it would run inside the map's own resize chain; the size is compared in the update below)
     -- Leaving the dungeon view when the player navigates the world map elsewhere: compare the map id a few times a second
@@ -2080,17 +2081,16 @@ function ns.RefreshMap()
     S = showMap and 1 or 1.6 -- wide mode: everything in the sidebar is 60 % bigger
 
     -- header: title (opens the dungeon list), wing row, level, saved line, floor row; rows without content take no space
+    -- one header row: title (opens the dungeon list) on the left; gear, expand/shrink and close together on the right
     panel.wideButton:SetSize(26 * S, 26 * S)
-    panel.close:SetShown(not showMap)
-    -- the gear sits left of the close X in wide view (where the X is shown)
+    panel.wideButton:ClearAllPoints()
+    panel.wideButton:SetPoint("TOPRIGHT", -40, -12)
+    panel.close:Show()
     panel.optionsButton:ClearAllPoints()
-    panel.optionsButton:SetPoint("TOPRIGHT", showMap and -14 or -44, -12)
+    panel.optionsButton:SetPoint("TOPRIGHT", -(40 + 26 * S + 4), -12)
     panel.dungeonButton:ClearAllPoints()
-    panel.dungeonButton:SetPoint("TOPLEFT", panel.wideButton, "TOPRIGHT", 6, 0)
-    panel.dungeonButton:SetPoint("TOPRIGHT", showMap and -54 or -84, -12)
-    panel.dungeonButton:ClearAllPoints()
-    panel.dungeonButton:SetPoint("TOPLEFT", panel.wideButton, "TOPRIGHT", 6, 0)
-    panel.dungeonButton:SetPoint("TOPRIGHT", showMap and -14 or -48, -12)
+    panel.dungeonButton:SetPoint("TOPLEFT", 14, -12)
+    panel.dungeonButton:SetPoint("TOPRIGHT", -(40 + 26 * S + 4 + 34 + 6), -12)
     panel.dungeonButton:SetHeight(26 * S)
     panel.dungeonButton.arrow:SetSize(16 * S, 16 * S)
     panel.dungeonButton.label:SetFontObject(S > 1 and "GameFontNormalHuge" or "GameFontNormalLarge")
@@ -2104,7 +2104,10 @@ function ns.RefreshMap()
     panel.floorLabel:SetFontObject(S > 1 and "GameFontNormalLarge" or "GameFontNormal")
     for _, b in ipairs(panel.wingButtons) do b:Hide() end
     local wings = ns.GetWings(id)
-    if wings and #wings > 1 then -- wing switch (Lower / Upper Blackrock Spire, Dire Maul wings, Scarlet Monastery wings)
+    local multiWing = wings and #wings > 1
+    -- the wing and floor switches live on the map (top left) whenever the map is shown; the panel only carries them where the map is not
+    local mapTop = ns.UpdateWingBar(view, state, id, showMap and multiWing and wings or nil, 12)
+    if multiWing and not showMap then -- wing switch (Lower / Upper Blackrock Spire, Dire Maul wings, Scarlet Monastery wings)
         local n = #wings
         local bw = math.floor((pw - 28 - (n - 1) * 2) / n)
         for i, w in ipairs(wings) do
@@ -2196,7 +2199,8 @@ function ns.RefreshMap()
         end)
     end
     for _, b in ipairs(floorButtons) do b:Hide() end
-    if floors and #floors > 1 then
+    local stripOn = showMap and ns.StripWanted(artFloors, DungeonMapDB.showFloorStrip == false)
+    if floors and #floors > 1 and not stripOn then
         panel.floorLabel:SetText("Floor")
         panel.floorLabel:ClearAllPoints()
         panel.floorLabel:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -(y + 3 * S))
@@ -2596,7 +2600,7 @@ function ns.RefreshMap()
     else
         ns.HideOverview()
         positionMarkers()
-        ns.RenderStrip({ view = view, floors = artFloors or {}, bosses = bosses, floorIndex = state.floorIndex, hidden = DungeonMapDB.showFloorStrip == false })
+        ns.RenderStrip({ view = view, floors = artFloors or {}, bosses = bosses, floorIndex = state.floorIndex, hidden = DungeonMapDB.showFloorStrip == false, top = mapTop })
     end
     local credit = showMap and floor and floor.custom and ns.ArtCredits and ns.ArtCredits[id]
     if credit then

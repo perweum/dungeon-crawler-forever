@@ -4,6 +4,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Improved
+- **Simpler map navigation:** the panel has one header with the gear, expand and close buttons side by side. When the panel is closed (the default in the small map), one "Bosses & loot" tab at the top right brings it back. The wing switch (Blackrock Spire, Dire Maul, Scarlet Monastery) now sits at the top left of the map, above the floor strip, so you can switch without opening the panel.
+
 ## [0.4.7] - 2026-12-02
 
 ### Added

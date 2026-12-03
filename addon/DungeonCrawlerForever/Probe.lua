@@ -154,3 +154,125 @@ function ns.ProbeLfg()
         DungeonMapDB.probe.lfg = out
     end)
 end
+
+-- /dm probe loot on|off|status (OQ-037..040): what loot signals does Forever give an addon, and are they readable (not secret)?
+-- Run "/dm probe loot on", play one dungeon (group loot, ideally with ElvUI / Leatrix Plus / Gargul on), "/dm probe loot off", /reload, then send
+-- DungeonMapDB.probe.loot. Item links are only logged as ids when readable; secret values are logged as "secret" and never compared.
+local LOOT_EVENTS = {
+    "START_LOOT_ROLL", "CONFIRM_LOOT_ROLL", "LOOT_HISTORY_FULL_UPDATE", "LOOT_HISTORY_ROLL_CHANGED", "LOOT_OPENED", "LOOT_CLOSED",
+    "ENCOUNTER_END", "CHAT_MSG_LOOT", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
+    "CHAT_MSG_RAID_WARNING", "CHAT_MSG_WHISPER",
+}
+local lootFrame, lootOn, tooltipHits
+local LOOT_LOG_MAX = 400
+
+local function lootLog(s)
+    DungeonMapDB.probe = DungeonMapDB.probe or {}
+    local log = DungeonMapDB.probe.loot
+    if type(log) ~= "table" then log = {}; DungeonMapDB.probe.loot = log end
+    if #log < LOOT_LOG_MAX then log[#log + 1] = format("%s  %s", date("%H:%M:%S"), s) end
+end
+
+local function itemIdOf(link)
+    if link == nil then return "nil" end
+    if issecretvalue and issecretvalue(link) then return "secret" end
+    if type(link) ~= "string" then return type(link) end
+    return tostring(link:match("item:(%d+)") or "no item id")
+end
+
+local function lootSnapshot()
+    local out = {}
+    local function say(s) out[#out + 1] = s end
+    local C_PI = _G.C_PartyInfo
+    local method = C_PI and C_PI.GetLootMethod and select(2, pcall(C_PI.GetLootMethod)) or (_G.GetLootMethod and select(2, pcall(_G.GetLootMethod)))
+    say("loot method: " .. show(method))
+    local thr = _G.GetLootThreshold and select(2, pcall(_G.GetLootThreshold))
+    say("loot threshold: " .. show(thr))
+    for _, n in ipairs({ "START_LOOT_ROLL" }) do say("event name known: " .. n) end
+    say("GetLootRollItemLink: " .. type(_G.GetLootRollItemLink) .. ", GetLootRollItemInfo: " .. type(_G.GetLootRollItemInfo) .. ", C_LootHistory: " .. type(_G.C_LootHistory))
+    say("NUM_GROUP_LOOT_FRAMES: " .. show(_G.NUM_GROUP_LOOT_FRAMES) .. ", GroupLootContainer: " .. type(_G.GroupLootContainer))
+    for i = 1, 4 do
+        local f = _G["GroupLootFrame" .. i]
+        say(format("GroupLootFrame%d: %s", i, f and ("exists, shown=" .. tostring(f:IsShown())) or "missing"))
+    end
+    say(format("addons: ElvUI=%s LeatrixPlus=%s Gargul=%s", tostring(_G.ElvUI ~= nil), tostring(_G.LeaPlusDB ~= nil or _G.LeaPlusLC ~= nil), tostring(_G.Gargul ~= nil)))
+    for i = 1, 4 do
+        local f = _G["ElvUI_LootRollFrame" .. i] or _G["ElvLootRollFrame" .. i]
+        if f then say("ElvUI roll frame " .. i .. " exists") end
+    end
+    say("TooltipDataProcessor: " .. type(_G.TooltipDataProcessor) .. ", Enum.TooltipDataType.Item: " .. show(Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item))
+    say("Alerts: AlertFrame=" .. type(_G.AlertFrame) .. " LootAlertSystem=" .. type(_G.LootAlertSystem) .. " LootWonAlertFrameTemplate=" .. type(_G.LootWonAlertFrame_ShowAlert))
+    return out
+end
+
+local function onLootEvent(_, event, ...)
+    local a1, a2 = ...
+    if event == "START_LOOT_ROLL" then
+        local link = _G.GetLootRollItemLink and select(2, pcall(_G.GetLootRollItemLink, a1))
+        local info = _G.GetLootRollItemInfo and { pcall(_G.GetLootRollItemInfo, a1) }
+        lootLog(format("START_LOOT_ROLL roll=%s time=%s link id=%s; info name=%s quality=%s", show(a1), show(a2), itemIdOf(link),
+            info and show(info[3]) or "n/a", info and show(info[6]) or "n/a"))
+        -- which frames carry this roll right now (a roll-frame addon may use other names)
+        for i = 1, 4 do
+            local f = _G["GroupLootFrame" .. i]
+            if f and f:IsShown() then lootLog(format("  GroupLootFrame%d shown, rollID=%s", i, show(f.rollID))) end
+        end
+    elseif event == "LOOT_OPENED" then
+        local n = _G.GetNumLootItems and select(2, pcall(_G.GetNumLootItems)) or 0
+        lootLog(format("LOOT_OPENED slots=%s auto=%s", show(n), show(a1)))
+        if type(n) == "number" then
+            for i = 1, math.min(n, 12) do
+                local link = _G.GetLootSlotLink and select(2, pcall(_G.GetLootSlotLink, i))
+                lootLog(format("  slot %d id=%s", i, itemIdOf(link)))
+            end
+        end
+    elseif event == "ENCOUNTER_END" then
+        lootLog(format("ENCOUNTER_END id=%s name=%s difficulty=%s success=%s", show(a1), show(a2), show(select(3, ...)), show(select(5, ...))))
+    elseif event:find("^CHAT_MSG_") then
+        -- only the shape of the message: does it carry an item link and is it readable (the text itself is not stored)
+        local readable = not (issecretvalue and issecretvalue(a1))
+        local hasItem = readable and type(a1) == "string" and a1:find("|Hitem:", 1, true) ~= nil
+        if event == "CHAT_MSG_LOOT" or hasItem or not readable then
+            lootLog(format("%s readable=%s itemLink=%s id=%s", event, tostring(readable), tostring(hasItem), hasItem and itemIdOf(a1) or "-"))
+        end
+    else
+        lootLog(event .. " " .. show(a1) .. " " .. show(a2))
+    end
+end
+
+function ns.ProbeLoot(arg)
+    arg = arg or ""
+    if arg == "on" then
+        if not lootFrame then lootFrame = CreateFrame("Frame"); lootFrame:SetScript("OnEvent", onLootEvent) end
+        local failed = {}
+        for _, e in ipairs(LOOT_EVENTS) do
+            if not pcall(lootFrame.RegisterEvent, lootFrame, e) then failed[#failed + 1] = e end
+        end
+        DungeonMapDB.probe = DungeonMapDB.probe or {}
+        DungeonMapDB.probe.loot = {}
+        lootLog("--- probe on, build " .. show(select(4, GetBuildInfo())))
+        for _, l in ipairs(lootSnapshot()) do lootLog(l) end
+        if #failed > 0 then lootLog("events the client refused: " .. table.concat(failed, ", ")) end
+        -- does the tooltip hook run for items, and is the item id readable there?
+        tooltipHits = 0
+        if not lootOn and _G.TooltipDataProcessor and _G.TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+            local ok, err = pcall(_G.TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(_, data)
+                if not lootOn then return end
+                tooltipHits = tooltipHits + 1
+                if tooltipHits <= 5 then lootLog("tooltip post-call: data.id=" .. show(data and data.id)) end
+            end)
+            lootLog("tooltip hook registered: " .. tostring(ok) .. (ok and "" or (" " .. tostring(err))))
+        end
+        lootOn = true
+        ns.Print("loot probe ON (" .. (#failed > 0 and (#failed .. " events refused") or "all events registered") .. "). Hover a few items too. '/dm probe loot off', then /reload.")
+    elseif arg == "off" then
+        if lootFrame then lootFrame:UnregisterAllEvents() end
+        if lootOn then lootLog("--- probe off, tooltip post-calls seen: " .. tostring(tooltipHits)) end
+        lootOn = false
+        ns.Print("loot probe OFF. /reload saves the log to DungeonMapDB.probe.loot.")
+    else
+        local log = DungeonMapDB.probe and DungeonMapDB.probe.loot
+        ns.Print(format("loot probe is %s, %d log lines. Use '/dm probe loot on' or 'off'.", lootOn and "ON" or "off", type(log) == "table" and #log or 0))
+        for _, l in ipairs(lootSnapshot()) do ns.Print("  " .. l) end
+    end
+end
