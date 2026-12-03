@@ -1,0 +1,106 @@
+-- The small UI kit (D-090): the shared sizes and the few building blocks every window of this addon uses, so buttons, tabs and text look and behave the same
+-- everywhere. Blizzard's own templates, textures and colours only. New windows reuse these instead of making their own buttons (see docs/DECISIONS.md D-090).
+--   Kit.ICON        side of an icon button (the header's gear and minimize, the map tools)
+--   Kit.BTN_H       height of a text button; Kit.TAB_H height of a tab; Kit.ROW_H height of a list row
+--   Kit.PAD, Kit.GAP  the padding inside a panel and the gap between neighbours
+--   Kit.IconButton  a red Blizzard button with a drawn or textured icon, a tooltip and an action
+--   Kit.Fit / Kit.Wrap  text that must fit a width: one line cut with "...", or wrapped
+--   Kit.Measure     the width a text takes in a font
+--   Kit.TabPlan     which look the tabs of a strip take so that all of them fit (pure: it is tested without the game)
+local _, ns = ...
+
+local Kit = { ICON = 26, BTN_H = 22, TAB_H = 28, ROW_H = 36, PAD = 12, GAP = 6 }
+ns.Kit = Kit
+
+-- Icon button -----------------------------------------------------------------------------------------------------------------------
+-- draw(button) puts the picture on the button: Kit.Icons.gear, Kit.Icons.minimize or a function of your own.
+Kit.Icons = {
+    gear = function(b)
+        b.icon = b:CreateTexture(nil, "OVERLAY")
+        b.icon:SetSize(16, 16)
+        b.icon:SetPoint("CENTER", 0, 0)
+        b.icon:SetTexture("Interface\\Buttons\\UI-OptionsButton")
+    end,
+    -- a plain bar: "minimize" (the panel shrinks to its tab, it does not close)
+    minimize = function(b)
+        b.icon = b:CreateTexture(nil, "OVERLAY")
+        b.icon:SetSize(12, 3)
+        b.icon:SetPoint("CENTER", 0, -1)
+        b.icon:SetColorTexture(1, 0.82, 0, 1)
+    end,
+}
+
+function Kit.IconButton(parent, draw, title, tip, onClick)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(Kit.ICON, Kit.ICON)
+    if type(draw) == "string" then draw = Kit.Icons[draw] end
+    if draw then draw(b) end
+    b.title, b.tip = title, tip
+    b:SetScript("OnClick", function(self) if onClick then onClick(self) end end)
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(self.title or "")
+        if self.tip then GameTooltip:AddLine(self.tip, 1, 1, 1, true) end
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", GameTooltip_Hide)
+    return b
+end
+
+-- Text that fits ---------------------------------------------------------------------------------------------------------------------
+-- One line in a fixed width: the game cuts it with "..." when it is longer. Left aligned.
+function Kit.Fit(fs, width)
+    fs:SetWidth(math.max(10, width))
+    fs:SetWordWrap(false)
+    fs:SetJustifyH("LEFT")
+    return fs
+end
+
+-- Several lines in a fixed width. Left aligned.
+function Kit.Wrap(fs, width)
+    fs:SetWidth(math.max(10, width))
+    fs:SetWordWrap(true)
+    fs:SetJustifyH("LEFT")
+    return fs
+end
+
+local meter
+function Kit.Measure(fontObject, text)
+    if not meter then
+        meter = UIParent:CreateFontString(nil, "OVERLAY")
+        meter:Hide()
+    end
+    meter:SetFontObject(fontObject or "GameFontNormal")
+    meter:SetText(text or "")
+    return meter:GetStringWidth() or 0
+end
+
+-- Tabs -------------------------------------------------------------------------------------------------------------------------------
+-- items = { { text = width of the full label, count = width of the count only (0 for none) }, ... }, icon = width of the tab icon, avail = the strip's width,
+-- gap = space between the tabs, pad = space inside a tab on each side. One look for the whole strip, the richest one in which every tab fits:
+--   "full"  icon and label ("Highscore (1)")        "count"  icon and the count ("(1)"); no count: the icon alone          "icon"  the icon alone
+function Kit.TabPlan(avail, items, icon, gap, pad)
+    local n = #items
+    if n == 0 then return "full", 0 end
+    local w = math.floor((avail - (n - 1) * gap) / n)
+    local function fits(field)
+        for _, it in ipairs(items) do
+            local t = it[field] or 0
+            local need = 2 * pad + icon + (t > 0 and (gap + t) or 0)
+            if need > w then return false end
+        end
+        return true
+    end
+    if fits("text") then return "full", w end
+    if fits("count") then return "count", w end
+    return "icon", w
+end
+
+-- The label a tab shows in a look; the full label is always in its tooltip.
+function Kit.TabLabel(mode, label, count)
+    if mode == "full" then return label end
+    if mode == "count" then return count or "" end
+    return ""
+end
+
+return Kit

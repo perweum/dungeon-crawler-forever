@@ -23,8 +23,8 @@ FrameMT.__index = function(t, k)
   if k == "Hide" then return function(self) self.__shown = false end end
   if k == "SetShown" then return function(self, v) self.__shown = v and true or false end end
   if k == "SetTextColor" then return function(self, r, g, b) if type(r) ~= "number" then error("bad argument #1 to 'SetTextColor'") end end end
-  if k == "SetSize" then return function(self, w, h) if type(w) ~= "number" or type(h) ~= "number" then error("bad argument to 'SetSize' (" .. tostring(w) .. ", " .. tostring(h) .. ")", 2) end end end
-  if k == "SetWidth" or k == "SetHeight" then return function(self, v) if type(v) ~= "number" then error("bad argument to '" .. k .. "' (" .. tostring(v) .. ")", 2) end end end
+  if k == "SetSize" then return function(self, w, h) if type(w) ~= "number" or type(h) ~= "number" then error("bad argument to 'SetSize' (" .. tostring(w) .. ", " .. tostring(h) .. ")", 2) end; self.__w, self.__h = w, h end end
+  if k == "SetWidth" or k == "SetHeight" then return function(self, v) if type(v) ~= "number" then error("bad argument to '" .. k .. "' (" .. tostring(v) .. ")", 2) end; if k == "SetWidth" then self.__w = v else self.__h = v end end end
   if k == "SetText" then return function(self, v) self.__text = tostring(v) end end
   if k == "GetText" then return function(self) return self.__text end end
   if k == "SetEnabled" then return function(self, v) self.__enabled = v and true or false end end

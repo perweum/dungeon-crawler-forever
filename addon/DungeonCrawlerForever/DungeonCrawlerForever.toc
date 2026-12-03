@@ -48,6 +48,7 @@ UI\Controller.lua
 UI\Opener.lua
 UI\MinimapButton.lua
 UI\PadLegend.lua
+UI\Kit.lua
 UI\View.lua
 UI\Quests.lua
 UI\Tracker.lua

@@ -248,6 +248,14 @@ function ui.LayoutTabs(panel, y, S, pw, tabs, active)
                 ns.GetState().tab = self.which
                 ns.RefreshMap()
             end)
+            b:HookScript("OnEnter", function(self) -- the full label when the tab shows less than that
+                if self.fullLabel and self:GetText() ~= self.fullLabel then
+                    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+                    GameTooltip:SetText(self.fullLabel)
+                    GameTooltip:Show()
+                end
+            end)
+            b:HookScript("OnLeave", function() GameTooltip:Hide() end)
             panel.tabBtns[i] = b
         end
         b.controllerFocusAnchor = true
@@ -263,25 +271,35 @@ function ui.LayoutTabs(panel, y, S, pw, tabs, active)
         for i = 1, #tabs do panel.tabBtns[i]:Hide() end
         return 0
     end
-    local w = math.floor((pw - 28 - (n - 1) * 2) / n)
+    -- one look for the whole strip, the richest one in which every tab fits its share of the width (Kit.TabPlan): icon and label, icon and count, or the icon alone
+    local font = S > 1 and "GameFontNormalLarge" or "GameFontNormal"
+    local items = {}
+    for i, def in ipairs(tabs) do
+        local count = def.label:match("(%(%d+%))$")
+        items[i] = { text = ns.Kit.Measure(font, def.label), count = count and ns.Kit.Measure(font, count) or 0, countText = count }
+    end
+    local iw, gap, pad = 16 * S, 8 * S, 6 * S
+    local mode, w = ns.Kit.TabPlan(pw - 2 * ns.Kit.PAD - 2, items, iw, 2, pad)
     for i, def in ipairs(tabs) do
         local btn = panel.tabBtns[i]
         btn:Show()
-        btn:SetSize(w, TAB_H * S)
-        btn:SetNormalFontObject(S > 1 and "GameFontNormalLarge" or "GameFontNormal")
+        btn:SetSize(w, ns.Kit.TAB_H * S)
+        btn:SetNormalFontObject(font)
         btn:SetHighlightFontObject(S > 1 and "GameFontHighlightLarge" or "GameFontHighlight")
         btn:ClearAllPoints()
-        btn:SetPoint("TOPLEFT", panel, "TOPLEFT", 14 + (i - 1) * (w + 2), -y)
-        btn:SetText(def.label)
+        btn:SetPoint("TOPLEFT", panel, "TOPLEFT", ns.Kit.PAD + 2 + (i - 1) * (w + 2), -y)
+        local shown = ns.Kit.TabLabel(mode, def.label, items[i].countText)
+        btn:SetText(shown)
+        btn.fullLabel = def.label
         btn:SetEnabled(def.key ~= active)
         local tex = TAB_ICON[def.key]
         if tex then
             btn.icon:SetTexture(tex)
-            -- icon and label are laid out as one group, centred in the tab, with a gap between them
-            local iw, gap = 16 * S, 8 * S
+            -- icon and label are laid out as one group, centred in the tab, with a gap between them (the icon alone is centred)
             local fs = btn:GetFontString()
-            local tw = fs and fs.GetStringWidth and fs:GetStringWidth() or 60
-            local start = math.max(4 * S, (w - (iw + gap + tw)) / 2)
+            local tw = (shown ~= "" and fs and fs.GetStringWidth and fs:GetStringWidth()) or 0
+            local groupW = iw + (tw > 0 and (gap + tw) or 0)
+            local start = math.max(2 * S, (w - groupW) / 2)
             btn.icon:SetSize(iw, iw)
             btn.icon:ClearAllPoints()
             btn.icon:SetPoint("LEFT", btn, "LEFT", start, 0)
@@ -295,7 +313,7 @@ function ui.LayoutTabs(panel, y, S, pw, tabs, active)
             btn.icon:Hide()
         end
     end
-    return (TAB_H + 6) * S
+    return (ns.Kit.TAB_H + 6) * S
 end
 
 local function build(panel)

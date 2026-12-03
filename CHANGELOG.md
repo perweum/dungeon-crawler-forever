@@ -5,6 +5,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 ## [Unreleased]
 
 ### Improved
+- **A calmer dungeon panel:** the header has the options gear and a minimize button ("-") of the same size, and no close X: minimize hides the panel and the "Bosses & loot" tab at the top right brings it back. The wide view is gone (the panel stays beside the map). The Bosses, Quests and Highscore tabs now fit the narrow panel: they show the icon and the count when the full label would not fit, with the name in the tooltip. Long dungeon names and the dungeon list stay inside the panel.
 - **Simpler map navigation:** the panel has one header with the gear, expand and close buttons side by side. When the panel is closed (the default in the small map), one "Bosses & loot" tab at the top right brings it back. The wing switch (Blackrock Spire, Dire Maul, Scarlet Monastery) now sits at the top left of the map, above the floor strip, so you can switch without opening the panel.
 
 ## [0.4.7] - 2026-12-02

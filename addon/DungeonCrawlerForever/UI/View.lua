@@ -32,7 +32,8 @@ local function sideMode()
         local c = DungeonMapDB and DungeonMapDB.sideChoice
         m = c and c[windowMode()]
     end
-    if m == "side" or m == "wide" or m == "hidden" then return m end
+    if m == "wide" then return "side" end -- the wide view is gone (D-090): the panel is the same one, beside the map
+    if m == "side" or m == "hidden" then return m end
     return windowMode() == "full" and "side" or "hidden"
 end
 -- The compact world map has less canvas because Blizzard keeps the quest log beside it. Keep the panel narrower
@@ -1140,9 +1141,9 @@ local levelLabel = function(d) return ns.LevelLabel(d) end
 
 local function buildDungeonList()
     local p = CreateFrame("Frame", nil, panel, "BackdropTemplate")
-    p:SetSize(PANEL_W + 20, 430)
+    p:SetSize(sideWidth() - 2 * ns.Kit.PAD, 430) -- as wide as the panel's inside and under the title: it never reaches over the map or the tabs of the map
     p:SetFrameStrata("DIALOG")
-    p:SetPoint("TOPRIGHT", panel.dungeonButton, "BOTTOMRIGHT", 0, -2)
+    p:SetPoint("TOPLEFT", panel.dungeonButton, "BOTTOMLEFT", -4, -2)
     p:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
     p:SetBackdropColor(0, 0, 0, 0.94)
@@ -1151,14 +1152,19 @@ local function buildDungeonList()
     scroll:SetPoint("TOPLEFT", 6, -6)
     scroll:SetPoint("BOTTOMRIGHT", -26, 6)
     local content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(PANEL_W - 14, 10)
+    content:SetSize(sideWidth() - 2 * ns.Kit.PAD - 32, 10)
     scroll:SetScrollChild(content)
+    p:SetScript("OnShow", function(self) -- the panel can have another width than when the list was built
+        self:SetWidth(sideWidth() - 2 * ns.Kit.PAD)
+        content:SetWidth(sideWidth() - 2 * ns.Kit.PAD - 32)
+    end)
     local list = ns.GetDungeonList()
     local y, group = 0, nil
     do -- first row: the journal (every dungeon and raid as cards, with search)
         local jb = CreateFrame("Button", nil, content)
-        jb:SetSize(PANEL_W - 14, 24)
+        jb:SetHeight(24)
         jb:SetPoint("TOPLEFT", 0, 0)
+        jb:SetPoint("TOPRIGHT", 0, 0)
         jb:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
         local fs = jb:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         fs:SetPoint("LEFT", 6, 0)
@@ -1179,8 +1185,9 @@ local function buildDungeonList()
             y = y + 24
         end
         local b = CreateFrame("Button", nil, content)
-        b:SetSize(PANEL_W - 14, 22)
+        b:SetHeight(22)
         b:SetPoint("TOPLEFT", 0, -y)
+        b:SetPoint("TOPRIGHT", 0, -y)
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
         local lv = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         lv:SetPoint("LEFT", 6, 0)
@@ -1190,6 +1197,9 @@ local function buildDungeonList()
         if d.raid then lv:SetTextColor(0.9, 0.55, 0.2) else lv:SetTextColor(ns.LevelColor(d.data)) end
         local fs = b:CreateFontString(nil, "OVERLAY", d.hasArt and "GameFontHighlight" or "GameFontDisable")
         fs:SetPoint("LEFT", lv, "RIGHT", 2, 0)
+        fs:SetPoint("RIGHT", b, "RIGHT", d.status == "classic" and -84 or -6, 0) -- (the name is cut with "..." before the tag)
+        fs:SetWordWrap(false)
+        fs:SetJustifyH("LEFT")
         fs:SetText(d.name)
         if d.status == "classic" then -- classic data, not confirmed for Forever
             local tag = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -1272,50 +1282,18 @@ local function buildPanel()
     pcall(ob.SetBackdropBorderColor, ob, 0.78, 0.6, 0.32, 1)
     panel.border = ob
 
-    -- expand / shrink arrow (top left) and the dungeon title, which also opens the dungeon list
-    panel.wideButton = CreateFrame("Button", nil, panel)
-    panel.wideButton:SetFrameLevel(base + 5)
-    panel.wideButton:SetSize(26, 26)
-    panel.wideButton:SetPoint("TOPRIGHT", -40, -12) -- right-hand cluster next to the close X (re-anchored in RefreshMap)
-    panel.wideButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-    panel.wideButton:SetScript("OnClick", function()
-        if sideMode() == "wide" then ns.LeaveWide() else ns.SetSideMode("wide", true) end
-    end)
-    panel.wideButton:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText(sideMode() == "wide" and "Shrink the panel" or "Expand the panel")
-        GameTooltip:AddLine(sideMode() == "wide" and "Show the map again." or "Fills the whole window and hides the map.", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    panel.wideButton:SetScript("OnLeave", GameTooltip_Hide)
-
-    -- close (X) inside the sidebar, wide mode only: goes back to the map view, it does not close the world map
-    local okc, close = pcall(CreateFrame, "Button", nil, panel, "UIPanelCloseButton")
-    if not (okc and close) then
-        close = CreateFrame("Button", nil, panel)
-        close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-        close:SetPushedTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
-        close:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight", "ADD")
-    end
-    close:SetFrameLevel(base + 6)
-    close:SetSize(30, 30)
-    close:SetPoint("TOPRIGHT", -8, -8)
-    close:SetScript("OnClick", function()
-        if sideMode() == "wide" then ns.LeaveWide() else ns.SetSideMode("hidden") end
-    end)
-    close:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText(sideMode() == "wide" and "Back to the map" or "Hide the panel")
-        GameTooltip:Show()
-    end)
-    close:SetScript("OnLeave", GameTooltip_Hide)
-    panel.close = close
+    -- the header's buttons (D-090): minimize (the panel shrinks to its "Bosses & loot" tab; it does not close anything) and the options gear, the same size,
+    -- always at the right end of the title row
+    panel.minimizeButton = ns.Kit.IconButton(panel, "minimize", "Minimize the panel", "Back to the map only. \"Bosses & loot\" at the top right brings it back.",
+        function() ns.SetSideMode("hidden") end)
+    panel.minimizeButton:SetFrameLevel(base + 6)
+    panel.minimizeButton:SetPoint("TOPRIGHT", -ns.Kit.PAD, -ns.Kit.PAD)
 
     panel.dungeonButton = CreateFrame("Button", nil, panel)
     panel.dungeonButton:SetFrameLevel(base + 5)
     panel.dungeonButton:SetHeight(26)
     panel.dungeonButton:SetPoint("TOPLEFT", 14, -12)
-    panel.dungeonButton:SetPoint("TOPRIGHT", -126, -12) -- leaves room for the gear, expand and close buttons
+    panel.dungeonButton:SetPoint("TOPRIGHT", -(ns.Kit.PAD + 2 * ns.Kit.ICON + ns.Kit.GAP + 8), -12) -- leaves room for the gear and minimize buttons
     panel.dungeonButton.label = panel.dungeonButton:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     panel.dungeonButton.label:SetPoint("LEFT")
     panel.dungeonButton.label:SetJustifyH("LEFT")
@@ -1330,23 +1308,10 @@ local function buildPanel()
         dungeonList:SetShown(not dungeonList:IsShown())
     end)
 
-    -- Options: opens this addon's page in the game's settings without leaving the dungeon map first (gear button, right end of the title row)
-    panel.optionsButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    -- Options: opens this addon's page in the game's settings without leaving the dungeon map first
+    panel.optionsButton = ns.Kit.IconButton(panel, "gear", "Dungeon Crawler Forever options", "Opens the options page in the game's settings.", function() ns.OpenOptions() end)
     panel.optionsButton:SetFrameLevel(base + 6)
-    panel.optionsButton:SetSize(34, 26) -- a red button with a gear, on the title row at the right
-    panel.optionsButton:SetPoint("TOPRIGHT", -14, -12)
-    panel.optionsButton.icon = panel.optionsButton:CreateTexture(nil, "OVERLAY")
-    panel.optionsButton.icon:SetSize(18, 18)
-    panel.optionsButton.icon:SetPoint("CENTER", 0, 0)
-    panel.optionsButton.icon:SetTexture("Interface\\Buttons\\UI-OptionsButton")
-    panel.optionsButton:SetScript("OnClick", function() ns.OpenOptions() end)
-    panel.optionsButton:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
-        GameTooltip:SetText("Dungeon Crawler Forever options")
-        GameTooltip:AddLine("Opens the options page in the game's settings.", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    panel.optionsButton:SetScript("OnLeave", GameTooltip_Hide)
+    panel.optionsButton:SetPoint("RIGHT", panel.minimizeButton, "LEFT", -ns.Kit.GAP, 0)
 
     panel.level = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     panel.level:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -44)
@@ -1486,16 +1451,6 @@ local function layoutPanel(nBosses, nAbil)
     local ph = view:GetHeight() - 12
     panel:SetWidth(pw)
     panel:SetShown(mode ~= "hidden")
-    -- expand / shrink: Blizzard's own red maximize pair when the client has it, else the page arrows ("<" widens the panel, ">" gives the map back)
-    local up, down = ARROW .. (wide and "NextPage" or "PrevPage") .. "-Up", ARROW .. (wide and "NextPage" or "PrevPage") .. "-Down"
-    local xa, xp = wide and "RedButton-Condense" or "RedButton-Expand", wide and "RedButton-Condense-Pressed" or "RedButton-Expand-Pressed"
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(xa) and C_Texture.GetAtlasInfo(xp) and panel.wideButton.SetNormalAtlas then
-        panel.wideButton:SetNormalAtlas(xa)
-        panel.wideButton:SetPushedAtlas(xp)
-    else
-        panel.wideButton:SetNormalTexture(up)
-        panel.wideButton:SetPushedTexture(down)
-    end
     view.sideTab:SetShown(mode == "hidden")
     local top = panel.listTop
     local bodyH = ph - top - 42
@@ -1584,6 +1539,7 @@ end
 -- mode: "side" | "hidden" | "wide". temporary = only for this opening of the map (boss click, wide view); otherwise the choice is
 -- remembered for the current window size.
 function ns.SetSideMode(mode, temporary)
+    if mode == "wide" then mode = "side" end -- the wide view is gone (D-090)
     if temporary then
         state.tempMode = mode
     else
@@ -1850,7 +1806,7 @@ local function buildView()
     -- the closed panel's way back: one labelled tab in the top right corner (the panel's own X closes it)
     view.sideTab = CreateFrame("Button", nil, view, "UIPanelButtonTemplate")
     view.sideTab:SetFrameLevel(view:GetFrameLevel() + 110)
-    view.sideTab:SetSize(118, 26)
+    view.sideTab:SetSize(118, ns.Kit.ICON)
     view.sideTab:SetText("Bosses & loot")
     view.sideTab:SetPoint("TOPRIGHT", view, "TOPRIGHT", -8, -8)
     view.sideTab:SetScript("OnClick", function() ns.SetSideMode("side") end)
@@ -2081,21 +2037,23 @@ function ns.RefreshMap()
     S = showMap and 1 or 1.6 -- wide mode: everything in the sidebar is 60 % bigger
 
     -- header: title (opens the dungeon list), wing row, level, saved line, floor row; rows without content take no space
-    -- one header row: title (opens the dungeon list) on the left; gear, expand/shrink and close together on the right
-    panel.wideButton:SetSize(26 * S, 26 * S)
-    panel.wideButton:ClearAllPoints()
-    panel.wideButton:SetPoint("TOPRIGHT", -40, -12)
-    panel.close:Show()
-    panel.optionsButton:ClearAllPoints()
-    panel.optionsButton:SetPoint("TOPRIGHT", -(40 + 26 * S + 4), -12)
+    -- one header row: title (opens the dungeon list) on the left; gear and minimize together on the right (Kit sizes, not scaled)
+    panel.minimizeButton:Show()
+    panel.optionsButton:Show()
     panel.dungeonButton:ClearAllPoints()
-    panel.dungeonButton:SetPoint("TOPLEFT", 14, -12)
-    panel.dungeonButton:SetPoint("TOPRIGHT", -(40 + 26 * S + 4 + 34 + 6), -12)
+    panel.dungeonButton:SetPoint("TOPLEFT", ns.Kit.PAD + 2, -ns.Kit.PAD)
+    panel.dungeonButton:SetPoint("TOPRIGHT", -(ns.Kit.PAD + 2 * ns.Kit.ICON + ns.Kit.GAP + 8), -ns.Kit.PAD)
     panel.dungeonButton:SetHeight(26 * S)
     panel.dungeonButton.arrow:SetSize(16 * S, 16 * S)
     panel.dungeonButton.label:SetFontObject(S > 1 and "GameFontNormalHuge" or "GameFontNormalLarge")
     panel.dungeonButton.label:SetText(ns.DungeonTitle(id, state.wing))
     panel.dungeonButton.label:SetTextColor(1, 0.82, 0)
+    do -- the title is cut with "..." when it is longer than the room beside the two icons (the arrow follows the text)
+        local room = sideWidth() - (2 * ns.Kit.PAD + 2) - (2 * ns.Kit.ICON + ns.Kit.GAP + 8) - 20 * S
+        local tw = ns.Kit.Measure(S > 1 and "GameFontNormalHuge" or "GameFontNormalLarge", ns.DungeonTitle(id, state.wing))
+        panel.dungeonButton.label:SetWordWrap(false)
+        panel.dungeonButton.label:SetWidth(math.max(40, math.min(tw + 2, room)))
+    end
     local pw = (mode == "wide") and (view:GetWidth() - 12) or sideWidth()
     local y = 12 + 26 * S + 8
     panel.level:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
@@ -2150,6 +2108,7 @@ function ns.RefreshMap()
         end
         panel.level:SetTextColor(ns.LevelColor(ldata))
     end
+    ns.Kit.Fit(panel.level, sideWidth() - 2 * ns.Kit.PAD - 12)
     panel.level:ClearAllPoints()
     panel.level:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -y)
     y = y + 18 * S + (levelLines - 1) * 14 * S
@@ -2171,6 +2130,7 @@ function ns.RefreshMap()
     end
     if ns.RequestLockouts then ns.RequestLockouts() end
     panel.lock:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
+    ns.Kit.Fit(panel.lock, sideWidth() - 2 * ns.Kit.PAD - 12)
     panel.lock:SetText(ns.LockoutText(id))
     panel.lock:ClearAllPoints()
     panel.lock:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -y)

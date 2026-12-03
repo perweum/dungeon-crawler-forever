@@ -8,7 +8,7 @@ local function loadAddonFile(path)
   local chunk, err = _G.load(src, "@" .. path); assert(chunk, err)
   return chunk("DungeonCrawlerForever", ns)
 end
-local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/ZoneWorld.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "Journey.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
+local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/ZoneWorld.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "Journey.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/Kit.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
 for _, p in ipairs(order) do loadAddonFile("addon/DungeonCrawlerForever/" .. p) end
 
 -- the route versions as shipped (D-073 guard below): taken now, before any test edits routes
@@ -2837,30 +2837,45 @@ do -- combined map (no dungeon ships one now: test with a small made-up layout o
   ns.GetState().floorIndex = 1
   print("ok   combined map")
 end
-do -- navigation: one header (gear, expand, close), a labelled tab when closed, wings and floors on the map
+do -- navigation: one header (gear, minimize), a labelled tab when minimized, wings and floors on the map (D-090: no wide view, no close X)
   ns.ShowInstance(189, nil, true) -- Scarlet Monastery: several wings
   ns.SetSideMode("side")
   local V = DungeonMapView
-  assert(V.collapse == nil, "the divider arrow is gone (the panel's X closes it)")
+  assert(V.collapse == nil, "the divider arrow is gone")
   assert(V.sideTab.__shown == false, "no tab while the panel is open")
   local wings = ns.GetWings(189)
   if wings and #wings > 1 then
     assert(V.wingButtons and V.wingButtons[#wings] and V.wingButtons[#wings].__shown == true, "the wing switch is on the map")
   end
   local panel
-  for _, f in ipairs(mock.frames) do if rawget(f, "wideButton") then panel = f end end
-  assert(panel and panel.close.__shown == true, "the close X shows with the panel open")
-  panel.close:GetScript("OnClick")()
-  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot", "closed: one labelled tab brings it back")
+  for _, f in ipairs(mock.frames) do if rawget(f, "minimizeButton") then panel = f end end
+  assert(panel and panel.minimizeButton.__shown == true and panel.optionsButton.__shown == true, "the gear and the minimize button show with the panel open")
+  assert(panel.wideButton == nil and panel.close == nil, "no expand arrow and no close X any more")
+  assert(panel.minimizeButton.__w == ns.Kit.ICON and panel.optionsButton.__w == ns.Kit.ICON and panel.minimizeButton.__h == ns.Kit.ICON, "the two header buttons are the same size")
+  panel.minimizeButton:GetScript("OnClick")(panel.minimizeButton)
+  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot", "minimized: one labelled tab brings it back")
   V.sideTab:GetScript("OnClick")()
   assert(V.sideTab.__shown == false and panel.__shown == true, "the tab reopens the panel")
-  ns.SetSideMode("wide")
-  assert(not (V.wingButtons and V.wingButtons[1] and V.wingButtons[1].__shown), "wide view: the wing switch moves into the panel")
-  assert(panel.close.__shown == true, "wide view: the same X goes back to the map")
-  panel.close:GetScript("OnClick")()
+  ns.SetSideMode("wide") -- (a saved or old "wide" is the side panel now)
+  assert(V.sideTab.__shown == false and panel.__shown == true, "wide is the side panel")
   assert(ns.StripWanted({ { }, { } }, false) and not ns.StripWanted({ { }, { overview = true } }, false) and not ns.StripWanted({ { }, { } }, true), "strip rule")
   ns.SetSideMode("side")
   print("ok   navigation header, tab, wing bar")
+end
+do -- the kit: tab plan, text fit
+  local K = ns.Kit
+  assert(K.ICON == 26 and K.BTN_H == 22, "the shared sizes")
+  -- three tabs in 270 pixels: the full labels do not fit, the counts do
+  local items = { { text = 70, count = 0 }, { text = 82, count = 26 }, { text = 100, count = 26 } }
+  local mode = K.TabPlan(270, items, 16, 2, 6)
+  assert(mode == "count", "narrow: icon and count (" .. mode .. ")")
+  assert(K.TabPlan(600, items, 16, 2, 6) == "full", "room: icon and label")
+  assert(K.TabPlan(120, items, 16, 2, 6) == "icon", "very narrow: the icon alone")
+  assert(K.TabLabel("full", "Highscore (1)", "(1)") == "Highscore (1)" and K.TabLabel("count", "Highscore (1)", "(1)") == "(1)" and K.TabLabel("icon", "x", "(1)") == "", "tab labels")
+  local fs = UIParent:CreateFontString(nil, "OVERLAY")
+  K.Fit(fs, 100); assert(fs.__w == 100, "Fit sets the width")
+  K.Wrap(fs, 150); assert(fs.__w == 150, "Wrap sets the width")
+  print("ok   ui kit")
 end
 do -- a dungeon with an overview map (Shadowfang Keep): one big map replaces the floors; links work inside it
   ns.ShowInstance(33, nil, true)
