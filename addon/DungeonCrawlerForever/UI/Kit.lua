@@ -75,6 +75,38 @@ function Kit.Measure(fontObject, text)
     return meter:GetStringWidth() or 0
 end
 
+-- Scroll fade ------------------------------------------------------------------------------------------------------------------------
+-- A soft fade at the bottom edge of a scroll frame while there is more below, so it is clear that the content goes on (gone at the end and when
+-- everything fits). color = { r, g, b } of the surface under it (default: the panel's dark brown). Returns the fade frame.
+function Kit.ScrollFade(scroll, color, height)
+    local host = CreateFrame("Frame", nil, scroll:GetParent())
+    host:SetFrameLevel(scroll:GetFrameLevel() + 8)
+    host:EnableMouse(false)
+    host:SetHeight(height or 34)
+    host:SetPoint("BOTTOMLEFT", scroll, "BOTTOMLEFT", 0, 0)
+    host:SetPoint("BOTTOMRIGHT", scroll, "BOTTOMRIGHT", 0, 0)
+    local c = color or { 0.05, 0.04, 0.03 }
+    local tex = host:CreateTexture(nil, "OVERLAY")
+    tex:SetAllPoints()
+    if tex.SetGradient and CreateColor then -- transparent at the top, the surface's colour at the bottom
+        local ok = pcall(tex.SetGradient, tex, "VERTICAL", CreateColor(c[1], c[2], c[3], 0.96), CreateColor(c[1], c[2], c[3], 0))
+        if not ok then tex:SetColorTexture(c[1], c[2], c[3], 0.5) end
+    else
+        tex:SetColorTexture(c[1], c[2], c[3], 0.5)
+    end
+    function host:Update()
+        local range = tonumber(scroll.GetVerticalScrollRange and scroll:GetVerticalScrollRange()) or 0
+        local cur = tonumber(scroll.GetVerticalScroll and scroll:GetVerticalScroll()) or 0
+        self:SetShown(scroll:IsVisible() and range > 1 and cur < range - 2)
+    end
+    scroll:HookScript("OnVerticalScroll", function() host:Update() end)
+    scroll:HookScript("OnScrollRangeChanged", function() host:Update() end)
+    scroll:HookScript("OnShow", function() host:Update() end)
+    scroll:HookScript("OnHide", function() host:Hide() end)
+    host:Update()
+    return host
+end
+
 -- Tabs -------------------------------------------------------------------------------------------------------------------------------
 -- items = { { text = width of the full label, count = width of the count only (0 for none) }, ... }, icon = width of the tab icon, avail = the strip's width,
 -- gap = space between the tabs, pad = space inside a tab on each side. One look for the whole strip, the richest one in which every tab fits:

@@ -2891,6 +2891,16 @@ do -- the kit: tab plan, text fit
   local fs = UIParent:CreateFontString(nil, "OVERLAY")
   K.Fit(fs, 100); assert(fs.__w == 100, "Fit sets the width")
   K.Wrap(fs, 150); assert(fs.__w == 150, "Wrap sets the width")
+  -- the scroll fade: shown while there is more below, gone at the end and when everything fits
+  local sc = CreateFrame("ScrollFrame", nil, UIParent)
+  local range, cur = 100, 0
+  sc.GetVerticalScrollRange = function() return range end
+  sc.GetVerticalScroll = function() return cur end
+  sc.IsVisible = function() return true end
+  local fade = K.ScrollFade(sc)
+  fade:Update(); assert(fade.__shown == true, "more below: the fade shows")
+  cur = 99; fade:Update(); assert(fade.__shown == false, "at the end: no fade")
+  range, cur = 0, 0; fade:Update(); assert(fade.__shown == false, "everything fits: no fade")
   print("ok   ui kit")
 end
 do -- a dungeon with an overview map (Shadowfang Keep): one big map replaces the floors; links work inside it

@@ -262,6 +262,7 @@ local function build()
     box:SetScript("OnEditFocusLost", function(self) frame.hint:SetShown(self:GetText() == "") end)
 
     frame.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollFade(frame.scroll, { 0.02, 0.02, 0.02 })
     frame.scroll:SetPoint("TOPLEFT", 14, -HEADER_H - 8)
     frame.scroll:SetPoint("BOTTOMRIGHT", -30, 10)
     frame.content = CreateFrame("Frame", nil, frame.scroll)
