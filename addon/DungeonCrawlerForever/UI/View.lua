@@ -1409,6 +1409,30 @@ local function buildPanel()
     panel.noLoot:SetText("No loot data for this boss yet.")
     panel.noLoot:Hide()
 
+    -- the whole Bosses tab scrolls as one page: the boss list, the abilities and the loot are three boxes of their own size, one under the other, in one scroll
+    -- (D-090). Only a very long boss list (Blackrock Depths) keeps a scroll of its own inside its box.
+    panel.bossTab = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    panel.bossTab:SetFrameLevel(panel:GetFrameLevel() + 4)
+    panel.bossTabContent = CreateFrame("Frame", nil, panel.bossTab)
+    panel.bossTabContent:SetSize(10, 10)
+    panel.bossTab:SetScrollChild(panel.bossTabContent)
+    for _, b in ipairs({ panel.bossBox, panel.abilBox, panel.lootBox }) do
+        b:SetParent(panel.bossTabContent)
+        b:SetFrameLevel(panel.bossTabContent:GetFrameLevel() + 2)
+    end
+    local function wheelTo(tab, delta) -- the mouse wheel over a box scrolls the page
+        local cur, range = tab:GetVerticalScroll() or 0, tab:GetVerticalScrollRange() or 0
+        tab:SetVerticalScroll(math.max(0, math.min(range, cur - delta * 48)))
+    end
+    for _, sc in ipairs({ panel.abilScroll, panel.lootScroll }) do
+        sc:SetScript("OnMouseWheel", function(_, delta) wheelTo(panel.bossTab, delta) end)
+    end
+    panel.bossScroll:SetScript("OnMouseWheel", function(self, delta) -- the boss list scrolls itself while it can, then the page
+        local cur, range = self:GetVerticalScroll() or 0, self:GetVerticalScrollRange() or 0
+        if (delta > 0 and cur > 0) or (delta < 0 and cur < range) then self:SetVerticalScroll(math.max(0, math.min(range, cur - delta * 48)))
+        else wheelTo(panel.bossTab, delta) end
+    end)
+
     panel.footer = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     panel.footer:SetPoint("BOTTOMLEFT", 16, 14)
     panel.footer:SetPoint("BOTTOMRIGHT", -16, 14)
@@ -1502,38 +1526,54 @@ local function layoutPanel(nBosses, nAbil)
         panel.lootScroll:SetPoint("TOPLEFT", 6, -titleH)
         bossW, lootW = bw - 34, lw - 34
     else
-        -- narrow sidebar, stacked: bosses, then abilities (boss header + compact list), then loot
-        local bh = math.max(96, math.min(nBosses * (CARD_H + GAP) + 36, math.floor(bodyH * 0.34)))
-        local rest = bodyH - bh - 16
-        local want = titleH + hfH + (nAbil > 0 and (nAbil * (ABIL_COMPACT_H + GAP)) or 34) + 12
-        local ah = math.max(titleH + hfH + 40, math.min(want, math.floor(rest * 0.5)))
-        bossBox:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, -top)
-        bossBox:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -14, -top)
-        bossBox:SetHeight(bh)
+        -- the page: the three boxes one under the other in one scroll; their heights are set once the content is known (finishBossTab)
+        local W = pw - 8 - 26
+        panel.bossTab:ClearAllPoints()
+        panel.bossTab:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -top)
+        panel.bossTab:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -26, 42)
+        panel.bossTabContent:SetWidth(W)
+        bossBox:SetPoint("TOPLEFT", panel.bossTabContent, "TOPLEFT", 0, 0)
+        bossBox:SetPoint("TOPRIGHT", panel.bossTabContent, "TOPRIGHT", 0, 0)
         abilBox:SetPoint("TOPLEFT", bossBox, "BOTTOMLEFT", 0, -8)
         abilBox:SetPoint("TOPRIGHT", bossBox, "BOTTOMRIGHT", 0, -8)
-        abilBox:SetHeight(ah)
         lootBox:SetPoint("TOPLEFT", abilBox, "BOTTOMLEFT", 0, -8)
-        lootBox:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -14, 42)
+        lootBox:SetPoint("TOPRIGHT", abilBox, "BOTTOMRIGHT", 0, -8)
         hf:SetParent(abilBox)
         hf:SetPoint("TOPLEFT", abilBox, "TOPLEFT", 0, -titleH)
         hf:SetPoint("TOPRIGHT", abilBox, "TOPRIGHT", 0, -titleH)
         abilBox.note:ClearAllPoints()
         abilBox.note:SetPoint("TOPLEFT", abilBox, "TOPLEFT", 14, -(titleH + hfH + 8))
-        abilBox.note:SetWidth(pw - 28 - 28)
+        ns.Kit.Wrap(abilBox.note, W - 28)
         panel.abilScroll:ClearAllPoints()
         panel.abilScroll:SetPoint("TOPLEFT", 6, -(titleH + hfH + 4))
-        panel.abilScroll:SetPoint("BOTTOMRIGHT", -26, 6)
-        panel.abilContent:SetWidth(pw - 28 - 34)
+        panel.abilScroll:SetPoint("BOTTOMRIGHT", -8, 6)
+        panel.abilContent:SetWidth(W - 14)
         lootBox.title:SetText("Loot")
         panel.lootScroll:SetPoint("TOPLEFT", 6, -titleH)
-        bossW, lootW = pw - 28 - 34, pw - 28 - 34
+        bossW, lootW = W - 34, W - 14
     end
-    panel.lootScroll:SetPoint("BOTTOMRIGHT", -26, 6)
+    panel.lootScroll:SetPoint("BOTTOMRIGHT", wide and -26 or -8, 6)
     hf:SetFrameLevel(hf:GetParent():GetFrameLevel() + 3)
     panel.bossContent:SetWidth(bossW)
     panel.lootContent:SetWidth(lootW)
     return bossW, lootW
+end
+
+-- The heights of the three boxes of the Bosses tab, once their content is known: the boss list up to BOSS_ROWS rows (then it scrolls inside its box), the
+-- abilities and the loot as tall as they are. The page (panel.bossTab) scrolls through all of it.
+local BOSS_ROWS = 8
+function ns.FinishBossTab(nBosses, nAbil, lootRows)
+    if not (panel and panel.bossTab and panel.bossTab:IsShown()) then return end
+    local titleH = 26
+    local hfH = 72 * S
+    local bh = titleH + math.min(math.max(nBosses, 1), BOSS_ROWS) * (CARD_H * S + GAP) + 12
+    local abilH = nAbil > 0 and panel.abilContent:GetHeight() or ((panel.abilBox.note:GetStringHeight() or 30) + 8)
+    local ah = titleH + hfH + abilH + 18
+    local lh = titleH + math.max(panel.lootContent:GetHeight(), 40) + 14
+    panel.bossBox:SetHeight(bh)
+    panel.abilBox:SetHeight(ah)
+    panel.lootBox:SetHeight(lh)
+    panel.bossTabContent:SetHeight(bh + ah + lh + 16)
 end
 
 -- mode: "side" | "hidden" | "wide". temporary = only for this opening of the map (boss click, wide view); otherwise the choice is
@@ -1806,9 +1846,11 @@ local function buildView()
     -- the closed panel's way back: one labelled tab in the top right corner (the panel's own X closes it)
     view.sideTab = CreateFrame("Button", nil, view, "UIPanelButtonTemplate")
     view.sideTab:SetFrameLevel(view:GetFrameLevel() + 110)
-    view.sideTab:SetSize(118, ns.Kit.ICON)
-    view.sideTab:SetText("Bosses & loot")
-    view.sideTab:SetPoint("TOPRIGHT", view, "TOPRIGHT", -8, -8)
+    -- the minimize button turned around: where "-" was it says "Bosses & loot +", in the same place on the screen (the panel sits 6 from the corner, its buttons
+    -- Kit.PAD further in)
+    view.sideTab:SetText("Bosses & loot  +")
+    view.sideTab:SetSize(math.max(96, ns.Kit.Measure("GameFontNormal", "Bosses & loot  +") + 28), ns.Kit.ICON)
+    view.sideTab:SetPoint("TOPRIGHT", view, "TOPRIGHT", -(6 + ns.Kit.PAD), -(6 + ns.Kit.PAD))
     view.sideTab:SetScript("OnClick", function() ns.SetSideMode("side") end)
     view.sideTab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
@@ -2235,6 +2277,7 @@ function ns.RefreshMap()
     panel.bossBox:SetShown(not qmode and not rmode)
     panel.abilBox:SetShown(not qmode and not rmode)
     panel.lootBox:SetShown(not qmode and not rmode)
+    panel.bossTab:SetShown(not qmode and not rmode)
     ns.QuestsUI.Update(panel, id, qmode and true or false, mode == "wide", S, panel.listTop)
     local okRec, errRec = pcall(ns.RecordsUI.Update, panel, id, state.wing, rmode and true or false, mode == "wide", S, panel.listTop) -- an error here must never break the map
     if not okRec then ns.recordsError = tostring(errRec) end
@@ -2443,6 +2486,7 @@ function ns.RefreshMap()
         state.abilShown = found.id
         panel.abilScroll:SetVerticalScroll(0)
     end
+    ns.FinishBossTab(#visible, nAbil, 0) -- the three boxes take the height of their content; the page scrolls
     if state.scrollTo then -- a pin on the map was clicked: bring its card into view in the list
         local target = state.scrollTo
         state.scrollTo = nil

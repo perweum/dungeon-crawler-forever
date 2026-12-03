@@ -2853,7 +2853,8 @@ do -- navigation: one header (gear, minimize), a labelled tab when minimized, wi
   assert(panel.wideButton == nil and panel.close == nil, "no expand arrow and no close X any more")
   assert(panel.minimizeButton.__w == ns.Kit.ICON and panel.optionsButton.__w == ns.Kit.ICON and panel.minimizeButton.__h == ns.Kit.ICON, "the two header buttons are the same size")
   panel.minimizeButton:GetScript("OnClick")(panel.minimizeButton)
-  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot", "minimized: one labelled tab brings it back")
+  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot  +", "minimized: the same button, now \"Bosses & loot +\", brings it back")
+  assert(V.sideTab.__h == ns.Kit.ICON, "and it is as high as the minimize button")
   V.sideTab:GetScript("OnClick")()
   assert(V.sideTab.__shown == false and panel.__shown == true, "the tab reopens the panel")
   ns.SetSideMode("wide") -- (a saved or old "wide" is the side panel now)
@@ -2861,6 +2862,21 @@ do -- navigation: one header (gear, minimize), a labelled tab when minimized, wi
   assert(ns.StripWanted({ { }, { } }, false) and not ns.StripWanted({ { }, { overview = true } }, false) and not ns.StripWanted({ { }, { } }, true), "strip rule")
   ns.SetSideMode("side")
   print("ok   navigation header, tab, wing bar")
+end
+do -- the Bosses tab is one page: the three boxes take the height of their content and one scroll carries them (D-090)
+  ns.ShowInstance(36, nil, true)
+  ns.GetState().tab = nil
+  ns.SetSideMode("side")
+  ns.RefreshMap()
+  local panel
+  for _, f in ipairs(mock.frames) do if rawget(f, "bossTab") then panel = f end end
+  assert(panel and panel.bossTab.__shown == true, "the page is shown on the Bosses tab")
+  assert(panel.bossBox.__h and panel.abilBox.__h and panel.lootBox.__h and panel.bossBox.__h > 100, "every box has a height of its own")
+  assert(panel.bossTabContent.__h == panel.bossBox.__h + panel.abilBox.__h + panel.lootBox.__h + 16, "the page is as tall as the three boxes")
+  ns.GetState().tab = "quests"; ns.RefreshMap()
+  assert(panel.bossTab.__shown == false, "the page is gone on the other tabs")
+  ns.GetState().tab = nil; ns.RefreshMap()
+  print("ok   boss tab page")
 end
 do -- the kit: tab plan, text fit
   local K = ns.Kit

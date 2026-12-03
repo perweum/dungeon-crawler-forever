@@ -258,6 +258,8 @@ end
 
 -- Wing switch of a multi-wing dungeon (Lower / Upper Blackrock Spire, Dire Maul, Scarlet Monastery) as a row of buttons at the top left of the map,
 -- above the floor strip. `wings` nil hides it. Returns how far down the strip has to start (0 when there is no row).
+ns.PIN_CLEAR_X, ns.PIN_CLEAR_Y = 44, 44 -- the world map's own pin button sits in the top left corner: our wing row starts to its right and the floor strip below it
+
 function ns.UpdateWingBar(view, state, id, wings, y0)
     view.wingButtons = view.wingButtons or {}
     for _, b in ipairs(view.wingButtons) do b:Hide() end
@@ -267,11 +269,11 @@ function ns.UpdateWingBar(view, state, id, wings, y0)
         if not b then
             b = CreateFrame("Button", nil, view, "UIPanelButtonTemplate")
             b:SetFrameLevel(view:GetFrameLevel() + 100)
-            b:SetSize(76, 22)
+            b:SetSize(84, ns.Kit.ICON)
             view.wingButtons[i] = b
         end
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", view, "TOPLEFT", 8 + (i - 1) * 78, -y0)
+        b:SetPoint("TOPLEFT", view, "TOPLEFT", ns.PIN_CLEAR_X + (i - 1) * 86, -y0) -- to the right of the map's own pin button, not behind it
         b:SetText(w.name:match("%- (.+)$") or w.name:match("^(%a+)") or w.name)
         b:SetEnabled(w.wing ~= state.wing)
         b:SetScript("OnClick", function()
@@ -304,20 +306,20 @@ function ns.RenderStrip(ctx)
     end
     local n = #items
     if n < 2 or ctx.hidden then strip:Hide() return end
-    local tw = 92
+    local tw = 124
     local f1 = items[1].floor
     local aspect = f1.yards and (f1.w / f1.h) or ((CROP[2] - CROP[1]) * f1.w / ((CROP[4] - CROP[3]) * f1.h))
     local th = tw / aspect
     local gap = 6
     local top = ctx.top or 0
-    local avail = ctx.view:GetHeight() - 24 - 40 - top -- keep clear of the zoom buttons at the bottom (and of the wing row)
+    local avail = ctx.view:GetHeight() - ns.PIN_CLEAR_Y - 56 -- from below the pin button down to clear of the map tools at the bottom
     if n * (th + gap) - gap > avail then -- too many floors for the height: shrink
         th = (avail + gap) / n - gap
         tw = th * aspect
     end
     strip:SetSize(tw + 4, n * (th + gap))
     strip:ClearAllPoints()
-    strip:SetPoint("TOPLEFT", ctx.view, "TOPLEFT", 8, -(12 + top))
+    strip:SetPoint("TOPLEFT", ctx.view, "TOPLEFT", 8, -ns.PIN_CLEAR_Y)
     for i, item in ipairs(items) do
         local floor = item.floor
         local b = strip.thumbs[i]
