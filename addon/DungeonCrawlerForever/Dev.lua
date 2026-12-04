@@ -4,7 +4,7 @@
 -- /dm devtimer [instanceID] shows the time in dungeon window outside a dungeon, with a made-up run, to work on its layout; /dm devtimer off puts everything back.
 -- /dm runlist [text] lists the runs you hold (your own "o1, o2 ..." and the ones received from others "b1, b2 ..."), newest first, optionally only those that match the text
 -- (a dungeon, a player); /dm rundel o1 b3 ... deletes them. A deleted run is remembered (DungeonMapDB.deletedRuns) so it does not come back when others share it again.
--- /dm atlas [words] opens an atlas finder: every game atlas whose name has all the words, drawn with its size; click a row to put the name in the chat box.
+-- /dm borders [words] opens a browser for border and frame art (shape and tint buttons); see the block above.
 -- A button in edit mode cycles: real faction -> Alliance -> Horde; /dm viewas alliance|horde|off does the same. Kept for this session only (not saved).
 local _, ns = ...
 
@@ -119,114 +119,144 @@ if ns.CommsReceive then -- what others share is checked against the deleted ones
     end
 end
 
--- /dm atlas [text]: a window listing the game's atlases whose name contains the text (several words = all of them), each drawn as it looks, with its size.
--- Click a row to put the name in the chat box (shift-click copies nothing, the name is selected there). Used to find art for borders, icons and frames.
--- With no text it lists a set of likely candidates (border, frame, medal, bronze, silver, gold ...). Needs C_Texture.GetAtlasElements; if the client lacks it,
--- only the candidate names below are checked one by one.
-local CANDIDATES = { "loottoast-itemborder-gold", "loottoast-itemborder-purple", "loottoast-itemborder-blue", "loottoast-itemborder-green", "loottoast-itemborder-grey",
-    "nameplates-icon-elite-gold", "nameplates-icon-elite-silver", "UI-HUD-ActionBar-IconFrame", "UI-HUD-ActionBar-IconFrame-Border",
-    "auctionhouse-itemicon-border-white", "auctionhouse-itemicon-border-green", "auctionhouse-itemicon-border-blue", "auctionhouse-itemicon-border-purple",
-    "auctionhouse-itemicon-border-orange", "bags-glow-white", "bags-glow-green", "bags-glow-blue", "bags-glow-purple", "bags-glow-orange",
-    "UI-Frame-IconBorder", "ui-frame-bar-border", "talents-node-choice-gray", "Professions-Icon-Quality-Tier1-Small", "Professions-Icon-Quality-Tier2-Small",
-    "Professions-Icon-Quality-Tier3-Small", "Professions-Icon-Quality-Tier4-Small", "Professions-Icon-Quality-Tier5-Small", "challenges-medal-gold", "challenges-medal-silver",
-    "challenges-medal-bronze", "ChallengeMode-Medal-Gold", "ChallengeMode-Medal-Silver", "ChallengeMode-Medal-Bronze", "UI-Achievement-Shield", "Achievement_Shield",
-    "worldquest-icon-dungeon", "Dungeon", "poi-rift1", "UI-EJ-Border-Dungeon", "ui-ej-instance-border" }
-local atlasWin
-local function atlasList(filter)
+-- /dm borders [words]: a browser for border and frame art, built like /dm icons but made for borders (bigger cells, a few rules). With no words it lists every atlas whose
+-- name has border, frame, ring, rim, edge, bevel, outline or plate in it; words narrow it (all must be in the name). Buttons: Shape (all / square: a thumbnail frame /
+-- wide: a row frame) and Tint (none / iron / bronze / silver / gold: how the art looks with a vertex colour, to see which frames can be recoloured). Hover for the name and
+-- size, click to put the name in the box at the bottom. Needs C_Texture.GetAtlasElements (the client's atlas list).
+local B_KEYS = { "border", "frame", "ring", "rim", "edge", "bevel", "outline", "plate" }
+local B_COLS, B_CELL, B_MAX = 8, 88, 400
+local TINTS = { { "none", 1, 1, 1 }, { "iron", 0.55, 0.57, 0.6 }, { "bronze", 0.8, 0.5, 0.2 }, { "silver", 0.85, 0.87, 0.9 }, { "gold", 1, 0.82, 0.1 } }
+local SHAPES = { "all", "square", "wide" }
+local bWin, bCells, bNames = nil, {}, nil
+local bTint, bShape = 1, 1
+local function bAll()
+    if bNames then return bNames end
+    if not (C_Texture and C_Texture.GetAtlasElements) then return nil end
+    local ok, list = pcall(C_Texture.GetAtlasElements)
+    if not (ok and type(list) == "table") then return nil end
+    bNames = {}
+    for _, n in ipairs(list) do if type(n) == "string" then bNames[#bNames + 1] = n end end
+    table.sort(bNames)
+    return bNames
+end
+local function bSize(n)
+    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(n)
+    return info and info.width or 0, info and info.height or 0
+end
+local function bMatch(filter)
     local words = {}
     for w in (filter or ""):lower():gmatch("%S+") do words[#words + 1] = w end
-    local names, out = nil, {}
-    if C_Texture and C_Texture.GetAtlasElements then
-        local ok, all = pcall(C_Texture.GetAtlasElements)
-        if ok and type(all) == "table" then names = all end
-    end
-    local function hit(n)
-        local l = n:lower()
-        for _, w in ipairs(words) do if not l:find(w, 1, true) then return false end end
-        return true
-    end
-    if #words == 0 or not names then
-        for _, n in ipairs(CANDIDATES) do
-            if (#words == 0 or hit(n)) and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(n) then out[#out + 1] = n end
+    local all, out, total = bAll(), {}, 0
+    if not all then return out, 0 end
+    for _, n in ipairs(all) do
+        local low, ok = n:lower(), true
+        if #words == 0 then
+            ok = false
+            for _, k in ipairs(B_KEYS) do if low:find(k, 1, true) then ok = true break end end
+        else
+            for _, w in ipairs(words) do if not low:find(w, 1, true) then ok = false break end end
         end
-        if #words == 0 then return out, names ~= nil end
+        if ok and bShape > 1 then
+            local w, h = bSize(n)
+            if w == 0 or h == 0 then ok = false
+            else
+                local a = w / h
+                if bShape == 2 then ok = a >= 0.75 and a <= 1.35 else ok = a > 1.8 end
+            end
+        end
+        if ok then
+            total = total + 1
+            if #out < B_MAX then out[#out + 1] = n end
+        end
     end
-    if names then
-        for _, n in ipairs(names) do if hit(n) then out[#out + 1] = n end end
-        table.sort(out)
-    end
-    return out, names ~= nil
+    return out, total
 end
-local ROWS, ROW_H = 14, 40
-local function atlasShow(filter)
+local function bCell(i)
+    local c = bCells[i]
+    if c then return c end
+    c = CreateFrame("Button", nil, bWin.content)
+    c:SetSize(B_CELL, B_CELL)
+    c.bg = c:CreateTexture(nil, "BACKGROUND")
+    c.bg:SetAllPoints()
+    c.bg:SetColorTexture(0.1, 0.1, 0.1, 0.9)
+    c.tex = c:CreateTexture(nil, "ARTWORK")
+    c.tex:SetPoint("CENTER")
+    c:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    c:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(self.atlas or "")
+        local w, h = bSize(self.atlas)
+        if w > 0 then GameTooltip:AddLine(format("%d x %d", w, h), 0.8, 0.8, 0.8) end
+        GameTooltip:Show()
+    end)
+    c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    c:SetScript("OnClick", function(self)
+        bWin.pick:SetText(self.atlas or "")
+        bWin.pick:HighlightText()
+        bWin.pick:SetFocus()
+    end)
+    bCells[i] = c
+    return c
+end
+local function bRefresh()
+    local list, total = bMatch(bWin.filter:GetText())
+    local t = TINTS[bTint]
+    for i, n in ipairs(list) do
+        local c = bCell(i)
+        c.atlas = n
+        local ok = pcall(c.tex.SetAtlas, c.tex, n)
+        local w, h = bSize(n)
+        if w == 0 then w, h = B_CELL, B_CELL end
+        local k = math.min(1, (B_CELL - 6) / math.max(w, h))
+        c.tex:SetSize(math.max(4, w * k), math.max(4, h * k))
+        c.tex:SetVertexColor(t[2], t[3], t[4])
+        c:ClearAllPoints()
+        c:SetPoint("TOPLEFT", bWin.content, "TOPLEFT", ((i - 1) % B_COLS) * (B_CELL + 3), -math.floor((i - 1) / B_COLS) * (B_CELL + 3))
+        c:Show()
+        if not ok then c.tex:SetColorTexture(1, 0, 0, 0.4) end
+    end
+    for i = #list + 1, #bCells do bCells[i]:Hide() end
+    bWin.content:SetHeight(math.max(10, math.ceil(#list / B_COLS) * (B_CELL + 3)))
+    bWin.shape:SetText("Shape: " .. SHAPES[bShape])
+    bWin.tint:SetText("Tint: " .. t[1])
+    if not bAll() then bWin.count:SetText("This client has no atlas list: use /dm icons with exact names.")
+    else bWin.count:SetText(format("%d found%s", total, total > #list and format(" (first %d: add a word)", #list) or "")) end
+end
+local function bordersShow(filter)
     if not CreateFrame then return end
-    if not atlasWin then
-        local f = CreateFrame("Frame", "DungeonCrawlerAtlasProbe", UIParent, "BasicFrameTemplateWithInset")
-        f:SetSize(460, 40 + ROWS * ROW_H + 30)
+    if not bWin then
+        local f = ns.NewWindow and ns.NewWindow("DungeonMapBorders") or CreateFrame("Frame", "DungeonMapBorders", UIParent, "BasicFrameTemplateWithInset")
+        f:SetSize(B_CELL * B_COLS + B_COLS * 3 + 60, 600)
         f:SetPoint("CENTER")
         f:SetFrameStrata("DIALOG")
         f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
         f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
-        if f.TitleText then f.TitleText:SetText("Atlas finder (developer)") end
-        f.box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-        f.box:SetSize(250, 20); f.box:SetPoint("TOPLEFT", 18, -32); f.box:SetAutoFocus(false)
-        f.count = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        f.count:SetPoint("LEFT", f.box, "RIGHT", 10, 0)
-        f.rows = {}
-        for i = 1, ROWS do
-            local r = CreateFrame("Button", nil, f)
-            r:SetSize(420, ROW_H)
-            r:SetPoint("TOPLEFT", 14, -56 - (i - 1) * ROW_H)
-            r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.05 or 0)
-            r.tex = r:CreateTexture(nil, "ARTWORK"); r.tex:SetPoint("LEFT", 4, 0)
-            r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            r.text:SetPoint("LEFT", r, "LEFT", 100, 0); r.text:SetPoint("RIGHT", -4, 0); r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(true)
-            r:SetScript("OnClick", function(self)
-                if not self.name then return end
-                local eb = ChatEdit_ChooseBoxForSend and ChatEdit_ChooseBoxForSend()
-                if eb then ChatEdit_ActivateChat(eb); eb:SetText(self.name); eb:HighlightText() end
-            end)
-            r:Hide()
-            f.rows[i] = r
-        end
-        f.scroll = CreateFrame("Slider", nil, f, "UIPanelScrollBarTemplate")
-        f.scroll:SetPoint("TOPRIGHT", -8, -72); f.scroll:SetPoint("BOTTOMRIGHT", -8, 34)
-        f.scroll:SetValueStep(1)
-        f.offset = 0
-        local function draw()
-            local list = f.list or {}
-            for i = 1, ROWS do
-                local r, n = f.rows[i], list[f.offset + i]
-                if n then
-                    r.name = n
-                    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(n)
-                    local w, h = info and info.width or 32, info and info.height or 32
-                    local sc = math.min(1, 90 / math.max(w, 1), (ROW_H - 4) / math.max(h, 1))
-                    r.tex:SetSize(math.max(4, w * sc), math.max(4, h * sc))
-                    r.tex:SetAtlas(n)
-                    r.text:SetText(n .. "  |cff9a9a9a" .. w .. "x" .. h .. "|r")
-                    r:Show()
-                else r.name = nil; r:Hide() end
-            end
-        end
-        f.draw = draw
-        f.scroll:SetScript("OnValueChanged", function(_, v) f.offset = math.floor(v + 0.5); draw() end)
-        f:EnableMouseWheel(true)
-        f:SetScript("OnMouseWheel", function(_, d) f.scroll:SetValue(math.max(0, math.min(math.max(0, #(f.list or {}) - ROWS), f.offset - d * 3))) end)
-        f.box:SetScript("OnEnterPressed", function(b) b:ClearFocus(); atlasShow(b:GetText()) end)
-        f.box:SetScript("OnEscapePressed", function(b) b:ClearFocus() end)
-        atlasWin = f
+        if f.SetTitle then f:SetTitle("Borders in the game (developer)") end
+        f.filter = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+        f.filter:SetSize(180, 22); f.filter:SetPoint("TOPLEFT", 22, -34); f.filter:SetAutoFocus(false); f.filter:SetMaxLetters(60)
+        f.filter:SetScript("OnTextChanged", function(_, user) if user and bWin then bRefresh() end end)
+        f.filter:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+        f.shape = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        f.shape:SetSize(110, 22); f.shape:SetPoint("LEFT", f.filter, "RIGHT", 12, 0)
+        f.shape:SetScript("OnClick", function() bShape = bShape % #SHAPES + 1; bRefresh() end)
+        f.tint = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        f.tint:SetSize(110, 22); f.tint:SetPoint("LEFT", f.shape, "RIGHT", 6, 0)
+        f.tint:SetScript("OnClick", function() bTint = bTint % #TINTS + 1; bRefresh() end)
+        f.count = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        f.count:SetPoint("LEFT", f.tint, "RIGHT", 12, 0)
+        f.scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+        f.scroll:SetPoint("TOPLEFT", 18, -64); f.scroll:SetPoint("BOTTOMRIGHT", -34, 44)
+        f.content = CreateFrame("Frame", nil, f.scroll)
+        f.content:SetSize(B_CELL * B_COLS + B_COLS * 3, 10)
+        f.scroll:SetScrollChild(f.content)
+        f.pick = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+        f.pick:SetSize(B_CELL * B_COLS - 40, 22); f.pick:SetPoint("BOTTOMLEFT", 22, 14); f.pick:SetAutoFocus(false)
+        f.pick:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+        bWin = f
     end
-    local f = atlasWin
-    f.box:SetText(filter or "")
-    local list, full = atlasList(filter)
-    f.list = list
-    f.count:SetText(#list .. " found" .. (full and "" or " (candidate names only: this client cannot list all atlases)"))
-    f.scroll:SetMinMaxValues(0, math.max(0, #list - ROWS))
-    f.scroll:SetValue(0)
-    f.offset = 0
-    f.draw()
-    f:Show()
+    bWin:Show()
+    if filter and filter ~= "" then bWin.filter:SetText(filter) end
+    bRefresh()
 end
 
 -- /dm viewas: wrap the slash handler so Commands.lua (shipped) does not know about it
@@ -241,8 +271,8 @@ SlashCmdList.DUNGEONMAP = function(msg)
         else cycle() end
         return
     end
-    if type(msg) == "string" and msg:match("^%s*atlas") then
-        atlasShow(msg:match("^%s*atlas%s*(.-)%s*$"))
+    if type(msg) == "string" and msg:match("^%s*borders") then
+        bordersShow(msg:match("^%s*borders%s*(.-)%s*$"))
         return
     end
     if type(msg) == "string" and (msg:match("^%s*runlist") ) then

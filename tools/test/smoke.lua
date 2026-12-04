@@ -2959,9 +2959,9 @@ do -- the tracker shows a hand-in only for a quest that is finished (D-094)
   _G.C_QuestLog, _G.UnitLevel = saveQ, saveLv
   print("ok   tracker hand-ins only when finished")
 end
-do -- the developer atlas finder opens without errors (Dev.lua, not shipped)
-  try("  /dm atlas", function() SlashCmdList.DUNGEONMAP("atlas border gold") end)
-  try("  /dm atlas (candidates)", function() SlashCmdList.DUNGEONMAP("atlas") end)
+do -- the developer border browser opens without errors (Dev.lua, not shipped)
+  try("  /dm borders", function() SlashCmdList.DUNGEONMAP("borders gold") end)
+  try("  /dm borders (all)", function() SlashCmdList.DUNGEONMAP("borders") end)
 end
 do -- highscore rows: taller in the narrow panel (three lines), as before where there is room
   local ui = ns.RecordsUI
