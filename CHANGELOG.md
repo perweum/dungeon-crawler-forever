@@ -2,14 +2,21 @@
 
 Written for players: what you get, not what changed in the code. One entry per release, newest first.
 
-## [Unreleased]
+## [0.4.8] - 2026-12-04
+
+### Added
+- **Favourite items:** hover an item in the loot list and click the star to mark it as a favourite. Favourites keep their star and say "Favourite" in the tooltip.
 
 ### Improved
-- **Favourite items:** a star on every loot row (hover an item and click the star) marks it as a favourite. Favourites keep their star and say \"Favourite\" in the tooltip.
-- **Clicking a boss on the map always shows that boss.** From the Quests or Highscore tab it now switches to the Bosses tab with the boss selected, instead of doing nothing.
 - **One highscore entry per group run.** When two of you with the addon finish the same run, the board shows it once, with the time from the first pull (the tank's), instead of two runs with different times. The runs still verify each other when the times differ because someone pulled first.
-- **A calmer dungeon panel:** the header has the options gear and a minimize button ("-") of the same size, and no close X: minimize hides the panel and the "Bosses & loot" tab at the top right brings it back. The wide view is gone (the panel stays beside the map). The Bosses, Quests and Highscore tabs now fit the narrow panel: they show the icon and the count when the full label would not fit, with the name in the tooltip. Long dungeon names and the dungeon list stay inside the panel. The Bosses tab is one page that scrolls, with the boss list, the abilities and the loot as boxes of the size they need. In a run's detail on the Highscore tab the times stay on the line of their boss. When the panel is minimized, \"Bosses & loot\" with the game's own plus button appears where the minimize button was. The wing buttons and floor thumbnails on the map are larger and no longer hide behind the map's pin button. In the narrow panel the highscore rows are taller, with the group, the date and the numbers on lines of their own, and the route line on the map sits under the wing buttons instead of over them. Lists that scroll (the Bosses tab, quests, highscore, the dungeon list, the journal) fade out at the bottom while there is more below.
-- **Simpler map navigation:** the panel has one header with the gear, expand and close buttons side by side. When the panel is closed (the default in the small map), one "Bosses & loot" tab at the top right brings it back. The wing switch (Blackrock Spire, Dire Maul, Scarlet Monastery) now sits at the top left of the map, above the floor strip, so you can switch without opening the panel.
+- **A calmer dungeon panel:** the header has the options gear and a minimize button of the same size, with the game's own minus and plus icons. Minimize hides the panel, and "Bosses & loot" with a plus at the top right brings it back. The wide view is gone, the panel stays beside the map. The Bosses, Quests and Highscore tabs fit the narrow panel, and show the icon and the count when the full label would not fit. The Bosses tab is one page that scrolls, and scrolling lists fade out at the bottom while there is more below.
+- **Simpler map navigation:** one "Bosses & loot" tab brings the panel back when it is closed. The wing switch (Blackrock Spire, Dire Maul, Scarlet Monastery) sits at the top left of the map, so you can switch without opening the panel. The wing buttons and floor thumbnails are larger and no longer hide behind the map's pin button, and the route line sits under them.
+- **Highscore in the narrow panel:** rows are taller, with the group, the date and the numbers on lines of their own, and the times in a run's detail stay on the line of their boss.
+- **Clicking a boss on the map always shows that boss.** From the Quests or Highscore tab it switches to the Bosses tab with the boss selected, instead of doing nothing.
+- **Sunken Temple:** the route and the door links are redone, and quest hand-ins and three quest objectives are corrected. <!--minor-->
+
+### Fixed
+- **Edit tool:** clicking a trigger, quest item or NPC marker changes its label, and linking again no longer cancels the other removed links on the floor. <!--minor-->
 
 ## [0.4.7] - 2026-12-02
 
