@@ -630,7 +630,8 @@ function ns.NewSharingStatus(parent, name)
         self.dot:SetTexture(DOT .. color)
         self.text:SetText(word)
         self.text:SetTextColor(r, g, b)
-        self:SetWidth(24 + (self.text:GetStringWidth() or 70))
+        self.text:SetShown(not self.compact)
+        self:SetWidth(self.compact and 16 or (24 + (self.text:GetStringWidth() or 70)))
     end
     f:Refresh()
     indicators[#indicators + 1] = f
@@ -655,12 +656,20 @@ end
 function ns.PlaceSharingIndicator(onBar)
     if not (sharing and ns.journalButton) then return end
     sharing:ClearAllPoints()
-    if onBar then
+    -- a small map has no room beside the Journal button (the crumbs of the navigation bar run up to it): then only the dot, inside the button's left end
+    local nav = WorldMapFrame and WorldMapFrame.NavBar
+    local compact = onBar and nav and (nav:GetWidth() or 0) < 820 or false
+    if sharing.compact ~= compact then sharing.compact = compact; sharing:Refresh() end
+    if compact then
+        sharing:SetPoint("LEFT", ns.journalButton, "LEFT", 6, 0)
+        sharing:SetFrameLevel(ns.journalButton:GetFrameLevel() + 5)
+    elseif onBar then
         sharing:SetPoint("RIGHT", ns.journalButton, "LEFT", -12, 0)
+        sharing:SetFrameLevel(ns.journalButton:GetFrameLevel())
     else
         sharing:SetPoint("LEFT", ns.journalButton, "RIGHT", 12, 0)
+        sharing:SetFrameLevel(ns.journalButton:GetFrameLevel())
     end
-    sharing:SetFrameLevel(ns.journalButton:GetFrameLevel())
 end
 
 function ns.UpdateJournalButton()
