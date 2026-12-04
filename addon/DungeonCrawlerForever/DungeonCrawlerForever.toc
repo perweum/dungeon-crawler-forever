@@ -68,6 +68,7 @@ UI\RunsIO.lua
 UI\Reference.lua
 UI\Route.lua
 UI\Splits.lua
+UI\Favourites.lua
 UI\Icons.lua
 Probe.lua
 Commands.lua

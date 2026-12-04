@@ -1064,7 +1064,6 @@ local function createItemRow()
     r:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         if self.itemID then GameTooltip:SetItemByID(self.itemID) end
-        if self.itemID and ns.IsFavourite(self.itemID) then GameTooltip:AddLine("|cffffd100Favourite|r") end
         for _, l in ipairs(self.questLines or {}) do GameTooltip:AddLine(l, 0.55, 0.85, 1, true) end
         GameTooltip:Show()
         self:UpdateStar()

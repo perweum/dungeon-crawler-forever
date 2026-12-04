@@ -2,6 +2,11 @@
 
 Written for players: what you get, not what changed in the code. One entry per release, newest first.
 
+## [Unreleased]
+
+### Added
+- **Favourite alerts:** a message when an item you starred is up for roll, in the loot window or dropped for your group, and a "Favourite" line on every item tooltip. Can be switched off in the options.
+
 ## [0.4.8] - 2026-12-04
 
 ### Added

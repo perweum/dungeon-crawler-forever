@@ -121,6 +121,7 @@ function ns.RegisterOptions()
         content.checkbox("greyDefeated", "Grey out defeated bosses", "Defeated bosses get a checkmark either way.", true)
         content.checkbox("markRares", "Mark rare bosses", "Silver border on the map and a (rare) tag in the list.", true)
         content.checkbox("showDropRates", "Show loot drop chances", "The percentage next to each item, where known.", true)
+        content.checkbox("favAlerts", "Tell me when a favourite item shows up", "A message when an item you starred is up for roll, in the loot window or dropped for someone in your group.", true)
         content.section("Routes")
         content.checkbox("routesDefault", "Show the dungeon route by default", "Routes through the bosses of a dungeon, shown when the map opens. Off: use Show route in the map's bottom-left corner when you want it. Hide route there hides it until you log out. Draw your own with Edit route under it (or /dm route edit).", true)
 
