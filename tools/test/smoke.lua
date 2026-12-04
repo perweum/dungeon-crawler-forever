@@ -2890,6 +2890,22 @@ do -- two records of one group run count once, with the longest time (D-091)
   assert(not ns.SameGroupRun(a, c), "nobody in common: not the same group")
   print("ok   group run records")
 end
+do -- a click on a boss picture opens the Bosses tab, from any tab
+  ns.ShowInstance(36, nil, true)
+  ns.SetSideMode("side")
+  for _, tabKey in ipairs({ "quests", "records" }) do
+    ns.GetState().tab = tabKey
+    local pin
+    for _, f in ipairs(mock.frames) do if rawget(f, "boss") and f.boss.id and f.__shown and f.GetScript and f:GetScript("OnClick") and rawget(f, "hover") then pin = f break end end
+    assert(pin, "a boss picture is on the map")
+    do
+      pin:GetScript("OnClick")(pin)
+      assert(ns.GetState().tab == nil and ns.GetState().selected == pin.boss.id, "boss picture on the " .. tabKey .. " tab: the Bosses tab with that boss")
+    end
+  end
+  ns.GetState().tab = nil
+  print("ok   boss click opens the Bosses tab")
+end
 do -- highscore rows: taller in the narrow panel (three lines), as before where there is room
   local ui = ns.RecordsUI
   assert(ui.RowHeight(232) == 56 and ui.CompactRows(232), "narrow (300 panel): a row of three lines")

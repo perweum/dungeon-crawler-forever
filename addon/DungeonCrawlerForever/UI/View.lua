@@ -78,8 +78,14 @@ local function addMask(owner, tex)
     tex:AddMaskTexture(mask)
 end
 
+-- a boss picked anywhere (its picture on the map, a route step) is shown in the Bosses tab, whichever tab was open
+local function showBossTab()
+    if not ns.editing and (state.tab == "quests" or state.tab == "records") then state.tab = nil end
+end
+
 local function selectBoss(b, jumpToFloor)
     state.selected = b and b.id or nil
+    if b then showBossTab() end
     local onCombined = state.floor and state.floor.combined and ns.CombinedPoint(state.floor, tonumber(b and b.floor), b and b.x or 0, b and b.y or 0)
     if jumpToFloor and b and b.floor and not onCombined then
         local floors = ns.GetFloors(state.instanceID, state.wing)
@@ -198,6 +204,7 @@ local function createPin(parent)
         end
         if sideMode() == "hidden" and not ns.editing then
             state.selected = self.boss.id
+            showBossTab()
             ns.SetSideMode("side", true)
         else
             selectBoss(self.boss, false)
