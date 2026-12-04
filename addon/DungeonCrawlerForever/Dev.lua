@@ -4,6 +4,7 @@
 -- /dm devtimer [instanceID] shows the time in dungeon window outside a dungeon, with a made-up run, to work on its layout; /dm devtimer off puts everything back.
 -- /dm runlist [text] lists the runs you hold (your own "o1, o2 ..." and the ones received from others "b1, b2 ..."), newest first, optionally only those that match the text
 -- (a dungeon, a player); /dm rundel o1 b3 ... deletes them. A deleted run is remembered (DungeonMapDB.deletedRuns) so it does not come back when others share it again.
+-- /dm atlas [words] opens an atlas finder: every game atlas whose name has all the words, drawn with its size; click a row to put the name in the chat box.
 -- A button in edit mode cycles: real faction -> Alliance -> Horde; /dm viewas alliance|horde|off does the same. Kept for this session only (not saved).
 local _, ns = ...
 
@@ -118,6 +119,116 @@ if ns.CommsReceive then -- what others share is checked against the deleted ones
     end
 end
 
+-- /dm atlas [text]: a window listing the game's atlases whose name contains the text (several words = all of them), each drawn as it looks, with its size.
+-- Click a row to put the name in the chat box (shift-click copies nothing, the name is selected there). Used to find art for borders, icons and frames.
+-- With no text it lists a set of likely candidates (border, frame, medal, bronze, silver, gold ...). Needs C_Texture.GetAtlasElements; if the client lacks it,
+-- only the candidate names below are checked one by one.
+local CANDIDATES = { "loottoast-itemborder-gold", "loottoast-itemborder-purple", "loottoast-itemborder-blue", "loottoast-itemborder-green", "loottoast-itemborder-grey",
+    "nameplates-icon-elite-gold", "nameplates-icon-elite-silver", "UI-HUD-ActionBar-IconFrame", "UI-HUD-ActionBar-IconFrame-Border",
+    "auctionhouse-itemicon-border-white", "auctionhouse-itemicon-border-green", "auctionhouse-itemicon-border-blue", "auctionhouse-itemicon-border-purple",
+    "auctionhouse-itemicon-border-orange", "bags-glow-white", "bags-glow-green", "bags-glow-blue", "bags-glow-purple", "bags-glow-orange",
+    "UI-Frame-IconBorder", "ui-frame-bar-border", "talents-node-choice-gray", "Professions-Icon-Quality-Tier1-Small", "Professions-Icon-Quality-Tier2-Small",
+    "Professions-Icon-Quality-Tier3-Small", "Professions-Icon-Quality-Tier4-Small", "Professions-Icon-Quality-Tier5-Small", "challenges-medal-gold", "challenges-medal-silver",
+    "challenges-medal-bronze", "ChallengeMode-Medal-Gold", "ChallengeMode-Medal-Silver", "ChallengeMode-Medal-Bronze", "UI-Achievement-Shield", "Achievement_Shield",
+    "worldquest-icon-dungeon", "Dungeon", "poi-rift1", "UI-EJ-Border-Dungeon", "ui-ej-instance-border" }
+local atlasWin
+local function atlasList(filter)
+    local words = {}
+    for w in (filter or ""):lower():gmatch("%S+") do words[#words + 1] = w end
+    local names, out = nil, {}
+    if C_Texture and C_Texture.GetAtlasElements then
+        local ok, all = pcall(C_Texture.GetAtlasElements)
+        if ok and type(all) == "table" then names = all end
+    end
+    local function hit(n)
+        local l = n:lower()
+        for _, w in ipairs(words) do if not l:find(w, 1, true) then return false end end
+        return true
+    end
+    if #words == 0 or not names then
+        for _, n in ipairs(CANDIDATES) do
+            if (#words == 0 or hit(n)) and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(n) then out[#out + 1] = n end
+        end
+        if #words == 0 then return out, names ~= nil end
+    end
+    if names then
+        for _, n in ipairs(names) do if hit(n) then out[#out + 1] = n end end
+        table.sort(out)
+    end
+    return out, names ~= nil
+end
+local ROWS, ROW_H = 14, 40
+local function atlasShow(filter)
+    if not CreateFrame then return end
+    if not atlasWin then
+        local f = CreateFrame("Frame", "DungeonCrawlerAtlasProbe", UIParent, "BasicFrameTemplateWithInset")
+        f:SetSize(460, 40 + ROWS * ROW_H + 30)
+        f:SetPoint("CENTER")
+        f:SetFrameStrata("DIALOG")
+        f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        if f.TitleText then f.TitleText:SetText("Atlas finder (developer)") end
+        f.box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+        f.box:SetSize(250, 20); f.box:SetPoint("TOPLEFT", 18, -32); f.box:SetAutoFocus(false)
+        f.count = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        f.count:SetPoint("LEFT", f.box, "RIGHT", 10, 0)
+        f.rows = {}
+        for i = 1, ROWS do
+            local r = CreateFrame("Button", nil, f)
+            r:SetSize(420, ROW_H)
+            r:SetPoint("TOPLEFT", 14, -56 - (i - 1) * ROW_H)
+            r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.05 or 0)
+            r.tex = r:CreateTexture(nil, "ARTWORK"); r.tex:SetPoint("LEFT", 4, 0)
+            r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            r.text:SetPoint("LEFT", r, "LEFT", 100, 0); r.text:SetPoint("RIGHT", -4, 0); r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(true)
+            r:SetScript("OnClick", function(self)
+                if not self.name then return end
+                local eb = ChatEdit_ChooseBoxForSend and ChatEdit_ChooseBoxForSend()
+                if eb then ChatEdit_ActivateChat(eb); eb:SetText(self.name); eb:HighlightText() end
+            end)
+            r:Hide()
+            f.rows[i] = r
+        end
+        f.scroll = CreateFrame("Slider", nil, f, "UIPanelScrollBarTemplate")
+        f.scroll:SetPoint("TOPRIGHT", -8, -72); f.scroll:SetPoint("BOTTOMRIGHT", -8, 34)
+        f.scroll:SetValueStep(1)
+        f.offset = 0
+        local function draw()
+            local list = f.list or {}
+            for i = 1, ROWS do
+                local r, n = f.rows[i], list[f.offset + i]
+                if n then
+                    r.name = n
+                    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(n)
+                    local w, h = info and info.width or 32, info and info.height or 32
+                    local sc = math.min(1, 90 / math.max(w, 1), (ROW_H - 4) / math.max(h, 1))
+                    r.tex:SetSize(math.max(4, w * sc), math.max(4, h * sc))
+                    r.tex:SetAtlas(n)
+                    r.text:SetText(n .. "  |cff9a9a9a" .. w .. "x" .. h .. "|r")
+                    r:Show()
+                else r.name = nil; r:Hide() end
+            end
+        end
+        f.draw = draw
+        f.scroll:SetScript("OnValueChanged", function(_, v) f.offset = math.floor(v + 0.5); draw() end)
+        f:EnableMouseWheel(true)
+        f:SetScript("OnMouseWheel", function(_, d) f.scroll:SetValue(math.max(0, math.min(math.max(0, #(f.list or {}) - ROWS), f.offset - d * 3))) end)
+        f.box:SetScript("OnEnterPressed", function(b) b:ClearFocus(); atlasShow(b:GetText()) end)
+        f.box:SetScript("OnEscapePressed", function(b) b:ClearFocus() end)
+        atlasWin = f
+    end
+    local f = atlasWin
+    f.box:SetText(filter or "")
+    local list, full = atlasList(filter)
+    f.list = list
+    f.count:SetText(#list .. " found" .. (full and "" or " (candidate names only: this client cannot list all atlases)"))
+    f.scroll:SetMinMaxValues(0, math.max(0, #list - ROWS))
+    f.scroll:SetValue(0)
+    f.offset = 0
+    f.draw()
+    f:Show()
+end
+
 -- /dm viewas: wrap the slash handler so Commands.lua (shipped) does not know about it
 local orig = SlashCmdList.DUNGEONMAP
 SlashCmdList.DUNGEONMAP = function(msg)
@@ -128,6 +239,10 @@ SlashCmdList.DUNGEONMAP = function(msg)
         elseif arg == "horde" or arg == "h" then set("H")
         elseif arg == "off" then set(nil)
         else cycle() end
+        return
+    end
+    if type(msg) == "string" and msg:match("^%s*atlas") then
+        atlasShow(msg:match("^%s*atlas%s*(.-)%s*$"))
         return
     end
     if type(msg) == "string" and (msg:match("^%s*runlist") ) then
