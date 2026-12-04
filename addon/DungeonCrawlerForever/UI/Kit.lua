@@ -177,23 +177,36 @@ Kit.TIER = {
     iron = { 0.62, 0.64, 0.68 }, bronze = { 0.8, 0.5, 0.22 }, silver = { 0.86, 0.88, 0.95 }, gold = { 1, 0.82, 0.1 },
 }
 Kit.TIER_NAME = { iron = "Iron", bronze = "Bronze", silver = "Silver", gold = "Gold" }
-function Kit.TierBorder(frame, thickness)
-    local t = thickness or 3 -- four flat strips exactly on the frame's edge (the content goes inside them)
-    local b = CreateFrame("Frame", nil, frame)
-    b:SetAllPoints(frame)
+function Kit.TierBorder(frame, edge, pad)
+    edge, pad = edge or 12, pad or 3 -- edge: the border's thickness; pad: how far outside the frame it is drawn (the art has a clear margin inside, so the line itself lands on the frame's edge)
+    local b = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    pcall(b.SetBackdrop, b, { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = edge })
+    b:SetPoint("TOPLEFT", -pad, pad)
+    b:SetPoint("BOTTOMRIGHT", pad, -pad)
     b:SetFrameLevel(frame:GetFrameLevel() + 3)
-    b.edges = {}
-    for i = 1, 4 do b.edges[i] = b:CreateTexture(nil, "OVERLAY", nil, 2) end
-    b.edges[1]:SetPoint("TOPLEFT"); b.edges[1]:SetPoint("TOPRIGHT"); b.edges[1]:SetHeight(t)
-    b.edges[2]:SetPoint("BOTTOMLEFT"); b.edges[2]:SetPoint("BOTTOMRIGHT"); b.edges[2]:SetHeight(t)
-    b.edges[3]:SetPoint("TOPLEFT"); b.edges[3]:SetPoint("BOTTOMLEFT"); b.edges[3]:SetWidth(t)
-    b.edges[4]:SetPoint("TOPRIGHT"); b.edges[4]:SetPoint("BOTTOMRIGHT"); b.edges[4]:SetWidth(t)
     function b:SetTier(tier)
-        local c = tier and Kit.TIER[tier] or { 0.3, 0.24, 0.14 } -- nothing earned yet: a dim bronze edge
-        for _, e in ipairs(self.edges) do e:SetColorTexture(c[1], c[2], c[3], 1) end
+        local c = tier and Kit.TIER[tier]
+        if c then pcall(self.SetBackdropBorderColor, self, c[1], c[2], c[3], 1)
+        else pcall(self.SetBackdropBorderColor, self, 0.35, 0.28, 0.16, 0.9) end
     end
     b:SetTier(nil)
     return b
+end
+
+-- Kit.Grain(texture, w, h, seed, atlas): the grainy brown texture at its own scale (never stretched): a w x h piece of the atlas, cut from a place that depends on
+-- the seed, so every row looks a little different. If the atlas is smaller than the piece it is stretched, as before. Returns false when this client lacks the atlas.
+function Kit.Grain(tex, w, h, seed, atlas)
+    atlas = atlas or "heavybronze-frame-background"
+    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas)
+    if not (info and pcall(tex.SetAtlas, tex, atlas)) then return false end
+    local aw, ah = tonumber(info.width) or 0, tonumber(info.height) or 0
+    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+    if not (aw > 0 and ah > 0 and l and r and t and b) then return true end
+    local fw, fh = math.min(1, w / aw), math.min(1, h / ah)
+    local ox = ((seed * 0.6180339) % 1) * (1 - fw)
+    local oy = ((seed * 0.4142135) % 1) * (1 - fh)
+    tex:SetTexCoord(l + (r - l) * ox, l + (r - l) * (ox + fw), t + (b - t) * oy, t + (b - t) * (oy + fh))
+    return true
 end
 
 return Kit

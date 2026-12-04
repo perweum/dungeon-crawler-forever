@@ -9,7 +9,9 @@ ns.JournalWideMin = 760 -- the journal is two columns (dungeons | raids) from th
 local HEADER_H = 46 -- the title row; a narrow journal has a second row (tabs and search): HEADER2_H
 local HEADER2_H = 36
 local LANE_TITLE_H = 44 -- the big "Dungeons" / "Raids" headings of the two columns
-local BORDER = 4 -- thickness of the tier border: flat strips on the card edge, the content sits inside them
+local BORDER = 20 -- thickness of the tier border (the tooltip border art, drawn so its line is on the card edge)
+local BORDER_PAD = 6
+local INSET = 7 -- the picture and the text sit this far inside the card edge
 local BAND_H = 26
 
 -- The loading screens are cropped to the painted band (texture coordinates l, r, t, b), so every card shows a clean 2:1 picture. "classic": a 2048x2048
@@ -123,7 +125,7 @@ local function bossNamed(it, key)
 end
 
 local ROW_H = 72
-local THUMB_H = ROW_H - 2 * BORDER
+local THUMB_H = ROW_H - 2 * INSET
 local THUMB_W = THUMB_H * 2 -- the picture fills the card inside the border (the loading screens are 2:1)
 
 -- a wide row: the loading screen as a small picture in a tier border, the name, what it is, and your best on the right
@@ -131,25 +133,29 @@ local function newCard(parent)
     local c = CreateFrame("Button", nil, parent)
     c.bg = c:CreateTexture(nil, "BACKGROUND")
     c.bg:SetAllPoints()
-    c.bg:SetColorTexture(1, 1, 1, 0.05) -- the same states as the boss rows: this tint, a warm tint and a bar when selected, the quest-title glow on hover
+    c.bg:SetColorTexture(0, 0, 0, 0.25)
+    c.grain = c:CreateTexture(nil, "BACKGROUND", nil, 0) -- the sidebar's grainy brown, at its own scale, a different piece for every row, faded
+    c.grain:SetAllPoints()
+    c.grain:SetAlpha(0.45)
+    -- (states as in the boss rows: a warm tint and a bar when selected, the quest-title glow on hover)
     c.hl = c:CreateTexture(nil, "BACKGROUND", nil, 1)
     c.hl:SetAllPoints()
     c.hl:SetColorTexture(1, 0.78, 0.3, 0.16)
     c.hl:Hide()
     c.bar = c:CreateTexture(nil, "BORDER")
-    c.bar:SetPoint("TOPLEFT", BORDER, -BORDER)
-    c.bar:SetPoint("BOTTOMLEFT", BORDER, BORDER)
+    c.bar:SetPoint("TOPLEFT", INSET, -INSET)
+    c.bar:SetPoint("BOTTOMLEFT", INSET, INSET)
     c.bar:SetWidth(3)
     c.bar:SetColorTexture(0.86, 0.68, 0.22, 1)
     c.bar:Hide()
     c:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     c.thumb = CreateFrame("Frame", nil, c)
     c.thumb:SetWidth(THUMB_W)
-    c.thumb:SetPoint("TOPLEFT", BORDER, -BORDER)
-    c.thumb:SetPoint("BOTTOMLEFT", BORDER, BORDER)
+    c.thumb:SetPoint("TOPLEFT", INSET, -INSET)
+    c.thumb:SetPoint("BOTTOMLEFT", INSET, INSET)
     c.art = c.thumb:CreateTexture(nil, "ARTWORK")
     c.art:SetAllPoints()
-    c.border = ns.Kit.TierBorder(c, BORDER) -- around the whole card, on its edge
+    c.border = ns.Kit.TierBorder(c, BORDER, BORDER_PAD) -- around the whole card, on its edge
     c.name = c:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     c.name:SetPoint("TOPLEFT", c.thumb, "TOPRIGHT", 14, -9)
     c.name:SetJustifyH("LEFT")
@@ -440,6 +446,7 @@ function ns.RefreshJournal()
             else
                 card.art:SetColorTexture(0.15, 0.12, 0.08, 1) -- no loading screen known: a plain picture
             end
+            if not ns.Kit.Grain(card.grain, lane.w, ROW_H, it.id * 7 + (it.wing or 0), nil) then card.grain:SetColorTexture(0.2, 0.14, 0.08, 0.3) end
             card.name:SetText(it.name)
             card.name:SetTextColor(1, 1, 1)
             local bits = {}
