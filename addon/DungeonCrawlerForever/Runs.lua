@@ -222,6 +222,28 @@ function ns.RunReference(instanceID, wing, route, useLast)
     return pick
 end
 
+-- The border tier of a dungeon for the journal (D-095): nil = no run yet; "iron" = finished (a run is recorded, not ranked: a raid, a big group); "bronze" = a ranked run;
+-- "silver" = the best ranked run is within the dungeon's typical full-clear range; "gold" = at or under its fast end. Returns the tier and the best ranked time (seconds).
+-- Without clear-time data a ranked run is bronze. wing = nil: all wings of the dungeon.
+function ns.DungeonTier(instanceID, wing)
+    local best, any
+    for _, r in ipairs(DungeonMapDB and DungeonMapDB.runs or {}) do
+        if r.inst == instanceID and (not wing or (r.wing or 0) == wing) then
+            any = true
+            if r.ranked and type(r.total) == "number" and (not best or r.total < best) then best = r.total end
+        end
+    end
+    if not any then return nil end
+    if not best then return "iron" end
+    local lo, hi
+    for _, e in ipairs(ns.ClearTimeList and ns.ClearTimeList(instanceID, wing) or {}) do
+        if e.kind == "full" then lo, hi = e.min * 60, e.max * 60 break end
+    end
+    if lo and best <= lo then return "gold", best end
+    if hi and best <= hi then return "silver", best end
+    return "bronze", best
+end
+
 -- Best cumulative time at one boss over the ranked runs of a route (for per-boss records), and the segment is derived by the caller.
 function ns.RunBossBest(instanceID, wing, route, bossKey)
     local best

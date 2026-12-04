@@ -1,10 +1,11 @@
--- The journal: a landing page for every dungeon and raid (a grid of cards with the dungeon's loading screen), a second way into the maps.
+-- The journal: a landing page for every dungeon and raid (wide rows with the dungeon's loading screen in a border that shows your best: D-095; two columns when wide, two tabs when narrow), a second way into the maps.
 -- It is a frame of its own over the world map's canvas, never part of the dungeon view: opening a card hides it and shows the dungeon in the normal view,
 -- the "Journal" button in that view brings it back (search text and scroll position kept). Opens with /dm list, the options, the dungeon picker.
 -- Data: ns.Dungeons (what exists), ns.Journal (Data/Journal.lua: loading screen FileDataID + the version that added it), ns.GetDungeonList (hidden rules).
 local _, ns = ...
 
-local GAP, MIN_CARD = 10, 230
+local GAP = 6
+ns.JournalWideMin = 760 -- the journal is two columns (dungeons | raids) from this width, else one list with two tabs
 local HEADER_H = 46
 local BAND_H = 26
 
@@ -12,7 +13,7 @@ local BAND_H = 26
 -- texture with the WoW logo on top and a bronze frame; "new": 2992x1684 with transparent bands above and below. Measured on build 1.60.1.70862.
 local CROP = { classic = { 0, 1, 0.30, 0.80 }, new = { 0.115, 0.885, 0.158, 0.842 } }
 
-local frame, cards, heads = nil, {}, {}
+local frame, cards, heads, lanes = nil, {}, {}, {}
 local tab = "dungeons" -- "dungeons" | "raids" (ignored while something is typed in the search box)
 
 -- "0.1.19" -> 19 (the patch number; the addon is 0.1.x)
@@ -118,47 +119,43 @@ local function bossNamed(it, key)
     end
 end
 
+local ROW_H = 56
+local THUMB_W, THUMB_H = 92, 46
+
+-- a wide row: the loading screen as a small picture in a tier border, the name, what it is, and your best on the right
 local function newCard(parent)
     local c = CreateFrame("Button", nil, parent)
-    c.art = c:CreateTexture(nil, "ARTWORK")
+    c.bg = c:CreateTexture(nil, "BACKGROUND")
+    c.bg:SetAllPoints()
+    c.bg:SetColorTexture(1, 1, 1, 0.04)
+    c.hl = c:CreateTexture(nil, "BACKGROUND", nil, 1)
+    c.hl:SetAllPoints()
+    c.hl:SetColorTexture(1, 0.82, 0, 0.12)
+    c.hl:Hide()
+    c.thumb = CreateFrame("Frame", nil, c)
+    c.thumb:SetSize(THUMB_W, THUMB_H)
+    c.thumb:SetPoint("LEFT", 7, 0)
+    c.art = c.thumb:CreateTexture(nil, "ARTWORK")
     c.art:SetAllPoints()
-    c.shade = c:CreateTexture(nil, "OVERLAY", nil, 1)
-    c.shade:SetPoint("BOTTOMLEFT")
-    c.shade:SetPoint("BOTTOMRIGHT")
-    c.shade:SetColorTexture(0, 0, 0, 0.72)
-    c.name = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    c.name:SetPoint("LEFT", c.shade, "LEFT", 8, 0)
+    c.border = ns.Kit.TierBorder(c.thumb)
+    c.name = c:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    c.name:SetPoint("TOPLEFT", c.thumb, "TOPRIGHT", 12, -3)
     c.name:SetJustifyH("LEFT")
     c.name:SetWordWrap(false)
-    c.level = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    c.level:SetPoint("RIGHT", c.shade, "RIGHT", -8, 0)
-    c.level:SetJustifyH("RIGHT")
-    c.name:SetPoint("RIGHT", c.level, "LEFT", -6, 0)
-    c.tagBg = c:CreateTexture(nil, "OVERLAY", nil, 1)
-    c.tagBg:SetColorTexture(0, 0, 0, 0.7)
-    c.tag = c:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    c.tag:SetPoint("TOPLEFT", 8, -6)
-    c.tagBg:SetPoint("TOPLEFT", c.tag, "TOPLEFT", -4, 3)
-    c.tagBg:SetPoint("BOTTOMRIGHT", c.tag, "BOTTOMRIGHT", 4, -3)
-    c.note = c:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    c.note:SetPoint("TOPRIGHT", -8, -6)
-    c.noteBg = c:CreateTexture(nil, "OVERLAY", nil, 1)
-    c.noteBg:SetColorTexture(0, 0, 0, 0.7)
-    c.noteBg:SetPoint("TOPLEFT", c.note, "TOPLEFT", -4, 3)
-    c.noteBg:SetPoint("BOTTOMRIGHT", c.note, "BOTTOMRIGHT", 4, -3)
-    c.edge = {}
-    for i = 1, 4 do
-        local t = c:CreateTexture(nil, "OVERLAY", nil, 2)
-        t:SetColorTexture(1, 0.82, 0, 1)
-        t:Hide()
-        c.edge[i] = t
-    end
-    c.edge[1]:SetPoint("TOPLEFT"); c.edge[1]:SetPoint("TOPRIGHT"); c.edge[1]:SetHeight(2)
-    c.edge[2]:SetPoint("BOTTOMLEFT"); c.edge[2]:SetPoint("BOTTOMRIGHT"); c.edge[2]:SetHeight(2)
-    c.edge[3]:SetPoint("TOPLEFT"); c.edge[3]:SetPoint("BOTTOMLEFT"); c.edge[3]:SetWidth(2)
-    c.edge[4]:SetPoint("TOPRIGHT"); c.edge[4]:SetPoint("BOTTOMRIGHT"); c.edge[4]:SetWidth(2)
+    c.sub = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    c.sub:SetPoint("BOTTOMLEFT", c.thumb, "BOTTOMRIGHT", 12, 3)
+    c.sub:SetJustifyH("LEFT")
+    c.sub:SetWordWrap(false)
+    c.best = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    c.best:SetPoint("TOPRIGHT", -10, -9)
+    c.best:SetJustifyH("RIGHT")
+    c.tier = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    c.tier:SetPoint("BOTTOMRIGHT", -10, 9)
+    c.tier:SetJustifyH("RIGHT")
+    c.tag = c:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") -- "New" / "Preview map", between the name and the best time
+    c.tag:SetJustifyH("RIGHT")
     c:SetScript("OnEnter", function(self)
-        for _, t in ipairs(self.edge) do t:Show() end
+        self.hl:Show()
         local it = self.it
         if not it then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -169,12 +166,15 @@ local function newCard(parent)
         end
         if it.bossCount > 0 then GameTooltip:AddLine(format("%d bosses", it.bossCount), 0.8, 0.8, 0.8) end
         if self.hit then GameTooltip:AddLine("Boss: " .. self.hit, 0.5, 0.8, 1) end
+        if self.tierName then
+            GameTooltip:AddLine(self.tierName .. (self.bestTime and (" - best " .. self.bestTime) or ""), 1, 1, 1)
+        end
         if it.preview then GameTooltip:AddLine("Preview map: boss positions are not known yet", 0.75, 0.75, 0.75, true) end
         GameTooltip:AddLine("Click to open the map", 0.5, 0.8, 1)
         GameTooltip:Show()
     end)
     c:SetScript("OnLeave", function(self)
-        for _, t in ipairs(self.edge) do t:Hide() end
+        self.hl:Hide()
         GameTooltip:Hide()
     end)
     c:SetScript("OnClick", function(self)
@@ -261,15 +261,20 @@ local function build()
     box:SetScript("OnEditFocusGained", function() frame.hint:Hide() end)
     box:SetScript("OnEditFocusLost", function(self) frame.hint:SetShown(self:GetText() == "") end)
 
-    frame.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-    ns.Kit.ScrollFade(frame.scroll, { 0.02, 0.02, 0.02 })
-    frame.scroll:SetPoint("TOPLEFT", 14, -HEADER_H - 8)
-    frame.scroll:SetPoint("BOTTOMRIGHT", -30, 10)
-    frame.content = CreateFrame("Frame", nil, frame.scroll)
-    frame.content:SetSize(10, 10)
-    frame.scroll:SetScrollChild(frame.content)
+    for i = 1, 2 do -- two lists: dungeons | raids side by side; on a narrow journal only the first is used (with the tabs)
+        local lane = {}
+        lane.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+        ns.Kit.ScrollFade(lane.scroll, { 0.02, 0.02, 0.02 })
+        lane.content = CreateFrame("Frame", nil, lane.scroll)
+        lane.content:SetSize(10, 10)
+        lane.scroll:SetScrollChild(lane.content)
+        lane.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        lane.title:SetTextColor(1, 0.82, 0)
+        lanes[i] = lane
+    end
+    frame.scroll, frame.content = lanes[1].scroll, lanes[1].content
     frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-    frame.empty:SetPoint("TOP", frame.scroll, "TOP", 0, -40)
+    frame.empty:SetPoint("TOP", frame, "TOP", 0, -HEADER_H - 60)
     frame.empty:SetText("Nothing matches.")
     frame.empty:Hide()
 
@@ -305,90 +310,136 @@ function ns.RefreshJournal()
     if not frame then return end
     local q = ns.NormName(frame.search:GetText())
     local searching = q ~= ""
-    for _, b in ipairs(frame.tabs) do b:SetEnabled(searching or b.key ~= tab) end
+    local W = frame:GetWidth()
+    local wide = W >= ns.JournalWideMin
+    for _, b in ipairs(frame.tabs) do
+        b:SetShown(not wide)
+        b:SetEnabled(searching or b.key ~= tab)
+    end
 
-    local entries, shown = buildEntries(), {}
+    local entries = buildEntries()
+    local dun, rai = {}, {}
     for _, it in ipairs(entries) do
         local ok, hit = matches(it, q)
-        local want = searching or ((tab == "raids") == (it.raid == true))
-        if ok and want then shown[#shown + 1] = { it = it, hit = hit and bossNamed(it, hit) or nil } end
+        if ok then
+            local s = { it = it, hit = hit and bossNamed(it, hit) or nil }
+            if it.raid then rai[#rai + 1] = s else dun[#dun + 1] = s end
+        end
     end
-
-    local W = math.max(120, frame.scroll:GetWidth() - 4)
-    local cols = math.max(1, math.floor((W + GAP) / (MIN_CARD + GAP)))
-    local cw = math.floor((W - (cols - 1) * GAP) / cols)
-    local ch = math.floor(cw / 2)
-    local strip = math.max(26, math.floor(ch * 0.2))
-    frame.content:SetWidth(W)
-
-    local y, col, ci, hi = 0, 0, 0, 0
-    local function endRow()
-        if col > 0 then y = y + ch + GAP; col = 0 end
-    end
-    local function header(text)
-        endRow()
-        hi = hi + 1
-        local h = head(hi, frame.content)
-        h:ClearAllPoints()
-        h:SetPoint("TOPLEFT", frame.content, "TOPLEFT", 2, -(y + 4))
-        h:SetText(text)
-        h:Show()
-        y = y + BAND_H + 4
-    end
-
-    local lastBand
-    for _, s in ipairs(shown) do
-        local it = s.it
-        local band
+    -- where each list goes: wide = dungeons left, raids right; narrow = one list (the tab, or both while searching)
+    local l1, l2 = lanes[1], lanes[2]
+    local plan
+    if wide then
+        local half = math.floor(W / 2)
+        l1.scroll:ClearAllPoints()
+        l1.scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -HEADER_H - 34)
+        l1.scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", half - 22, 10)
+        l2.scroll:ClearAllPoints()
+        l2.scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", half + 8, -HEADER_H - 34)
+        l2.scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -30, 10)
+        l1.title:ClearAllPoints(); l1.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -HEADER_H - 8)
+        l2.title:ClearAllPoints(); l2.title:SetPoint("TOPLEFT", frame, "TOPLEFT", half + 10, -HEADER_H - 8)
+        l1.title:SetText(format("Dungeons  |cff9a9a9a%d|r", #dun)); l2.title:SetText(format("Raids  |cff9a9a9a%d|r", #rai))
+        l1.title:Show(); l2.title:Show(); l2.scroll:Show()
+        l1.w, l2.w = math.max(120, half - 22 - 14 - 4), math.max(120, W - half - 8 - 30 - 4)
+        plan = { { l1, dun, true }, { l2, rai, false } }
+    else
+        l1.scroll:ClearAllPoints()
+        l1.scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -HEADER_H - 8)
+        l1.scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -30, 10)
+        l1.title:Hide(); l2.title:Hide(); l2.scroll:Hide()
+        l1.w = math.max(120, W - 14 - 30 - 4)
+        local list = {}
         if searching then
-            band = it.raid and "Raids" or "Dungeons"
-        elseif it.raid then
-            band = nil
-        elseif it.lo then
-            local b = math.floor(it.lo / 10) * 10
-            band = b >= 60 and "Level 60" or format("Levels %d-%d", b, b + 9)
+            for _, s in ipairs(dun) do list[#list + 1] = s end
+            for _, s in ipairs(rai) do list[#list + 1] = s end
         else
-            band = "Level unknown"
+            list = tab == "raids" and rai or dun
         end
-        if band and band ~= lastBand then header(band) end
-        lastBand = band
-        ci = ci + 1
-        local card = cards[ci]
-        if not card then card = newCard(frame.content); cards[ci] = card end
-        card.it, card.hit = it, s.hit
-        card:SetSize(cw, ch)
-        card:ClearAllPoints()
-        card:SetPoint("TOPLEFT", frame.content, "TOPLEFT", col * (cw + GAP), -y)
-        local j = ns.Journal and ns.Journal[it.id]
-        if j and j.art then
-            local crop = CROP[j.kind] or CROP.new
-            card.art:SetTexture(j.art)
-            card.art:SetTexCoord(crop[1], crop[2], crop[3], crop[4])
-        else
-            card.art:SetColorTexture(0.15, 0.12, 0.08, 1) -- no loading screen known: a plain card
-        end
-        card.shade:SetHeight(strip)
-        card.name:SetText(it.name)
-        card.name:SetTextColor(1, 1, 1)
-        card.level:SetText(it.label)
-        if it.raid then card.level:SetTextColor(0.9, 0.55, 0.2) else card.level:SetTextColor(ns.LevelColor(it.color)) end
-        card.tag:SetText(it.isNew and "|cffffd100New|r" or "")
-        card.tag:SetShown(it.isNew)
-        card.tagBg:SetShown(it.isNew)
-        local note = it.status == "classic" and "Classic data" or (it.preview and "Preview map" or nil)
-        card.note:SetText(note or "")
-        card.note:SetTextColor(0.8, 0.8, 0.8)
-        card.note:SetShown(note ~= nil)
-        card.noteBg:SetShown(note ~= nil)
-        card:Show()
-        col = col + 1
-        if col >= cols then endRow() end
+        plan = { { l1, list, true } }
     end
-    endRow()
+
+    local ci, hi = 0, 0
+    local shownCount = 0
+    for _, p in ipairs(plan) do
+        local lane, list, banded = p[1], p[2], p[3]
+        local y, lastBand = 0, nil
+        lane.content:SetWidth(lane.w)
+        for _, s in ipairs(list) do
+            local it = s.it
+            local band
+            if not banded or it.raid then
+                band = (searching and not wide) and (it.raid and "Raids" or "Dungeons") or nil
+            elseif it.lo then
+                local b = math.floor(it.lo / 10) * 10
+                band = b >= 60 and "Level 60" or format("Levels %d-%d", b, b + 9)
+            else
+                band = "Level unknown"
+            end
+            if band and band ~= lastBand then
+                hi = hi + 1
+                local h = head(hi, lane.content)
+                h:SetParent(lane.content)
+                h:ClearAllPoints()
+                h:SetPoint("TOPLEFT", lane.content, "TOPLEFT", 2, -(y + 4))
+                h:SetText(band)
+                h:Show()
+                y = y + BAND_H + 4
+            end
+            lastBand = band
+            ci = ci + 1
+            local card = cards[ci]
+            if not card then card = newCard(lane.content); cards[ci] = card end
+            card:SetParent(lane.content)
+            card.it, card.hit = it, s.hit
+            card:SetSize(lane.w, ROW_H)
+            card:ClearAllPoints()
+            card:SetPoint("TOPLEFT", lane.content, "TOPLEFT", 0, -y)
+            local j = ns.Journal and ns.Journal[it.id]
+            if j and j.art then
+                local crop = CROP[j.kind] or CROP.new
+                card.art:SetTexture(j.art)
+                card.art:SetTexCoord(crop[1], crop[2], crop[3], crop[4])
+            else
+                card.art:SetColorTexture(0.15, 0.12, 0.08, 1) -- no loading screen known: a plain picture
+            end
+            card.name:SetText(it.name)
+            card.name:SetTextColor(1, 1, 1)
+            local bits = {}
+            if it.raid then bits[#bits + 1] = "Raid" elseif it.label ~= "" then bits[#bits + 1] = "Level " .. it.label end
+            if it.bossCount > 0 then bits[#bits + 1] = format("%d boss%s", it.bossCount, it.bossCount == 1 and "" or "es") end
+            card.sub:SetText(table.concat(bits, "  -  "))
+            if it.raid then card.sub:SetTextColor(0.9, 0.55, 0.2) else card.sub:SetTextColor(ns.LevelColor(it.color)) end
+            local tier, best = ns.DungeonTier(it.id, it.wing)
+            card.border:SetTier(tier)
+            card.tierName = tier and ns.Kit.TIER_NAME[tier] or nil
+            card.bestTime = best and ns.FormatTime(best) or nil
+            if tier then
+                local c = ns.Kit.TIER[tier]
+                card.best:SetText(best and ns.FormatTime(best) or "Cleared")
+                card.best:SetTextColor(c[1], c[2], c[3])
+                card.tier:SetText(card.tierName)
+                card.tier:SetTextColor(c[1], c[2], c[3])
+            else
+                card.best:SetText("")
+                card.tier:SetText("Not cleared")
+                card.tier:SetTextColor(0.5, 0.5, 0.5)
+            end
+            local note = it.isNew and "|cffffd100New|r" or (it.status == "classic" and "|cffb0b0b0Classic data|r") or (it.preview and "|cffb0b0b0Preview map|r") or ""
+            card.tag:SetText(note)
+            card.tag:ClearAllPoints()
+            card.tag:SetPoint("RIGHT", card, "RIGHT", -96, 0)
+            card.name:SetPoint("RIGHT", card, "RIGHT", -100 - (note ~= "" and 90 or 0), 0)
+            card.sub:SetPoint("RIGHT", card, "RIGHT", -100, 0)
+            card:Show()
+            shownCount = shownCount + 1
+            y = y + ROW_H + GAP
+        end
+        lane.content:SetHeight(math.max(y, 10))
+    end
     for i = ci + 1, #cards do cards[i]:Hide() end
     for i = hi + 1, #heads do heads[i]:Hide() end
-    frame.content:SetHeight(math.max(y, 10))
-    frame.empty:SetShown(#shown == 0)
+    frame.empty:SetShown(shownCount == 0)
 end
 
 function ns.JournalShown() return frame and frame:IsShown() or false end

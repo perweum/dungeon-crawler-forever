@@ -3283,6 +3283,8 @@ do -- Share my recordings: only what the shipped data lacks, short lines, window
 end
 do -- the journal: a card per dungeon / raid, search, tabs, a card opens the map, the view's button comes back
   _G.GetAddOnMetadata = nil
+  local wideMin = ns.JournalWideMin
+  ns.JournalWideMin = 99999 -- (the first part tests the narrow journal: one list, two tabs)
   try("ShowJournal", ns.ShowJournal)
   assert(DungeonMapJournal and DungeonMapJournal.__shown and ns.JournalShown(), "the journal opens")
   local function shownCards()
@@ -3324,6 +3326,36 @@ do -- the journal: a card per dungeon / raid, search, tabs, a card opens the map
   assert(#raids >= 1, "raids on the Raids tab")
   for _, c in ipairs(raids) do assert(c.it.raid, "only raids on the Raids tab") end
   DungeonMapJournal.tabs[1].__scripts.OnClick(DungeonMapJournal.tabs[1])
+  -- a wide journal: dungeons on the left, raids on the right, no tabs
+  ns.JournalWideMin = wideMin
+  ns.RefreshJournal()
+  local both, nR, nD = shownCards(), 0, 0
+  for _, c in ipairs(both) do if c.it.raid then nR = nR + 1 else nD = nD + 1 end end
+  assert(nD == #dungeons and nR >= 1, "wide: dungeons and raids both shown")
+  assert(not DungeonMapJournal.tabs[1].__shown and not DungeonMapJournal.tabs[2].__shown, "wide: the tabs are hidden")
+  ns.JournalWideMin = 99999
+  ns.RefreshJournal()
+  -- the tier of a dungeon: none, iron (finished, not ranked), bronze (ranked), silver / gold (against the clear range)
+  do
+    local saved = DungeonMapDB.runs
+    local list = ns.ClearTimeList(36, nil)
+    local lo, hi
+    for _, e in ipairs(list) do if e.kind == "full" then lo, hi = e.min * 60, e.max * 60 end end
+    DungeonMapDB.runs = {}
+    assert(ns.DungeonTier(36) == nil, "no run: no tier")
+    DungeonMapDB.runs = { { inst = 36, wing = 0, ranked = false, total = 500 } }
+    assert(ns.DungeonTier(36) == "iron", "a finished, unranked run: iron")
+    DungeonMapDB.runs = { { inst = 36, wing = 0, ranked = true, total = (hi or 3000) + 600 } }
+    assert(ns.DungeonTier(36) == "bronze", "ranked but slow: bronze")
+    if lo and hi then
+      DungeonMapDB.runs = { { inst = 36, wing = 0, ranked = true, total = hi - 1 } }
+      assert(ns.DungeonTier(36) == (hi - 1 <= lo and "gold" or "silver"), "within the range: silver")
+      DungeonMapDB.runs = { { inst = 36, wing = 0, ranked = true, total = lo - 1 } }
+      assert(ns.DungeonTier(36) == "gold", "under the fast end: gold")
+    end
+    ns.RefreshJournal()
+    DungeonMapDB.runs = saved
+  end
   -- a card opens the dungeon's map and closes the journal; the view's button brings the journal back
   local card
   for _, c in ipairs(shownCards()) do if c.it.id == 36 then card = c end end

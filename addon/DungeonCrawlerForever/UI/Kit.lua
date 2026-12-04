@@ -171,4 +171,29 @@ function Kit.TabLabel(mode, label, count)
     return ""
 end
 
+-- Tier borders (D-095): the game's own tooltip border (a neutral edge), tinted. Kit.TierBorder(frame) puts one around a frame; border:SetTier(tier) colours it:
+-- "iron" | "bronze" | "silver" | "gold" | nil (a dim, plain edge: nothing earned yet).
+Kit.TIER = {
+    iron = { 0.62, 0.64, 0.68 }, bronze = { 0.8, 0.5, 0.22 }, silver = { 0.86, 0.88, 0.95 }, gold = { 1, 0.82, 0.1 },
+}
+Kit.TIER_NAME = { iron = "Iron", bronze = "Bronze", silver = "Silver", gold = "Gold" }
+function Kit.TierBorder(frame, size)
+    local ok, b = pcall(CreateFrame, "Frame", nil, frame, "TooltipBorderBackdropTemplate")
+    if not (ok and b) then
+        b = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+        pcall(b.SetBackdrop, b, { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = size or 12 })
+    end
+    b:SetPoint("TOPLEFT", -3, 3)
+    b:SetPoint("BOTTOMRIGHT", 3, -3)
+    b:SetFrameLevel(frame:GetFrameLevel() + 3)
+    pcall(b.SetBackdropColor, b, 0, 0, 0, 0)
+    function b:SetTier(tier)
+        local c = tier and Kit.TIER[tier]
+        if c then pcall(self.SetBackdropBorderColor, self, c[1], c[2], c[3], 1)
+        else pcall(self.SetBackdropBorderColor, self, 0.35, 0.28, 0.16, 0.9) end
+    end
+    b:SetTier(nil)
+    return b
+end
+
 return Kit
