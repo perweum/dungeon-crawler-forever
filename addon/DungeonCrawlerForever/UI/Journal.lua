@@ -4,7 +4,7 @@
 -- Data: ns.Dungeons (what exists), ns.Journal (Data/Journal.lua: loading screen FileDataID + the version that added it), ns.GetDungeonList (hidden rules).
 local _, ns = ...
 
-local GAP = 10
+local GAP = 14 -- (room for the borders of two rows, which are drawn a little outside the cards)
 ns.JournalWideMin = 760 -- the journal is two columns (dungeons | raids) from this width, else one list with two tabs
 local HEADER_H = 46 -- the title row; a narrow journal has a second row (tabs and search): HEADER2_H
 local HEADER2_H = 36
@@ -140,7 +140,7 @@ local function newCard(parent)
     -- (states as in the boss rows: a warm tint and a bar when selected, the quest-title glow on hover)
     c.hl = c:CreateTexture(nil, "BACKGROUND", nil, 1)
     c.hl:SetAllPoints()
-    c.hl:SetColorTexture(1, 0.78, 0.3, 0.16)
+    c.hl:SetColorTexture(1, 0.78, 0.3, 0.07)
     c.hl:Hide()
     c.bar = c:CreateTexture(nil, "BORDER")
     c.bar:SetPoint("TOPLEFT", INSET, -INSET)
@@ -149,6 +149,8 @@ local function newCard(parent)
     c.bar:SetColorTexture(0.86, 0.68, 0.22, 1)
     c.bar:Hide()
     c:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    local hover = c:GetHighlightTexture()
+    if hover then hover:SetAlpha(0.28) end -- (the boss rows' glow, softer: it was very yellow on a wide card)
     c.thumb = CreateFrame("Frame", nil, c)
     c.thumb:SetWidth(THUMB_W)
     c.thumb:SetPoint("TOPLEFT", INSET, -INSET)
@@ -293,6 +295,14 @@ local function build()
         lane.content = CreateFrame("Frame", nil, lane.scroll)
         lane.content:SetSize(10, 10)
         lane.scroll:SetScrollChild(lane.content)
+        lane.panel = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+        lane.panel:SetPoint("TOPLEFT", lane.scroll, "TOPLEFT", -6, 6)
+        lane.panel:SetPoint("BOTTOMRIGHT", lane.scroll, "BOTTOMRIGHT", 6, -6)
+        lane.panel:SetColorTexture(0, 0, 0, 0.3)
+        lane.grain = frame:CreateTexture(nil, "BACKGROUND", nil, 2)
+        lane.grain:SetAllPoints(lane.panel)
+        lane.grain:SetAlpha(0.1)
+        lane.grainOk = ns.Kit.Grain(lane.grain, 400, 600, i)
         lane.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
         lane.title:SetTextColor(1, 0.82, 0)
         lanes[i] = lane
@@ -380,14 +390,14 @@ function ns.RefreshJournal()
         l1.title:ClearAllPoints(); l1.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -top - 6)
         l2.title:ClearAllPoints(); l2.title:SetPoint("TOPLEFT", frame, "TOPLEFT", half + 10, -top - 6)
         l1.title:SetText(format("Dungeons  |cff9a9a9a%d|r", #dun)); l2.title:SetText(format("Raids  |cff9a9a9a%d|r", #rai))
-        l1.title:Show(); l2.title:Show(); l2.scroll:Show()
+        l1.title:Show(); l2.title:Show(); l2.scroll:Show(); l2.panel:Show(); l2.grain:SetShown(l2.grainOk)
         l1.w, l2.w = math.max(120, half - 22 - 14 - 4), math.max(120, W - half - 8 - 30 - 4)
         plan = { { l1, dun, true }, { l2, rai, false } }
     else
         l1.scroll:ClearAllPoints()
         l1.scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -top - 6)
         l1.scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -30, 10)
-        l1.title:Hide(); l2.title:Hide(); l2.scroll:Hide()
+        l1.title:Hide(); l2.title:Hide(); l2.scroll:Hide(); l2.panel:Hide(); l2.grain:Hide()
         l1.w = math.max(120, W - 14 - 30 - 4)
         local list = {}
         if searching then
@@ -435,9 +445,9 @@ function ns.RefreshJournal()
             if not card then card = newCard(lane.content); cards[ci] = card end
             card:SetParent(lane.content)
             card.it, card.hit = it, s.hit
-            card:SetSize(lane.w, ROW_H)
+            card:SetSize(lane.w - 2 * BORDER_PAD, ROW_H)
             card:ClearAllPoints()
-            card:SetPoint("TOPLEFT", lane.content, "TOPLEFT", 0, -y)
+            card:SetPoint("TOPLEFT", lane.content, "TOPLEFT", BORDER_PAD, -(y + BORDER_PAD))
             local j = ns.Journal and ns.Journal[it.id]
             if j and j.art then
                 local crop = CROP[j.kind] or CROP.new
@@ -446,7 +456,7 @@ function ns.RefreshJournal()
             else
                 card.art:SetColorTexture(0.15, 0.12, 0.08, 1) -- no loading screen known: a plain picture
             end
-            if not ns.Kit.Grain(card.grain, lane.w, ROW_H, it.id * 7 + (it.wing or 0), nil) then card.grain:SetColorTexture(0.2, 0.14, 0.08, 0.3) end
+            if not ns.Kit.Grain(card.grain, lane.w - 2 * BORDER_PAD, ROW_H, it.id * 7 + (it.wing or 0), nil) then card.grain:SetColorTexture(0.2, 0.14, 0.08, 0.3) end
             card.name:SetText(it.name)
             card.name:SetTextColor(1, 1, 1)
             local bits = {}
@@ -482,7 +492,7 @@ function ns.RefreshJournal()
             shownCount = shownCount + 1
             y = y + ROW_H + GAP
         end
-        lane.content:SetHeight(math.max(y, 10))
+        lane.content:SetHeight(math.max(y + BORDER_PAD, 10))
     end
     for i = ci + 1, #cards do cards[i]:Hide() end
     for i = hi + 1, #heads do heads[i]:Hide() end
