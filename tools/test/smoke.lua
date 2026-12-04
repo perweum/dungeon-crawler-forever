@@ -2906,6 +2906,14 @@ do -- a click on a boss picture opens the Bosses tab, from any tab
   ns.GetState().tab = nil
   print("ok   boss click opens the Bosses tab")
 end
+do -- favourite items: a star on the loot rows, saved by item id
+  assert(not ns.IsFavourite(19019), "not a favourite to begin with")
+  ns.ToggleFavourite(19019)
+  assert(ns.IsFavourite(19019) and DungeonMapDB.favItems[19019] == true, "marked")
+  ns.ToggleFavourite(19019)
+  assert(not ns.IsFavourite(19019) and DungeonMapDB.favItems[19019] == nil, "unmarked")
+  print("ok   favourite items")
+end
 do -- highscore rows: taller in the narrow panel (three lines), as before where there is room
   local ui = ns.RecordsUI
   assert(ui.RowHeight(232) == 56 and ui.CompactRows(232), "narrow (300 panel): a row of three lines")

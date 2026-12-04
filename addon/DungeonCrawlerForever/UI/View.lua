@@ -957,6 +957,7 @@ end
 local function showItem(row, entry)
     local id = entry[1]
     row.itemID = id
+    row:UpdateStar()
     row.questLines = entry.questLines
     row.qmark:SetShown(entry.questLines ~= nil)
     if entry.questLines then ns.SetQuestMarker(row.qmark) end
@@ -991,6 +992,14 @@ local function showItem(row, entry)
     end
 end
 
+-- Favourite items (D-092): the player's list of wanted items, saved by item id
+function ns.IsFavourite(id) return id ~= nil and DungeonMapDB.favItems ~= nil and DungeonMapDB.favItems[id] == true end
+function ns.ToggleFavourite(id)
+    DungeonMapDB.favItems = DungeonMapDB.favItems or {}
+    DungeonMapDB.favItems[id] = (not DungeonMapDB.favItems[id]) or nil
+    ns.RefreshMap()
+end
+
 local function createItemRow()
     local r = CreateFrame("Button", nil, panel.lootContent)
     r:SetHeight(ITEM_H)
@@ -1010,6 +1019,37 @@ local function createItemRow()
     r.qmark:Hide()
     r.pct = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     r.pct:SetPoint("RIGHT", -8, 0)
+    -- the favourite star, on the icon's top left corner: shown on a favourite, and while the pointer is over the row
+    r.star = CreateFrame("Button", nil, r)
+    r.star:SetSize(16, 16)
+    r.star:SetFrameLevel(r:GetFrameLevel() + 3)
+    r.star:SetPoint("CENTER", r.iconBack, "TOPLEFT", 2, -2)
+    r.star.tex = r.star:CreateTexture(nil, "OVERLAY")
+    r.star.tex:SetAllPoints()
+    r.star:SetScript("OnClick", function(self)
+        local row = self:GetParent()
+        if row.itemID then ns.ToggleFavourite(row.itemID) end
+    end)
+    r.star:SetScript("OnEnter", function(self)
+        local row = self:GetParent()
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(ns.IsFavourite(row.itemID) and "Favourite" or "Mark as favourite")
+        GameTooltip:AddLine(ns.IsFavourite(row.itemID) and "Click to remove it from your favourites." or "Favourites are marked in the loot lists.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    r.star:SetScript("OnLeave", GameTooltip_Hide)
+    function r:UpdateStar()
+        local fav = self.itemID and ns.IsFavourite(self.itemID)
+        local over = self:IsMouseOver() or self.star:IsMouseOver()
+        self.star:SetShown((fav or over) and true or false)
+        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("auctionhouse-icon-favorite") then
+            self.star.tex:SetAtlas(fav and "auctionhouse-icon-favorite" or "auctionhouse-icon-favorite-off")
+        else
+            self.star.tex:SetTexture("Interface\\COMMON\\ReputationStar")
+            self.star.tex:SetTexCoord(0, 0.5, 0, 0.5)
+            self.star.tex:SetDesaturated(not fav)
+        end
+    end
     r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     r.text:SetPoint("TOPLEFT", r.iconBack, "TOPRIGHT", 8, -1)
     r.text:SetPoint("RIGHT", r.pct, "LEFT", -6, 0)
@@ -1024,10 +1064,12 @@ local function createItemRow()
     r:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         if self.itemID then GameTooltip:SetItemByID(self.itemID) end
+        if self.itemID and ns.IsFavourite(self.itemID) then GameTooltip:AddLine("|cffffd100Favourite|r") end
         for _, l in ipairs(self.questLines or {}) do GameTooltip:AddLine(l, 0.55, 0.85, 1, true) end
         GameTooltip:Show()
+        self:UpdateStar()
     end)
-    r:SetScript("OnLeave", GameTooltip_Hide)
+    r:SetScript("OnLeave", function(self) GameTooltip:Hide(); self:UpdateStar() end)
     r:SetScript("OnClick", function(self)
         if self.link and IsModifiedClick and IsModifiedClick() and HandleModifiedItemClick then
             HandleModifiedItemClick(self.link) -- shift: link in chat, ctrl: dressing room

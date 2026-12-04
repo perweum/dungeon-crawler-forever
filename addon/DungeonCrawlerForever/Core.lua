@@ -83,6 +83,7 @@ local DEFAULTS = {
     splits = {},          -- split records per dungeon (see UI/Splits.lua)
     bestTimes = {},       -- fastest kills: bestTimes[instanceID][normalised boss name] = seconds
     showDropRates = true,
+    favItems = {}, -- [itemID] = true: the items the player wants (a star on the loot rows; D-092)
     showFloorStrip = true, -- floor thumbnails on the left edge of multi-floor maps
     markerRemovals = {},  -- shipped markers removed in game (edit mode): { {instance, floor, kind, x, y}, ... }; applied to data/manual by tools/import_manual.py
     markers = {},         -- floor markers recorded in game: markers[instanceID][floorUiMapID] = { {kind, x, y}, ... }
