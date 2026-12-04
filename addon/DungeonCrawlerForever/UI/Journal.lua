@@ -226,7 +226,7 @@ local function build()
     frame:EnableMouse(true)
     frame.bg = frame:CreateTexture(nil, "BACKGROUND")
     frame.bg:SetAllPoints()
-    frame.bg:SetColorTexture(0.1, 0.075, 0.05, 1) -- a dark brown (the grainy texture stretches on a big canvas)
+    frame.bg:SetColorTexture(0.08, 0.06, 0.04, 1) -- one flat dark brown: tiles of the grainy texture left seams, a stretched one smeared
 
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
     frame.title:SetPoint("TOPLEFT", 56, -12) -- (the world map's own pin button sits in this corner, over the canvas)
@@ -291,14 +291,10 @@ local function build()
     for i = 1, 2 do -- two lists: dungeons | raids side by side; on a narrow journal only the first is used (with the tabs)
         local lane = {}
         lane.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-        ns.Kit.ScrollFade(lane.scroll, { 0.1, 0.075, 0.05 })
+        ns.Kit.ScrollFade(lane.scroll, { 0.08, 0.06, 0.04 })
         lane.content = CreateFrame("Frame", nil, lane.scroll)
         lane.content:SetSize(10, 10)
         lane.scroll:SetScrollChild(lane.content)
-        lane.panel = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-        lane.panel:SetPoint("TOPLEFT", lane.scroll, "TOPLEFT", -6, 6)
-        lane.panel:SetPoint("BOTTOMRIGHT", lane.scroll, "BOTTOMRIGHT", 6, -6)
-        lane.panel:SetColorTexture(0, 0, 0, 0.25)
         lane.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
         lane.title:SetTextColor(1, 0.82, 0)
         lanes[i] = lane
@@ -337,37 +333,8 @@ local function head(i, parent)
     return h
 end
 
--- The grainy brown over the whole background: pieces of the texture at its own scale side by side (one stretched texture smears), faint. Rebuilt when the size changes.
-local tiles, tileW, tileH = {}, nil, nil
-local function fillGrain(w, h)
-    if tileW == w and tileH == h then return end
-    tileW, tileH = w, h
-    local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("heavybronze-frame-background")
-    local cw, ch = math.max(64, math.min(tonumber(info and info.width) or 256, 384)), math.max(64, math.min(tonumber(info and info.height) or 256, 384))
-    local cols, rows = math.ceil(w / cw), math.ceil(h / ch)
-    local n = 0
-    for r = 0, rows - 1 do
-        for c = 0, cols - 1 do
-            n = n + 1
-            local t = tiles[n]
-            if not t then
-                t = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-                t:SetAlpha(0.32)
-                tiles[n] = t
-            end
-            t:ClearAllPoints()
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", c * cw, -r * ch)
-            t:SetSize(cw, ch)
-            if not ns.Kit.Grain(t, cw, ch, n) then t:SetColorTexture(0.2, 0.14, 0.08, 0.2) end
-            t:Show()
-        end
-    end
-    for i = n + 1, #tiles do tiles[i]:Hide() end
-end
-
 function ns.RefreshJournal()
     if not frame then return end
-    fillGrain(math.max(1, math.floor(frame:GetWidth())), math.max(1, math.floor(frame:GetHeight())))
     local q = ns.NormName(frame.search:GetText())
     local searching = q ~= ""
     local W = frame:GetWidth()
@@ -415,14 +382,14 @@ function ns.RefreshJournal()
         l1.title:ClearAllPoints(); l1.title:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -top - 6)
         l2.title:ClearAllPoints(); l2.title:SetPoint("TOPLEFT", frame, "TOPLEFT", half + 10, -top - 6)
         l1.title:SetText(format("Dungeons  |cff9a9a9a%d|r", #dun)); l2.title:SetText(format("Raids  |cff9a9a9a%d|r", #rai))
-        l1.title:Show(); l2.title:Show(); l2.scroll:Show(); l2.panel:Show()
+        l1.title:Show(); l2.title:Show(); l2.scroll:Show()
         l1.w, l2.w = math.max(120, half - 22 - 14 - 4), math.max(120, W - half - 8 - 30 - 4)
         plan = { { l1, dun, true }, { l2, rai, false } }
     else
         l1.scroll:ClearAllPoints()
         l1.scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -top - 6)
         l1.scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -30, 10)
-        l1.title:Hide(); l2.title:Hide(); l2.scroll:Hide(); l2.panel:Hide()
+        l1.title:Hide(); l2.title:Hide(); l2.scroll:Hide()
         l1.w = math.max(120, W - 14 - 30 - 4)
         local list = {}
         if searching then
