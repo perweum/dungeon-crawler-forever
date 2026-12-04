@@ -275,9 +275,11 @@ function ns.GetQuestJourney(instanceID)
         if e.kind == "chain" then for _, st in ipairs(e.steps) do flat[#flat + 1] = st end else flat[#flat + 1] = e end
     end
     for _, e in ipairs(flat) do
-        inSet[e.q.id] = e
-        if e.status == "done" then simDone[e.q.id] = true else todo[#todo + 1] = e end
-        if e.status == "active" then picked[e.q.id] = true end
+        if not e.levelBlocked then -- a quest above your level is not asked for (D-094); it is in the Quests list with "Requires level N"
+            inSet[e.q.id] = e
+            if e.status == "done" then simDone[e.q.id] = true else todo[#todo + 1] = e end
+            if e.status == "active" then picked[e.q.id] = true end
+        end
     end
     local entrance = ns.JourneyEntrance(instanceID)
 

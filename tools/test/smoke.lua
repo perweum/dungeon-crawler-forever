@@ -562,7 +562,8 @@ do
         local steps = ns.GetQuestJourney(id)
         local open = 0
         for _, e in ipairs(ns.GetQuestEntries(id) or {}) do
-          if e.kind == "chain" then for _, st in ipairs(e.steps) do if st.status ~= "done" then open = open + 1 end end elseif e.status ~= "done" then open = open + 1 end
+          if e.kind == "chain" then for _, st in ipairs(e.steps) do if st.status ~= "done" and not st.levelBlocked then open = open + 1 end end
+          elseif e.status ~= "done" and not e.levelBlocked then open = open + 1 end
         end
         local seen = {}
         for _, sp in ipairs(steps) do if sp.kind == "handin" or sp.kind == "dungeon" then seen[sp.e.q.id] = true end end
@@ -2924,6 +2925,40 @@ do -- favourite alerts: only for a favourite, and only when switched on
   ns.ToggleFavourite(19019)
   print("ok   favourite alerts")
 end
+do -- the journey never asks for a quest above the player's level (D-094)
+  local saveLv = _G.UnitLevel
+  _G.UnitLevel = function() return 20 end
+  local checked = 0
+  for id in pairs(ns.QuestData) do
+    for _, s in ipairs(ns.GetQuestJourney(id) or {}) do
+      local q = s.e.q
+      if s.e.status ~= "done" and s.e.status ~= "active" then
+        assert(not (q.min and q.min > 20), ns.Dungeons[id].name .. ": " .. q.name .. " needs level " .. tostring(q.min) .. " but the journey asks for it")
+        checked = checked + 1
+      end
+    end
+  end
+  _G.UnitLevel = saveLv
+  assert(checked > 0, "some quests were checked")
+  print("ok   journey leaves out quests above the level (" .. checked .. " steps)")
+end
+do -- the tracker shows a hand-in only for a quest that is finished (D-094)
+  local saveQ, saveLv = _G.C_QuestLog, _G.UnitLevel
+  _G.UnitLevel = function() return 60 end
+  local done, active, complete = {}, { [2865] = true }, {}
+  _G.C_QuestLog = { IsQuestFlaggedCompleted = function(id) return done[id] == true end, IsOnQuest = function(id) return active[id] == true end,
+    IsComplete = function(id) return complete[id] == true end, GetTitleForQuestID = function() return nil end }
+  local function handins()
+    local n = {}
+    for _, st in ipairs(ns.TrackerSteps(209)) do if st.kind == "handin" then n[st.e.q.id] = true end end
+    return n
+  end
+  assert(not handins()[2865], "unfinished: no hand-in step")
+  complete[2865] = true
+  assert(handins()[2865], "finished: the hand-in is shown")
+  _G.C_QuestLog, _G.UnitLevel = saveQ, saveLv
+  print("ok   tracker hand-ins only when finished")
+end
 do -- highscore rows: taller in the narrow panel (three lines), as before where there is room
   local ui = ns.RecordsUI
   assert(ui.RowHeight(232) == 56 and ui.CompactRows(232), "narrow (300 panel): a row of three lines")
@@ -3334,6 +3369,8 @@ do -- the journal: a card per dungeon / raid, search, tabs, a card opens the map
   print("ok   journal")
 end
 do -- the quest journey: availability and place decide the order (Journey.lua, D-084)
+  local keepLevel = _G.UnitLevel
+  _G.UnitLevel = function() return 60 end -- (at the top level every quest is open: the order is what is tested here)
   local keepFaction = ns.devFaction
   for _, f in ipairs({ "H", "A" }) do
     ns.devFaction = f
@@ -3440,6 +3477,7 @@ do -- the quest journey: availability and place decide the order (Journey.lua, D
   end
   ns.devFaction = keepFaction
   print("ok   journey order")
+  _G.UnitLevel = keepLevel
 end
 do -- what's new: once per version after an update, not for a new player, switched off by "Don't show me this again"
   assert(ns.Changelog and ns.Changelog.sections and #ns.Changelog.sections > 0, "Data/Changelog.lua has the changes (run tools/gen_changelog.py)")

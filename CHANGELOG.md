@@ -4,6 +4,10 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Fixed
+- **The quest journey no longer asks for quests above your level.** They stay in the Quests list with the level they need, and join the journey when you reach it.
+- **The quest tracker only shows a hand-in when the quest is finished.** Before, it listed hand-ins for quests you had not completed, which was confusing.
+
 ### Added
 - **Favourite alerts:** a message when an item you starred is up for roll, in the loot window or dropped for your group, and a "Favourite" line on every item tooltip. Can be switched off in the options.
 

@@ -179,8 +179,10 @@ function ns.GetQuestEntries(instanceID)
         end
     end
     local chains, order, out = {}, {}, {}
+    local entryOf, plvl = {}, safe(UnitLevel, "player")
     for _, q in ipairs(quests) do
         local e = { kind = "quest", q = q, attune = q.where == "attune", isPre = q.pre == true }
+        entryOf[q.id] = e
         e.status, e.reason = status(q, byID, implied)
         if q.prereq then
             local pre = byID[q.prereq] or all[q.prereq]
@@ -199,6 +201,19 @@ function ns.GetQuestEntries(instanceID)
             out[#out + 1] = e
         end
     end
+    -- levelBlocked (D-094): the quest is not yet open to this character because of its level, or because a quest it needs is not: the journey and the tracker
+    -- leave it out until the level is reached (a quest in the log or done stays)
+    local function blocked(e, depth)
+        if e.levelBlocked ~= nil then return e.levelBlocked end
+        local q, res = e.q, false
+        if e.status ~= "done" and e.status ~= "active" then
+            if type(plvl) == "number" and q.min and plvl < q.min then res = true
+            elseif q.prereq and entryOf[q.prereq] and (depth or 0) < 50 then res = blocked(entryOf[q.prereq], (depth or 0) + 1) end
+        end
+        e.levelBlocked = res
+        return res
+    end
+    for _, e in pairs(entryOf) do blocked(e) end
     for _, c in ipairs(order) do
         if #c.steps == 1 then
             out[#out + 1] = c.steps[1] -- a "chain" with a single visible step is just a quest

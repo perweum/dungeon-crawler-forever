@@ -18,9 +18,20 @@ function ns.TrackerInstance() return DungeonMapDB and DungeonMapDB.tracker and D
 function ns.TrackerSteps(instanceID)
     local steps = ns.GetQuestJourney and ns.GetQuestJourney(instanceID)
     if not steps then return {} end
-    local out = {}
+    local out, notYet = {}, {}
     for _, s in ipairs(steps) do
-        if not ns.StepSkipped(s.kind, s.e.q.id) then out[#out + 1] = s end
+        local q = s.e.q
+        local show = not ns.StepSkipped(s.kind, q.id)
+        -- D-094: a hand-in is shown when the quest is finished, not while it is still to do (that was a step to read around); a quest that waits for it
+        -- (its pickup) is not shown either until the hand-in is done. The part of a quest done outside the dungeon, and the steps inside it, stay.
+        if show and s.kind == "handin" and not q.outside then
+            local progress = s.e.status == "active" and ns.QuestProgress(q.id) or nil
+            if not (progress and progress.ready) then show = false; notYet[q.id] = true end
+        elseif show and s.kind == "pickup" and q.prereq and notYet[q.prereq] then
+            show = false
+            notYet[q.id] = true -- (and what waits for this one)
+        end
+        if show then out[#out + 1] = s end
     end
     return out
 end
