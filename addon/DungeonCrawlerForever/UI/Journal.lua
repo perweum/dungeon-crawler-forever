@@ -164,8 +164,17 @@ local function newCard(parent)
     c.tier = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     c.tier:SetPoint("BOTTOMRIGHT", -18, 13)
     c.tier:SetJustifyH("RIGHT")
-    c.tag = c:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") -- "New" / "Preview map", between the name and the best time
-    c.tag:SetJustifyH("RIGHT")
+    -- "NEW": a gold badge on the corner of the picture (a dark label on gold, like a ribbon)
+    c.badge = c.thumb:CreateTexture(nil, "OVERLAY", nil, 3)
+    c.badge:SetColorTexture(0.95, 0.76, 0.18, 1)
+    c.badgeText = c.thumb:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    c.badgeText:SetDrawLayer("OVERLAY", 4)
+    c.badgeText:SetPoint("TOPLEFT", c.thumb, "TOPLEFT", 6, -4)
+    c.badgeText:SetTextColor(0.1, 0.06, 0.02)
+    c.badgeText:SetText("NEW")
+    c.badge:SetPoint("TOPLEFT", c.thumb, "TOPLEFT", 0, 0)
+    c.badge:SetPoint("BOTTOMRIGHT", c.badgeText, "BOTTOMRIGHT", 6, -3)
+    c.badge:Hide(); c.badgeText:Hide()
     c:SetScript("OnEnter", function(self)
         local it = self.it
         if not it then return end
@@ -436,7 +445,10 @@ function ns.RefreshJournal()
             local bits = {}
             if it.raid then bits[#bits + 1] = "Raid" elseif it.label ~= "" then bits[#bits + 1] = "Level " .. it.label end
             if it.bossCount > 0 then bits[#bits + 1] = format("%d boss%s", it.bossCount, it.bossCount == 1 and "" or "es") end
+            if it.status == "classic" then bits[#bits + 1] = "Classic data" elseif it.preview then bits[#bits + 1] = "Preview map" end
             card.sub:SetText(table.concat(bits, "  -  "))
+            card.badge:SetShown(it.isNew == true)
+            card.badgeText:SetShown(it.isNew == true)
             if it.raid then card.sub:SetTextColor(0.9, 0.55, 0.2) else card.sub:SetTextColor(ns.LevelColor(it.color)) end
             local tier, best = ns.DungeonTier(it.id, it.wing)
             card.border:SetTier(tier)
@@ -453,11 +465,7 @@ function ns.RefreshJournal()
                 card.tier:SetText("Not cleared")
                 card.tier:SetTextColor(0.5, 0.5, 0.5)
             end
-            local note = it.isNew and "|cffffd100New|r" or (it.status == "classic" and "|cffb0b0b0Classic data|r") or (it.preview and "|cffb0b0b0Preview map|r") or ""
-            card.tag:SetText(note)
-            card.tag:ClearAllPoints()
-            card.tag:SetPoint("RIGHT", card, "RIGHT", -104, 0)
-            card.name:SetPoint("RIGHT", card, "RIGHT", -108 - (note ~= "" and 90 or 0), 0)
+            card.name:SetPoint("RIGHT", card, "RIGHT", -108, 0)
             card.sub:SetPoint("RIGHT", card, "RIGHT", -108, 0)
             local st = ns.GetState and ns.GetState()
             local active = st and st.instanceID == it.id and (it.wing == nil or it.wing == st.wing)
