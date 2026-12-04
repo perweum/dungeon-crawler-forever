@@ -177,17 +177,20 @@ Kit.TIER = {
     iron = { 0.62, 0.64, 0.68 }, bronze = { 0.8, 0.5, 0.22 }, silver = { 0.86, 0.88, 0.95 }, gold = { 1, 0.82, 0.1 },
 }
 Kit.TIER_NAME = { iron = "Iron", bronze = "Bronze", silver = "Silver", gold = "Gold" }
-function Kit.TierBorder(frame, edge, pad)
-    edge, pad = edge or 12, pad or 3 -- edge: the border's thickness; pad: how far outside the frame it is drawn (0 = on its edge, inside)
-    local b = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    pcall(b.SetBackdrop, b, { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = edge })
-    b:SetPoint("TOPLEFT", -pad, pad)
-    b:SetPoint("BOTTOMRIGHT", pad, -pad)
+function Kit.TierBorder(frame, thickness)
+    local t = thickness or 3 -- four flat strips exactly on the frame's edge (the content goes inside them)
+    local b = CreateFrame("Frame", nil, frame)
+    b:SetAllPoints(frame)
     b:SetFrameLevel(frame:GetFrameLevel() + 3)
+    b.edges = {}
+    for i = 1, 4 do b.edges[i] = b:CreateTexture(nil, "OVERLAY", nil, 2) end
+    b.edges[1]:SetPoint("TOPLEFT"); b.edges[1]:SetPoint("TOPRIGHT"); b.edges[1]:SetHeight(t)
+    b.edges[2]:SetPoint("BOTTOMLEFT"); b.edges[2]:SetPoint("BOTTOMRIGHT"); b.edges[2]:SetHeight(t)
+    b.edges[3]:SetPoint("TOPLEFT"); b.edges[3]:SetPoint("BOTTOMLEFT"); b.edges[3]:SetWidth(t)
+    b.edges[4]:SetPoint("TOPRIGHT"); b.edges[4]:SetPoint("BOTTOMRIGHT"); b.edges[4]:SetWidth(t)
     function b:SetTier(tier)
-        local c = tier and Kit.TIER[tier]
-        if c then pcall(self.SetBackdropBorderColor, self, c[1], c[2], c[3], 1)
-        else pcall(self.SetBackdropBorderColor, self, 0.35, 0.28, 0.16, 0.9) end
+        local c = tier and Kit.TIER[tier] or { 0.3, 0.24, 0.14 } -- nothing earned yet: a dim bronze edge
+        for _, e in ipairs(self.edges) do e:SetColorTexture(c[1], c[2], c[3], 1) end
     end
     b:SetTier(nil)
     return b

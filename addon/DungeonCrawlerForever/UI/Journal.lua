@@ -9,7 +9,7 @@ ns.JournalWideMin = 760 -- the journal is two columns (dungeons | raids) from th
 local HEADER_H = 46 -- the title row; a narrow journal has a second row (tabs and search): HEADER2_H
 local HEADER2_H = 36
 local LANE_TITLE_H = 44 -- the big "Dungeons" / "Raids" headings of the two columns
-local BORDER = 18 -- thickness of the tier border (the tooltip border art, drawn on the card edge)
+local BORDER = 4 -- thickness of the tier border: flat strips on the card edge, the content sits inside them
 local BAND_H = 26
 
 -- The loading screens are cropped to the painted band (texture coordinates l, r, t, b), so every card shows a clean 2:1 picture. "classic": a 2048x2048
@@ -122,26 +122,34 @@ local function bossNamed(it, key)
     end
 end
 
-local ROW_H = 64
-local THUMB_W = 132 -- as high as the card: the picture fills its left end (a 2:1 picture cropped a little on the sides)
+local ROW_H = 72
+local THUMB_H = ROW_H - 2 * BORDER
+local THUMB_W = THUMB_H * 2 -- the picture fills the card inside the border (the loading screens are 2:1)
 
 -- a wide row: the loading screen as a small picture in a tier border, the name, what it is, and your best on the right
 local function newCard(parent)
     local c = CreateFrame("Button", nil, parent)
     c.bg = c:CreateTexture(nil, "BACKGROUND")
     c.bg:SetAllPoints()
-    c.bg:SetColorTexture(0, 0, 0, 0.3)
+    c.bg:SetColorTexture(1, 1, 1, 0.05) -- the same states as the boss rows: this tint, a warm tint and a bar when selected, the quest-title glow on hover
     c.hl = c:CreateTexture(nil, "BACKGROUND", nil, 1)
     c.hl:SetAllPoints()
-    c.hl:SetColorTexture(1, 0.82, 0, 0.12)
+    c.hl:SetColorTexture(1, 0.78, 0.3, 0.16)
     c.hl:Hide()
+    c.bar = c:CreateTexture(nil, "BORDER")
+    c.bar:SetPoint("TOPLEFT", BORDER, -BORDER)
+    c.bar:SetPoint("BOTTOMLEFT", BORDER, BORDER)
+    c.bar:SetWidth(3)
+    c.bar:SetColorTexture(0.86, 0.68, 0.22, 1)
+    c.bar:Hide()
+    c:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     c.thumb = CreateFrame("Frame", nil, c)
     c.thumb:SetWidth(THUMB_W)
-    c.thumb:SetPoint("TOPLEFT", 0, 0)
-    c.thumb:SetPoint("BOTTOMLEFT", 0, 0)
+    c.thumb:SetPoint("TOPLEFT", BORDER, -BORDER)
+    c.thumb:SetPoint("BOTTOMLEFT", BORDER, BORDER)
     c.art = c.thumb:CreateTexture(nil, "ARTWORK")
     c.art:SetAllPoints()
-    c.border = ns.Kit.TierBorder(c, BORDER, 0) -- around the whole card, over the picture's edge
+    c.border = ns.Kit.TierBorder(c, BORDER) -- around the whole card, on its edge
     c.name = c:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     c.name:SetPoint("TOPLEFT", c.thumb, "TOPRIGHT", 14, -9)
     c.name:SetJustifyH("LEFT")
@@ -151,15 +159,14 @@ local function newCard(parent)
     c.sub:SetJustifyH("LEFT")
     c.sub:SetWordWrap(false)
     c.best = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    c.best:SetPoint("TOPRIGHT", -16, -11)
+    c.best:SetPoint("TOPRIGHT", -18, -13)
     c.best:SetJustifyH("RIGHT")
     c.tier = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    c.tier:SetPoint("BOTTOMRIGHT", -16, 11)
+    c.tier:SetPoint("BOTTOMRIGHT", -18, 13)
     c.tier:SetJustifyH("RIGHT")
     c.tag = c:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") -- "New" / "Preview map", between the name and the best time
     c.tag:SetJustifyH("RIGHT")
     c:SetScript("OnEnter", function(self)
-        self.hl:Show()
         local it = self.it
         if not it then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -178,7 +185,6 @@ local function newCard(parent)
         GameTooltip:Show()
     end)
     c:SetScript("OnLeave", function(self)
-        self.hl:Hide()
         GameTooltip:Hide()
     end)
     c:SetScript("OnClick", function(self)
@@ -203,10 +209,7 @@ local function build()
     frame:EnableMouse(true)
     frame.bg = frame:CreateTexture(nil, "BACKGROUND")
     frame.bg:SetAllPoints()
-    -- the same brown grainy texture as the sidebar and the tool bar (the map's own look)
-    if not (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("heavybronze-frame-background") and pcall(frame.bg.SetAtlas, frame.bg, "heavybronze-frame-background")) then
-        frame.bg:SetColorTexture(0.12, 0.09, 0.06, 1)
-    end
+    frame.bg:SetColorTexture(0.1, 0.075, 0.05, 1) -- a dark brown (the grainy texture stretches on a big canvas)
 
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
     frame.title:SetPoint("TOPLEFT", 56, -12) -- (the world map's own pin button sits in this corner, over the canvas)
@@ -271,7 +274,7 @@ local function build()
     for i = 1, 2 do -- two lists: dungeons | raids side by side; on a narrow journal only the first is used (with the tabs)
         local lane = {}
         lane.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-        ns.Kit.ScrollFade(lane.scroll, { 0.14, 0.1, 0.07 })
+        ns.Kit.ScrollFade(lane.scroll, { 0.1, 0.075, 0.05 })
         lane.content = CreateFrame("Frame", nil, lane.scroll)
         lane.content:SetSize(10, 10)
         lane.scroll:SetScrollChild(lane.content)
@@ -423,10 +426,8 @@ function ns.RefreshJournal()
             local j = ns.Journal and ns.Journal[it.id]
             if j and j.art then
                 local crop = CROP[j.kind] or CROP.new
-                local k = (THUMB_W / ROW_H) / 2 -- the pictures are 2:1: a thinner card shows a little less of the sides
-                local mid, half = (crop[1] + crop[2]) / 2, (crop[2] - crop[1]) / 2 * k
                 card.art:SetTexture(j.art)
-                card.art:SetTexCoord(mid - half, mid + half, crop[3], crop[4])
+                card.art:SetTexCoord(crop[1], crop[2], crop[3], crop[4])
             else
                 card.art:SetColorTexture(0.15, 0.12, 0.08, 1) -- no loading screen known: a plain picture
             end
@@ -458,6 +459,10 @@ function ns.RefreshJournal()
             card.tag:SetPoint("RIGHT", card, "RIGHT", -104, 0)
             card.name:SetPoint("RIGHT", card, "RIGHT", -108 - (note ~= "" and 90 or 0), 0)
             card.sub:SetPoint("RIGHT", card, "RIGHT", -108, 0)
+            local st = ns.GetState and ns.GetState()
+            local active = st and st.instanceID == it.id and (it.wing == nil or it.wing == st.wing)
+            card.hl:SetShown(active == true)
+            card.bar:SetShown(active == true)
             card:Show()
             shownCount = shownCount + 1
             y = y + ROW_H + GAP
