@@ -307,12 +307,25 @@ end
 
 local function senderKey(s) return norm((tostring(s):match("^([^%-]+)")) or s) end
 
+-- Two records of the same group's run (D-091): every member's client records its own run and starts its own clock at its own first combat, so the totals
+-- differ by as much as the pulls did (the tank pulls while the others drink). What the records share is the end: the last boss dies for all of them within
+-- seconds. Same dungeon, wing, route and version; the ends within 10 s, the starts within 3 min; and one of them names the other's owner among its members.
+function ns.SameGroupRun(a, b)
+    if a.inst ~= b.inst or (a.wing or 0) ~= (b.wing or 0) or a.route ~= b.route or a.rv ~= b.rv then return false end
+    if math.abs((a.finished or 0) - (b.finished or 0)) > 10 or math.abs((a.started or 0) - (b.started or 0)) > 180 then return false end
+    local function names(r, who)
+        who = norm(who or "")
+        for _, m in ipairs(r.members or {}) do if norm(m.name) == who then return true end end
+        return false
+    end
+    return names(a, b.by) or names(b, a.by)
+end
+
 -- One of the people in our run sent the same run: both are verified (they were there).
 local function cosign(rec, sender)
     local sk = senderKey(sender)
     for _, mine in ipairs(DungeonMapDB.runs or {}) do
-        if mine.ranked and mine.inst == rec.inst and (mine.wing or 0) == rec.wing and mine.route == rec.route and mine.rv == rec.rv
-            and math.abs(mine.started - rec.started) <= 180 and math.abs(mine.total - rec.total) <= 5 then
+        if mine.ranked and ns.SameGroupRun(mine, rec) then
             for _, m in ipairs(mine.members or {}) do
                 if norm(m.name) == sk then mine.verified = true; rec.verified = true return true end
             end

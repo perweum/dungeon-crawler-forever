@@ -111,6 +111,30 @@ function ns.BoardEntries(instanceID, wing, route, bracket)
         if a.run.finished ~= b.run.finished then return a.run.finished < b.run.finished end
         return a.by < b.by
     end)
+    -- one entry per group run (D-091): the records of the same run (each member's own) count once, with the longest time, the one from the first pull
+    -- (the tank's: the others' clocks start later)
+    local merged, used = {}, {}
+    for i, e in ipairs(list) do
+        if not used[i] then
+            local win, own = e, e.own
+            for j = i + 1, #list do
+                if not used[j] and ns.SameGroupRun(e.run, list[j].run) then
+                    used[j] = true
+                    own = own or list[j].own
+                    if list[j].total > win.total then win = list[j] end
+                end
+            end
+            if win ~= e then win = { run = win.run, by = win.by, own = win.own, total = win.total } end
+            win.own = own
+            merged[#merged + 1] = win
+        end
+    end
+    list = merged
+    table.sort(list, function(a, b)
+        if a.total ~= b.total then return a.total < b.total end
+        if a.run.finished ~= b.run.finished then return a.run.finished < b.run.finished end
+        return a.by < b.by
+    end)
     local mine
     for i, e in ipairs(list) do
         e.rank = i

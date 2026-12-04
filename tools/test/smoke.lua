@@ -2878,6 +2878,18 @@ do -- the Bosses tab is one page: the three boxes take the height of their conte
   ns.GetState().tab = nil; ns.RefreshMap()
   print("ok   boss tab page")
 end
+do -- two records of one group run count once, with the longest time (D-091)
+  local function rec(by, started, finished, from)
+    return { inst = 2994, wing = 0, route = "main", rv = "8ef27", started = started, finished = finished, total = finished - started, by = by,
+      members = { { name = "Kong Per" }, { name = "Thorden Trollmann" } }, ranked = true, bracket = "in", from = from }
+  end
+  local a, b = rec("Kong Per", 1000, 2186), rec("Thorden Trollmann", 1005, 2185, "Thorden")
+  assert(ns.SameGroupRun(a, b) and ns.SameGroupRun(b, a), "the tank's and the healer's records are the same run")
+  assert(not ns.SameGroupRun(a, rec("Thorden Trollmann", 1005, 2300, "x")), "ends a minute apart: another run")
+  local c = rec("Stranger", 1005, 2185, "Stranger"); c.members = { { name = "Stranger" } }
+  assert(not ns.SameGroupRun(a, c), "nobody in common: not the same group")
+  print("ok   group run records")
+end
 do -- highscore rows: taller in the narrow panel (three lines), as before where there is room
   local ui = ns.RecordsUI
   assert(ui.RowHeight(232) == 56 and ui.CompactRows(232), "narrow (300 panel): a row of three lines")
