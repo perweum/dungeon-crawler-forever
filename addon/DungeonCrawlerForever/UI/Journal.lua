@@ -11,7 +11,7 @@ local HEADER2_H = 36
 local LANE_TITLE_H = 44 -- the big "Dungeons" / "Raids" headings of the two columns
 local BORDER = 20 -- thickness of the tier border (the tooltip border art, drawn so its line is on the card edge)
 local BORDER_PAD = 6
-local INSET = 7 -- the picture and the text sit this far inside the card edge
+local INSET = 2 -- the picture sits this far inside the card edge: under the border, so it fills the card
 local BAND_H = 26
 
 -- The loading screens are cropped to the painted band (texture coordinates l, r, t, b), so every card shows a clean 2:1 picture. "classic": a 2048x2048
