@@ -222,6 +222,26 @@ local function bRefresh()
     if not bAll() then bWin.count:SetText("This client has no atlas list: use /dm icons with exact names.")
     else bWin.count:SetText(format("%d found%s", total, total > #list and format(" (first %d: add a word)", #list) or "")) end
 end
+-- /dm borders dump [words]: writes the matching atlas names with their sizes to DungeonMapDB.probe.atlases (after /reload they are in the saved variables, where
+-- the maintainer's tools can read them). No words = all of them (several thousand names).
+local function bordersDump(filter)
+    local words = {}
+    for w in (filter or ""):lower():gmatch("%S+") do words[#words + 1] = w end
+    local all = bAll()
+    if not all then ns.Print("This client has no atlas list.") return end
+    local out = {}
+    for _, n in ipairs(all) do
+        local low, ok = n:lower(), true
+        for _, w in ipairs(words) do if not low:find(w, 1, true) then ok = false break end end
+        if ok then
+            local w, h = bSize(n)
+            out[#out + 1] = n .. " " .. w .. "x" .. h
+        end
+    end
+    DungeonMapDB.probe = DungeonMapDB.probe or {}
+    DungeonMapDB.probe.atlases = { filter = filter or "", when = time and time() or 0, list = out }
+    ns.Print(format("Saved %d atlas names. /reload to write them to the saved variables file.", #out))
+end
 local function bordersShow(filter)
     if not CreateFrame then return end
     if not bWin then
@@ -272,7 +292,9 @@ SlashCmdList.DUNGEONMAP = function(msg)
         return
     end
     if type(msg) == "string" and msg:match("^%s*borders") then
-        bordersShow(msg:match("^%s*borders%s*(.-)%s*$"))
+        local rest = msg:match("^%s*borders%s*(.-)%s*$")
+        local dumpArg = rest:match("^dump%s*(.-)$")
+        if dumpArg then bordersDump(dumpArg) else bordersShow(rest) end
         return
     end
     if type(msg) == "string" and (msg:match("^%s*runlist") ) then
