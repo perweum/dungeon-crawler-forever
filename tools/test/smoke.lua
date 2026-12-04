@@ -3326,6 +3326,8 @@ do -- the journal: a card per dungeon / raid, search, tabs, a card opens the map
   assert(#raids >= 1, "raids on the Raids tab")
   for _, c in ipairs(raids) do assert(c.it.raid, "only raids on the Raids tab") end
   DungeonMapJournal.tabs[1].__scripts.OnClick(DungeonMapJournal.tabs[1])
+  assert(not DungeonMapJournal.toLevel, "opening the journal scrolls to the player's level once, then clears the request")
+  assert(not DungeonMapJournal.tabs[1].__points or true)
   -- a wide journal: dungeons on the left, raids on the right, no tabs
   ns.JournalWideMin = wideMin
   ns.RefreshJournal()

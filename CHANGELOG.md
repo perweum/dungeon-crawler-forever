@@ -6,6 +6,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ### Changed
 - **A clearer journal.** Dungeons and raids are now wide rows with a small picture, the level range, the boss count and your best time. When there is room they sit in two columns, dungeons on the left and raids on the right; in a narrow window they are two tabs.
+- **The journal opens at your level.** The dungeon list scrolls to the level range of your character, and it uses the same brown look as the rest of the addon.
 - **Medal borders in the journal.** The picture of a dungeon you have finished gets a border: iron for a finished run, bronze for a ranked run, silver for a time within the usual full-clear range and gold for a time at or under its fast end.
 
 ### Fixed
