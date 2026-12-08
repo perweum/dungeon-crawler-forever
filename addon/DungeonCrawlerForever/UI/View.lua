@@ -1043,17 +1043,27 @@ local function createItemRow()
         local fav = self.itemID and ns.IsFavourite(self.itemID)
         local tex = self.star.tex
         self.star:Show() -- always there, so it can be found: dim until it is a favourite
-        local atlas
-        for _, name in ipairs({ "auctionhouse-icon-favorite", "PetJournal-FavoritesIcon", "Professions_Specialization_Star", "common-icon-favorite" }) do
-            if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) then atlas = name break end
-        end
-        if atlas then
-            tex:SetAtlas(atlas)
-            tex:SetDesaturated(not fav)
-            tex:SetVertexColor(1, 1, 1)
-        else -- no star art on this client: a gold chip
-            tex:SetColorTexture(1, 0.82, 0, 1)
+        -- the game's own favourite star (picked in game with /dm probe stars, 2026-12-06): gold when set, the "disabled" art when not.
+        -- If this client lacks them, the older candidates, then a gold chip.
+        local on, off = "friends-icon-favorites", "friends-icon-favorites-dis"
+        local has = C_Texture and C_Texture.GetAtlasInfo
+        if has and has(on) and has(off) then
+            tex:SetAtlas(fav and on or off)
             tex:SetDesaturated(false)
+            tex:SetVertexColor(1, 1, 1)
+        else
+            local atlas
+            for _, name in ipairs({ "auctionhouse-icon-favorite", "PetJournal-FavoritesIcon", "Professions_Specialization_Star", "common-icon-favorite" }) do
+                if has and has(name) then atlas = name break end
+            end
+            if atlas then
+                tex:SetAtlas(atlas)
+                tex:SetDesaturated(not fav)
+                tex:SetVertexColor(1, 1, 1)
+            else -- no star art on this client: a gold chip
+                tex:SetColorTexture(1, 0.82, 0, 1)
+                tex:SetDesaturated(false)
+            end
         end
         local hover = self:IsMouseOver() or self.star:IsMouseOver()
         tex:SetAlpha(fav and 1 or (hover and 1 or 0.55))

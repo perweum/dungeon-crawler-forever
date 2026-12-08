@@ -4,6 +4,8 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-08
+
 ### Changed
 - **A clearer journal.** Dungeons and raids are now wide rows with a small picture, the level range, the boss count and your best time. When there is room they sit in two columns, dungeons on the left and raids on the right; in a narrow window they are two tabs.
 - **The journal opens at your level.** The dungeon list scrolls to the level range of your character, and it uses the same brown look as the rest of the addon.
@@ -12,6 +14,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 ### Fixed
 - **The quest journey no longer asks for quests above your level.** They stay in the Quests list with the level they need, and join the journey when you reach it.
 - **The quest tracker only shows a hand-in when the quest is finished.** Before, it listed hand-ins for quests you had not completed, which was confusing.
+
+### Improved
+- **The favourite star uses the game's own star,** gold when marked and a dim outline when not.
 
 ### Added
 - **Favourite alerts:** a message when an item you starred is up for roll, in the loot window or dropped for your group, and a "Favourite" line on every item tooltip. Can be switched off in the options.

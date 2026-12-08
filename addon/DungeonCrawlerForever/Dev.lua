@@ -280,8 +280,39 @@ local function bordersShow(filter)
 end
 
 -- /dm viewas: wrap the slash handler so Commands.lua (shipped) does not know about it
+-- /dm fakeloot [roll|loot|dropped|all] [itemID]: fakes the alert for one of your favourites (a random one, or the item id given) to test the toast, sound and chat line
+-- without a dungeon. It calls ns.FavouriteAlert directly, so the event parsing itself is not exercised. Temporary test tool, not shipped.
+local function fakeLoot(args)
+    local kind, id = "all", nil
+    for w in (args or ""):gmatch("%S+") do
+        if tonumber(w) then id = tonumber(w)
+        elseif w == "roll" or w == "loot" or w == "dropped" or w == "all" then kind = w end
+    end
+    if not id then
+        local list = {}
+        for k in pairs(DungeonMapDB.favItems or {}) do list[#list + 1] = k end
+        if #list == 0 then ns.Print("DEV: you have no favourite items. Click a star in the journal's loot list first (or give an item id: /dm fakeloot 1520).") return end
+        id = list[math.random(#list)]
+    elseif not ns.IsFavourite(id) then
+        ns.Print("DEV: item " .. id .. " is not a favourite, so the alert would not show. Star it first.")
+        return
+    end
+    local steps = { roll = { "up for roll" }, loot = { "in the loot" }, dropped = { "dropped" }, all = { "up for roll", "in the loot", "dropped" } }
+    local link = select(2, pcall(function() return select(2, C_Item.GetItemInfo(id)) end))
+    for i, what in ipairs(steps[kind]) do
+        C_Timer.After((i - 1) * 4, function()
+            if not ns.FavouriteAlert(id, what, type(link) == "string" and link or nil) then
+                ns.Print("DEV: no alert (the alerts option is off, or the item is not a favourite).")
+            end
+        end)
+    end
+    ns.Print(format("DEV: fake alert for item %d (%s).", id, kind))
+end
+
 local orig = SlashCmdList.DUNGEONMAP
 SlashCmdList.DUNGEONMAP = function(msg)
+    local fl = type(msg) == "string" and msg:match("^%s*fakeloot%s*(.-)%s*$")
+    if fl then fakeLoot(fl) return end
     local arg = type(msg) == "string" and msg:match("^%s*viewas%s*(%S*)%s*$")
     if arg then
         arg = arg:lower()
