@@ -135,6 +135,7 @@ map,difficulty,id,name
 229,0,3068,The Beast
 229,0,3069,General Drakkisath
 229,0,3070,Lord Valthalak
+229,0,3761,Mor Grayhoof
 230,0,227,High Interrogator Gerstahn
 230,0,228,Lord Roccor
 230,0,229,Houndmaster Grebmar
@@ -156,6 +157,7 @@ map,difficulty,id,name
 230,0,2789,Princess Moira Bronzebeard
 230,0,2790,Emperor Dagran Thaurissan
 230,0,2791,The Vault
+230,0,3758,Theldren
 249,0,1084,Onyxia
 289,0,2801,Darkmaster Gandling
 289,0,2802,Doctor Theolen Krastinov
@@ -200,6 +202,7 @@ map,difficulty,id,name
 329,0,2798,Postmaster Malown
 329,0,2799,Skul
 329,0,2800,Stonespine
+329,0,3760,Jarien and Sothos
 349,0,422,Noxxion
 349,0,423,Razorlash
 349,0,424,Lord Vyletongue
@@ -242,6 +245,7 @@ map,difficulty,id,name
 429,0,2792,Pusillin
 429,0,2793,Lord Hel'nurath
 429,0,2794,Tsu'zee
+429,0,3759,Isalien
 469,0,610,Razorgore the Untamed
 469,0,611,Vaelastrasz the Corrupt
 469,0,612,Broodlord Lashlayer

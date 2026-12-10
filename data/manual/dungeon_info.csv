@@ -41,3 +41,5 @@ instanceMapID,name,minEnterLevel,recMinLevel,recMaxLevel,entranceZoneUiMapID,ent
 2994,Alcaz Prison,,48,53,1445,0.75,0.15,1,maintainer 2026-11-07 (levels and entrance found in game; levels also match AtlasLoot Forever / OpenMap)
 2974,Blackmaw Hold,,55,60,1447,0.387,0.334,1,maintainer 2026-11-07 (levels and entrance found in game; levels also match AtlasLoot Forever / OpenMap)
 3001,The Shaper's Terrace,,60,60,1449,0.481,0.061,1,maintainer 2026-11-07 (levels and entrance found in game; levels also match AtlasLoot Forever / OpenMap)
+2981,,60,60,60,,,,,"AtlasLoot Forever LevelRange 60 (2026-12-10); no entrance known yet"
+3052,,60,60,60,,,,,"AtlasLoot Forever LevelRange 60 (2026-12-10); no entrance known yet"

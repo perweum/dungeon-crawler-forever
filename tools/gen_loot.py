@@ -22,7 +22,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ATLAS = sys.argv[1] if len(sys.argv) > 1 else WOW_DIR + "/Interface/AddOns/AtlasLootClassic_DungeonsAndRaids"
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 NEW_KEYS = {"TheCityOfDalaran": 2959, "TheHallOfThanes": 3065, "TheRuinsOfLordaeron": 2999, "ExcavationSiteWetlands": 2998,
-            "TheDrownedCity": 2970, "TheBlackmawHold": 2974, "ShapersTerrace": 3001, "TheAlcazPrison": 2994, "TheKrolDokStronghold": 3039, "DireMaulEast": 429, "DireMaulWest": 429, "DireMaulNorth": 429, "Naxxramas": 533}  # keys without an InstanceID in AtlasLoot's data
+            "TheDrownedCity": 2970, "TheBlackmawHold": 2974, "ShapersTerrace": 3001, "TheAlcazPrison": 2994, "TheKrolDokStronghold": 3039, "DireMaulEast": 429, "DireMaulWest": 429, "DireMaulNorth": 429, "Naxxramas": 533,
+            "MountHyjal": 2981, "BarrowDeepsRaid": 3052, "OnyxiasLairNew": 249}  # keys without an InstanceID in AtlasLoot's data
+# A Forever version of a raid replaces the classic table of the same instance (Onyxia's Lair: Forever-only items, 2026-12-10)
+SUPERSEDED = {"Onyxia": "OnyxiasLairNew"}
 SKIPPED = []
 TRASH = {}
 MISMATCH = []
@@ -70,6 +73,8 @@ def parse_atlas(atlas=None):
         if not m:
             continue
         key = m.group(1)
+        if key in SUPERSEDED and ('data["%s"] = {' % SUPERSEDED[key]) in src:
+            continue
         im = re.search(r"^\tInstanceID = (\d+)", blk, re.M)
         inst = int(im.group(1)) if im else NEW_KEYS.get(key)
         if not inst:

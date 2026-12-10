@@ -1497,9 +1497,14 @@ do -- data consistency (the check that would have caught the Drowned City bug): 
   assert(realMaps, "the encounter snapshot is loaded by run.py")
   -- stops the game reports no encounter for, accepted on purpose (see ns.BossUndetectable): add to this list only after checking the game's list has no encounter for it
   local undetectable = { ["109:Ogom the Wretched"] = 1, ["209:Ruuzlu"] = 1, ["229:Gyth"] = 1, ["230:Watchman Doomgrip"] = 1, ["349:Maraudos"] = 1, ["3039:Bossman Toof"] = 1 }
+  -- raids the client has a map for but no encounter list yet (build 71346: Hyjal Summit, The Barrow Deeps): their bosses come from AtlasLoot, so no real encounter can
+  -- produce them. Remove the entry as soon as the snapshot has encounters for the map: this check then covers it (it fails while the entry is still here).
+  local pending = { [2981] = 1, [3052] = 1 }
   local cur = ns.GetCurrentInstance
   local problems, checked = {}, 0
   for inst, d in pairs(ns.Dungeons) do
+    local skip = pending[inst] and #(realMaps[inst] or {}) == 0
+    if pending[inst] and not skip then problems[#problems + 1] = format("%s (%d) now has client encounters: remove it from the pending list", d.name, inst) end
     ns.GetCurrentInstance = function() return inst end
     local produced = {}
     for _, e in ipairs(realMaps[inst] or {}) do produced[ns.NormName(ns.BossNameFor(e.id, e.name))] = true end
@@ -1509,7 +1514,7 @@ do -- data consistency (the check that would have caught the Drowned City bug): 
     local wings = { false }
     if ns.GetWings(inst) then wings = {}; for _, w in ipairs(ns.GetWings(inst)) do wings[#wings + 1] = w.wing end end
     for _, w in ipairs(wings) do
-      for _, rt in ipairs(ns.OfficialRoutes(inst, w or nil)) do
+      for _, rt in ipairs(skip and {} or ns.OfficialRoutes(inst, w or nil)) do
         for k, display in pairs(rt.keys) do
           checked = checked + 1
           if not produced[k] then

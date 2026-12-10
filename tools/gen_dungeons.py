@@ -182,6 +182,19 @@ def main():
         stats["with_coords" if "x" in b else "no_coords"] += 1
         inst["bosses"].append(b)
 
+    # Instances the client has a map for but no encounter list yet (a new raid in a patch before its encounters are in the DB2): data/manual/instances_new.csv
+    # (instanceMapID,note). They start empty; their bosses come from data/manual/boss_add.csv, their loot from AtlasLoot (gen_loot.py NEW_KEYS). Once the
+    # client lists encounters for the map, the real ones are used and the boss_add rows of the same name are skipped: delete the row then.
+    nip = os.path.join(ROOT, "data/manual/instances_new.csv")
+    if os.path.exists(nip):
+        for r in csv.DictReader(open(nip, encoding="utf-8")):
+            mid, m = r["instanceMapID"], maps.get(r["instanceMapID"])
+            if not m or m["InstanceType"] not in ("1", "2"):
+                print(f"instances_new.csv: map {mid} is not an instance map in this build")
+                continue
+            if mid not in per and status.get(mid) != "hidden":
+                per[mid] = {"name": m["MapName_lang"], "raid": m["InstanceType"] == "2", "bosses": [], "seen": set()}
+
     # Sub-encounters the client folds into one encounter (the Ring of Law champions): data/manual/boss_extra.csv
     # (instanceMapID,name,parent,displayID,note). They are listed right after their parent, keep its floor but have no pin of their own
     # (the parent carries the position and the kill state), and get loot / abilities by name like any boss.
