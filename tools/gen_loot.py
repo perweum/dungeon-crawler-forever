@@ -24,8 +24,10 @@ norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 NEW_KEYS = {"TheCityOfDalaran": 2959, "TheHallOfThanes": 3065, "TheRuinsOfLordaeron": 2999, "ExcavationSiteWetlands": 2998,
             "TheDrownedCity": 2970, "TheBlackmawHold": 2974, "ShapersTerrace": 3001, "TheAlcazPrison": 2994, "TheKrolDokStronghold": 3039, "DireMaulEast": 429, "DireMaulWest": 429, "DireMaulNorth": 429, "Naxxramas": 533,
             "MountHyjal": 2981, "BarrowDeepsRaid": 3052, "OnyxiasLairNew": 249}  # keys without an InstanceID in AtlasLoot's data
-# A Forever version of a raid replaces the classic table of the same instance (Onyxia's Lair: Forever-only items, 2026-12-10)
-SUPERSEDED = {"Onyxia": "OnyxiasLairNew"}
+# A Forever table of a boss that also has a classic table: the two are merged (Forever items first, then the classic ones it does not list). Onyxia's Lair,
+# 2026-12-10: the Forever table has her new items but not the classic drops the maintainer saw listed (Mature Black Dragon Sinew ...), and her loot is still
+# being logged as players clear her, so neither table alone is the truth.
+MERGED = {"Onyxia": "OnyxiasLairNew"}
 SKIPPED = []
 TRASH = {}
 MISMATCH = []
@@ -73,8 +75,6 @@ def parse_atlas(atlas=None):
         if not m:
             continue
         key = m.group(1)
-        if key in SUPERSEDED and ('data["%s"] = {' % SUPERSEDED[key]) in src:
-            continue
         im = re.search(r"^\tInstanceID = (\d+)", blk, re.M)
         inst = int(im.group(1)) if im else NEW_KEYS.get(key)
         if not inst:
@@ -117,6 +117,14 @@ def parse_atlas(atlas=None):
             out[inst].append({"key": key, "name": name, "npc": int(npc.group(1)) if npc else None, "npcs": npcs,
                               "display": int(disp.group(1)) if disp else None, "items": items,
                               "rare": rare, "subs": subs, "level": parse_level(bm)})
+    for inst, bosses in out.items():  # merge a classic table into the Forever table of the same boss
+        for b in list(bosses):
+            target = MERGED.get(b["key"])
+            fb = next((x for x in bosses if target and x["key"] == target and x["name"] == b["name"]), None)
+            if fb:
+                have = {i for i, _ in fb["items"]}
+                fb["items"] = fb["items"] + [it for it in b["items"] if it[0] not in have]
+                bosses.remove(b)
     return out
 
 def parse_droprates(atlas=None):
