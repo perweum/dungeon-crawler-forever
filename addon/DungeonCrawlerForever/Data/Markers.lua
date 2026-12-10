@@ -109,6 +109,9 @@ ns.Markers = {
     [829746] = { { kind = "up", x = 0.3189, y = 0.5429 }, { kind = "up", x = 0.5814, y = 0.7843 }, { kind = "up", x = 0.8114, y = 0.6684 } },
     [929741] = { { kind = "down", x = 0.2958, y = 0.3866 }, { kind = "down", x = 0.3731, y = 0.4367 }, { kind = "down", x = 0.4349, y = 0.4280 }, { kind = "down", x = 0.4492, y = 0.6109 }, { kind = "down", x = 0.4655, y = 0.5015 }, { kind = "entrance", x = 0.2334, y = 0.5527 } },
   },
+  [2981] = {
+    [829811] = { { kind = "entrance", x = 0.3840, y = 0.4978 } },
+  },
   [2994] = {
     [829941] = { { kind = "down", x = 0.2459, y = 0.5037 }, { kind = "entrance", x = 0.3533, y = 0.1654 } },
     [829942] = { { kind = "questend", x = 0.3897, y = 0.7724, quest = 96369 }, { kind = "questend", x = 0.3999, y = 0.7717, quest = 95309 }, { kind = "questend", x = 0.6791, y = 0.7331, quest = 95262 }, { kind = "questend", x = 0.6791, y = 0.7331, quest = 95454 }, { kind = "questend", x = 0.7000, y = 0.5991, quest = 96335 }, { kind = "queststart", x = 0.3897, y = 0.7724, quest = 95454 }, { kind = "queststart", x = 0.3897, y = 0.7724, quest = 95483 }, { kind = "queststart", x = 0.7000, y = 0.5991, quest = 96335 }, { kind = "up", x = 0.2470, y = 0.5087 } },
