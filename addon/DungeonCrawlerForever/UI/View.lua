@@ -2216,7 +2216,7 @@ function ns.RefreshMap()
         local ldata = ns.LevelData(id, state.wing)
         local lv = levelLabel(ldata)
         if dungeon.raid then
-            panel.level:SetText(lv ~= "" and ("Raid, level " .. lv) or "Raid")
+            panel.level:SetText(lv ~= "" and (ns.RaidLabel(dungeon) .. ", level " .. lv) or ns.RaidLabel(dungeon))
         elseif lv ~= "" and ldata.avail then -- two lines: what the game lets you in at, and what we recommend (our range keeps the top boss within reach and the lowest one not grey)
             panel.level:SetText(format("Available: level %d\nRecommended: level %s", ldata.avail, lv))
             levelLines = 2

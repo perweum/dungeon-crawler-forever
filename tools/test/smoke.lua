@@ -2843,6 +2843,17 @@ do -- combined map (no dungeon ships one now: test with a small made-up layout o
   ns.GetState().floorIndex = 1
   print("ok   combined map")
 end
+do -- raids: sizes and the new ones first
+  assert(ns.RaidLabel(ns.Dungeons[3052]) == "10-player raid" and ns.RaidLabel(ns.Dungeons[2981]) == "20-player raid" and ns.RaidLabel(ns.Dungeons[249]) == "40-player raid", "raid sizes")
+  assert(ns.RaidLabel(ns.Dungeons[36]) == "Raid", "a dungeon has no raid size")
+  local raids = {}
+  for _, e in ipairs(ns.GetDungeonList()) do if e.raid then raids[#raids + 1] = e end end
+  assert(raids[1].top and raids[2].top and raids[3].top and not raids[4].top, "the three new raids come first in the dungeon list")
+  assert(raids[1].name == "Hyjal Summit" and raids[2].name == "Onyxia's Lair" and raids[3].name == "The Barrow Deeps", "...in name order: " .. raids[1].name .. ", " .. raids[2].name .. ", " .. raids[3].name)
+  assert(ns.Journal[2981] and ns.Journal[2981].file and ns.Journal[3052] and ns.Journal[3052].file, "the new raids use the shipped stand-in loading pictures")
+  assert(ns.Journal[249].art and not ns.Journal[249].file, "a raid with a client loading screen uses it")
+  print("ok   raid sizes and order")
+end
 do -- navigation: one header (gear, minimize), a labelled tab when minimized, wings and floors on the map (D-090: no wide view, no close X)
   ns.ShowInstance(189, nil, true) -- Scarlet Monastery: several wings
   ns.SetSideMode("side")

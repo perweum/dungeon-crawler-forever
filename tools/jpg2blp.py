@@ -68,4 +68,5 @@ def main():
             total += len(data)
     print(f"{size[0] // TILE * (size[1] // TILE)} tiles, {total / 1024:.0f} KB -> {OUT}")
 
-main()
+if __name__ == "__main__":
+    main()

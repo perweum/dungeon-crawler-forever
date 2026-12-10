@@ -68,7 +68,12 @@ function ns.EntranceLevelInfo(list)
     return lo, hi, text, 1, 0.5, 0.25
 end
 
--- All instances: dungeons ordered by level then name, followed by raids ordered by name.
+-- "20-player raid" for a raid with a known size, else "Raid" (Data/Dungeons.lua `players`: the game's Map.MaxPlayers or data/manual/raid_size.csv)
+function ns.RaidLabel(d)
+    return d and d.players and format("%d-player raid", d.players) or "Raid"
+end
+
+-- All instances: dungeons ordered by level then name, followed by raids: the new ones (`top`) first, then by name.
 function ns.GetDungeonList()
     local list = {}
     local db = DungeonMapDB or {}
@@ -79,17 +84,18 @@ function ns.GetDungeonList()
         if wings then
             for _, w in ipairs(wings) do
                 local data = ns.LevelData(id, w.wing)
-                list[#list + 1] = { id = id, wing = w.wing, name = w.name, hasArt = d.hasArt and ns.GetFloors(id, w.wing) ~= nil, raid = d.raid, status = d.status,
+                list[#list + 1] = { id = id, wing = w.wing, name = w.name, hasArt = d.hasArt and ns.GetFloors(id, w.wing) ~= nil, raid = d.raid, top = d.top, players = d.players, status = d.status,
                     minLevel = d.minLevel, recMin = w.recMin, maxLevel = w.recMax, level = ns.LevelLabel(data), data = data }
             end
         else
-            list[#list + 1] = { id = id, name = d.name, hasArt = d.hasArt, raid = d.raid, status = d.status, minLevel = d.minLevel,
+            list[#list + 1] = { id = id, name = d.name, hasArt = d.hasArt, raid = d.raid, top = d.top, players = d.players, status = d.status, minLevel = d.minLevel,
                 recMin = d.recMin, maxLevel = d.recMax, level = ns.LevelLabel(d), data = d }
         end
       end
     end
     table.sort(list, function(a, b)
         if a.raid ~= b.raid then return not a.raid end
+        if a.raid and (a.top == true) ~= (b.top == true) then return a.top == true end
         local la, lb = a.recMin or a.minLevel or 999, b.recMin or b.minLevel or 999
         if la ~= lb and not a.raid then return la < lb end
         return a.name < b.name

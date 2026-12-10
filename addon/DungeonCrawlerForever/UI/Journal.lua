@@ -102,6 +102,7 @@ local function buildEntries()
     end
     table.sort(out, function(a, b)
         if a.raid ~= b.raid then return not a.raid end
+        if a.raid and ((a.d and a.d.top) == true) ~= ((b.d and b.d.top) == true) then return (a.d and a.d.top) == true end -- the new raids first
         if a.sortLevel ~= b.sortLevel then return a.sortLevel < b.sortLevel end
         return a.name < b.name
     end)
@@ -189,7 +190,7 @@ local function newCard(parent)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(it.name)
         if it.label ~= "" then
-            GameTooltip:AddLine(it.raid and "Raid" or ((it.d and it.d.avail and "Recommended: level " or "Level ") .. it.label), ns.LevelColor(it.color))
+            GameTooltip:AddLine(it.raid and ns.RaidLabel(it.d) or ((it.d and it.d.avail and "Recommended: level " or "Level ") .. it.label), ns.LevelColor(it.color))
             if not it.raid and it.d and it.d.avail then GameTooltip:AddLine("Available: level " .. it.d.avail, 0.8, 0.8, 0.8) end
         end
         if it.bossCount > 0 then GameTooltip:AddLine(format("%d bosses", it.bossCount), 0.8, 0.8, 0.8) end
@@ -445,6 +446,9 @@ function ns.RefreshJournal()
                 local crop = CROP[j.kind] or CROP.new
                 card.art:SetTexture(j.art)
                 card.art:SetTexCoord(crop[1], crop[2], crop[3], crop[4])
+            elseif j and j.file then -- a picture shipped with the addon (2:1, already cropped), until the client has a loading screen of its own
+                card.art:SetTexture(j.file)
+                card.art:SetTexCoord(0, 1, 0, 1)
             else
                 card.art:SetColorTexture(0.15, 0.12, 0.08, 1) -- no loading screen known: a plain picture
             end
@@ -452,7 +456,7 @@ function ns.RefreshJournal()
             card.name:SetText(it.name)
             card.name:SetTextColor(1, 1, 1)
             local bits = {}
-            if it.raid then bits[#bits + 1] = "Raid" elseif it.label ~= "" then bits[#bits + 1] = "Level " .. it.label end
+            if it.raid then bits[#bits + 1] = ns.RaidLabel(it.d) elseif it.label ~= "" then bits[#bits + 1] = "Level " .. it.label end
             if it.bossCount > 0 then bits[#bits + 1] = format("%d boss%s", it.bossCount, it.bossCount == 1 and "" or "es") end
             if it.status == "classic" then bits[#bits + 1] = "Classic data" elseif it.preview then bits[#bits + 1] = "Preview map" end
             card.sub:SetText(table.concat(bits, "  -  "))

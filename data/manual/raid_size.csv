@@ -1,0 +1,4 @@
+instanceMapID,players,top,note
+2981,20,1,"Hyjal Summit: 20 players (maintainer 2026-12-10; the client has no MaxPlayers for it yet); new raid, listed first"
+3052,10,1,"The Barrow Deeps: 10 players (maintainer 2026-12-10; the client has no MaxPlayers for it yet); new raid, listed first"
+249,40,1,"Onyxia's Lair: 40 players (the client's Map.MaxPlayers); listed first because its loot is new in Forever (maintainer 2026-12-10)"

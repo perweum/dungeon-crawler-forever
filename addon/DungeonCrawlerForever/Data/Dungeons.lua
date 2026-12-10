@@ -224,7 +224,7 @@ ns.Dungeons = {
     { id = 993001, name = "Watchman Doomgrip", diff = 0, order = 97000, floor = 243, x = 0.5866, y = 0.6661, how = "Open the 12 coffer doors in the Relic Vault with Relic Coffer Keys", display = 8655 },
     { id = 962301, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
-  [249] = { name = "Onyxia's Lair", raid = true, hasArt = true, recMin = 60, recMax = 60, bosses = {
+  [249] = { name = "Onyxia's Lair", raid = true, hasArt = true, recMin = 60, recMax = 60, players = 40, top = true, bosses = {
     { id = 1084, name = "Onyxia", diff = 0, order = 0, floor = 248, x = 0.6724, y = 0.3099, portrait = 1379025 },
   } },
   [289] = { name = "Scholomance", raid = false, hasArt = true, minLevel = 33, avail = 57, recMin = 57, recMax = 60, bosses = {
@@ -245,7 +245,7 @@ ns.Dungeons = {
     { id = 998903, name = "Death Knight Darkreaver", diff = 0, order = 98003, floor = 308, x = 0.3174, y = 0.6033, summoned = true, how = "Use the Divination Scryer in the Great Ossuary (Paladin Charger questline)", display = 14591 },
     { id = 962891, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
-  [309] = { name = "Zul'Gurub", raid = true, hasArt = true, recMin = 60, recMax = 60, status = "classic", bosses = {
+  [309] = { name = "Zul'Gurub", raid = true, hasArt = true, recMin = 60, recMax = 60, players = 20, status = "classic", bosses = {
     { id = 785, name = "High Priestess Jeklik", diff = 0, order = -1000 },
     { id = 784, name = "High Priest Venoxis", diff = 0, order = 0 },
     { id = 786, name = "High Priestess Mar'li", diff = 0, order = 2000 },
@@ -299,7 +299,7 @@ ns.Dungeons = {
     { id = 2734, name = "Jergosh the Invoker", diff = 0, order = 2000, floor = 213, x = 0.3243, y = 0.8458, display = 11429 },
     { id = 2735, name = "Bazzalan", diff = 0, order = 3000, floor = 213, x = 0.4224, y = 0.8598, display = 2007 },
   } },
-  [409] = { name = "Molten Core", raid = true, hasArt = true, recMin = 60, recMax = 60, status = "classic", bosses = {
+  [409] = { name = "Molten Core", raid = true, hasArt = true, recMin = 60, recMax = 60, players = 40, status = "classic", bosses = {
     { id = 663, name = "Lucifron", diff = 0, order = 0, floor = 232, x = 0.6586, y = 0.3750, portrait = 1378993 },
     { id = 664, name = "Magmadar", diff = 0, order = 1000, floor = 232, x = 0.6943, y = 0.2368, portrait = 1378995 },
     { id = 665, name = "Gehennas", diff = 0, order = 2000, floor = 232, x = 0.3309, y = 0.4853, portrait = 1378976 },
@@ -338,7 +338,7 @@ ns.Dungeons = {
     { id = 964292, name = "Trash (North)", diff = 0, order = 99000, trash = true },
     { id = 964293, name = "Trash (West)", diff = 0, order = 99000, trash = true },
   } },
-  [469] = { name = "Blackwing Lair", raid = true, hasArt = true, recMin = 60, recMax = 60, status = "classic", bosses = {
+  [469] = { name = "Blackwing Lair", raid = true, hasArt = true, recMin = 60, recMax = 60, players = 40, status = "classic", bosses = {
     { id = 610, name = "Razorgore the Untamed", diff = 0, order = 0, floor = 287, x = 0.4193, y = 0.6024, portrait = 1379008 },
     { id = 611, name = "Vaelastrasz the Corrupt", diff = 0, order = 1000, floor = 287, x = 0.3328, y = 0.2754, portrait = 1379022 },
     { id = 612, name = "Broodlord Lashlayer", diff = 0, order = 2000, floor = 289, x = 0.5058, y = 0.6175, portrait = 1378968 },
@@ -349,7 +349,7 @@ ns.Dungeons = {
     { id = 617, name = "Nefarian", diff = 0, order = 7000, floor = 290, x = 0.7037, y = 0.7246, portrait = 1379001 },
     { id = 964691, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
-  [509] = { name = "Ruins of Ahn'Qiraj", raid = true, hasArt = true, recMin = 60, recMax = 60, status = "classic", bosses = {
+  [509] = { name = "Ruins of Ahn'Qiraj", raid = true, hasArt = true, recMin = 60, recMax = 60, players = 20, status = "classic", bosses = {
     { id = 718, name = "Kurinnaxx", diff = 0, order = 0, floor = 247, x = 0.5635, y = 0.3574, portrait = 1385749 },
     { id = 719, name = "General Rajaxx", diff = 0, order = 1000, floor = 247, x = 0.5840, y = 0.4913, portrait = 1385734 },
     { id = 720, name = "Moam", diff = 0, order = 2000, floor = 247, x = 0.3286, y = 0.3605, portrait = 1385755 },
@@ -358,7 +358,7 @@ ns.Dungeons = {
     { id = 723, name = "Ossirian the Unscarred", diff = 0, order = 5000, floor = 247, x = 0.4291, y = 0.6959, portrait = 1385759 },
     { id = 965091, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
-  [531] = { name = "Ahn'Qiraj Temple", raid = true, hasArt = true, recMin = 60, recMax = 60, status = "classic", bosses = {
+  [531] = { name = "Ahn'Qiraj Temple", raid = true, hasArt = true, recMin = 60, recMax = 60, players = 40, status = "classic", bosses = {
     { id = 709, name = "The Prophet Skeram", diff = 0, order = 0, floor = 320, x = 0.4579, y = 0.5220, portrait = 1385769 },
     { id = 710, name = "Silithid Royalty", diff = 0, order = 1000, floor = 319, x = 0.2845, y = 0.4974, portrait = 1390436 },
     { id = 711, name = "Battleguard Sartura", diff = 0, order = 2000, floor = 319, x = 0.4456, y = 0.3359, portrait = 1385720 },
@@ -370,7 +370,7 @@ ns.Dungeons = {
     { id = 717, name = "C'thun", diff = 0, order = 8000, floor = 321, x = 0.5707, y = 0.6251, portrait = 1385726 },
     { id = 965311, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
-  [533] = { name = "Naxxramas", raid = true, hasArt = true, recMin = 60, recMax = 60, status = "classic", bosses = {
+  [533] = { name = "Naxxramas", raid = true, hasArt = true, recMin = 60, recMax = 60, players = 40, status = "classic", bosses = {
     { id = 1107, name = "Anub'Rekhan", diff = 0, order = 0, floor = 163, x = 0.3069, y = 0.4699, portrait = 1378964 },
     { id = 1110, name = "Grand Widow Faerlina", diff = 0, order = 250, floor = 163, x = 0.4417, y = 0.3609, portrait = 1378980 },
     { id = 1116, name = "Maexxna", diff = 0, order = 312, floor = 163, x = 0.6865, y = 0.1530, portrait = 1378994 },
@@ -465,7 +465,7 @@ ns.Dungeons = {
     { id = 3494, name = "Plunder", diff = 0, order = 2500, floor = 830651, x = 0.5085, y = 0.5132, display = 142840 },
     { id = 3496, name = "Durgen Dirgehammer", diff = 0, order = 3000, floor = 830651, x = 0.5096, y = 0.1676, display = 142837 },
   } },
-  [2981] = { name = "Hyjal Summit", raid = true, hasArt = false, minLevel = 60, recMin = 60, recMax = 60, bosses = {
+  [2981] = { name = "Hyjal Summit", raid = true, hasArt = false, minLevel = 60, recMin = 60, recMax = 60, players = 20, top = true, bosses = {
     { id = 979811, name = "Bandalar", diff = 0, order = 100 },
     { id = 979812, name = "Ancient of Decay", diff = 0, order = 200 },
     { id = 979813, name = "Time-Lost Battalion", diff = 0, order = 300 },
@@ -480,7 +480,7 @@ ns.Dungeons = {
     { id = 979822, name = "The Wild King", diff = 0, order = 1200 },
     { id = 979823, name = "Nythus the Dreambound", diff = 0, order = 1300 },
   } },
-  [3052] = { name = "The Barrow Deeps", raid = true, hasArt = true, minLevel = 60, recMin = 60, recMax = 60, bosses = {
+  [3052] = { name = "The Barrow Deeps", raid = true, hasArt = true, minLevel = 60, recMin = 60, recMax = 60, players = 10, top = true, bosses = {
     { id = 980521, name = "Chillhowl", diff = 0, order = 100, floor = 930521, x = 0.3890, y = 0.5027 },
     { id = 980522, name = "Khalith the Dreadspinner", diff = 0, order = 300, floor = 930521, x = 0.3635, y = 0.2363 },
     { id = 980523, name = "Elder Tangleclaw", diff = 0, order = 200, floor = 930521, x = 0.5190, y = 0.7458 },

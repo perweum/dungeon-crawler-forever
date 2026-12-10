@@ -319,6 +319,11 @@ def main():
             inst["bosses"].append({"id": 960000 + int(r["instanceMapID"]) * 10 + tn[r["instanceMapID"]], "name": r["name"], "diff": "0",
                                    "order": r["order"] or "99000", "trash": True})
 
+    raid_size = {}
+    rp_ = os.path.join(ROOT, "data/manual/raid_size.csv")
+    if os.path.exists(rp_):
+        for r in csv.DictReader(open(rp_, encoding="utf-8")):
+            raid_size[r["instanceMapID"]] = {"players": r.get("players", ""), "top": r.get("top", "")}
     avail_levels = {}
     ap = os.path.join(ROOT, "data/manual/avail_levels.csv")
     if os.path.exists(ap):
@@ -342,6 +347,12 @@ def main():
             extra += f", avail = {max(avail_levels[str(mid)], int(float(mn)) if mn else 0)}"
         if row.get("recMinLevel") and row.get("recMaxLevel"):
             extra += f", recMin = {int(float(row['recMinLevel']))}, recMax = {int(float(row['recMaxLevel']))}"
+        if inst["raid"]:
+            # raid size: the game's own Map.MaxPlayers when it has one, else data/manual/raid_size.csv (instanceMapID,players,top,note); top = listed first in the journal
+            rs = raid_size.get(mid, {})
+            pl = rs.get("players") or (maps.get(mid, {}).get("MaxPlayers") if maps.get(mid, {}).get("MaxPlayers", "0") not in ("", "0") else None)
+            if pl: extra += f", players = {int(float(pl))}"
+            if rs.get("top") in ("1", "true", "yes"): extra += ", top = true"
         if status.get(mid) == "classic":
             extra += ', status = "classic"'
         out.append(f'  [{mid}] = {{ name = {lua(inst["name"])}, raid = {"true" if inst["raid"] else "false"}, hasArt = {"true" if mid in floors_by_inst else "false"}{extra}, bosses = {{')
