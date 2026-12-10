@@ -482,12 +482,12 @@ ns.Dungeons = {
   } },
   [3052] = { name = "The Barrow Deeps", raid = true, hasArt = false, minLevel = 60, recMin = 60, recMax = 60, bosses = {
     { id = 980521, name = "Chillhowl", diff = 0, order = 100 },
-    { id = 980522, name = "Khalith the Dreadspinner", diff = 0, order = 200 },
-    { id = 980523, name = "Elder Tangleclaw", diff = 0, order = 300 },
+    { id = 980522, name = "Khalith the Dreadspinner", diff = 0, order = 300 },
+    { id = 980523, name = "Elder Tangleclaw", diff = 0, order = 200 },
     { id = 980524, name = "Well of Sorrow", diff = 0, order = 400 },
     { id = 980525, name = "Amethrax", diff = 0, order = 500 },
-    { id = 980526, name = "Del'lynar Songwood", diff = 0, order = 600 },
-    { id = 980527, name = "Ravus and Darlissa", diff = 0, order = 700 },
+    { id = 980526, name = "Del'lynar Songwood", diff = 0, order = 700 },
+    { id = 980527, name = "Ravus and Darlissa", diff = 0, order = 600 },
     { id = 980528, name = "Sonya Darkhallow", diff = 0, order = 800 },
   } },
 }
