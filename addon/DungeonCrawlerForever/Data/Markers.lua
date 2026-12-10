@@ -125,6 +125,9 @@ ns.Markers = {
   [3039] = {
     [830391] = { { kind = "entrance", x = 0.2054, y = 0.8038 } },
   },
+  [3052] = {
+    [930521] = { { kind = "entrance", x = 0.1387, y = 0.2526 }, { kind = "entrance", x = 0.2173, y = 0.7051 }, { kind = "entrance", x = 0.4247, y = 0.9013 } },
+  },
   [3065] = {
     [830651] = { { kind = "entrance", x = 0.5093, y = 0.9489 }, { kind = "questend", x = 0.4280, y = 0.6348, quest = 96395 }, { kind = "questitem", x = 0.4708, y = 0.1474, label = "Dwarven Heirlooms are in one of the vaults", quest = 96403 }, { kind = "queststart", x = 0.4280, y = 0.6348, quest = 96395 }, { kind = "right", x = 0.4537, y = 0.6196 }, { kind = "up", x = 0.6934, y = 0.5916 } },
   },

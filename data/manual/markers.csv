@@ -426,6 +426,9 @@ instanceMapID,uiMapID,kind,x,y,boss,label,quest
 3001,930011,trigger,0.5732,0.5323,Bolt,Yellow crystal in the console,
 3001,930011,trigger,0.6227,0.3492,Vitrix,Activate panel to start fight,
 3039,830391,entrance,0.2054,0.8038,,,
+3052,930521,entrance,0.1387,0.2526,,,
+3052,930521,entrance,0.2173,0.7051,,,
+3052,930521,entrance,0.4247,0.9013,,,
 3065,830651,entrance,0.5093,0.9489,,,
 3065,830651,questend,0.4280,0.6348,,,96395
 3065,830651,questitem,0.4708,0.1474,,Dwarven Heirlooms are in one of the vaults,96403
