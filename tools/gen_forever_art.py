@@ -37,6 +37,11 @@ SOURCES = {
     2994: {"kind": "terrain", "wdtFile": 7244526, "floors": [{"name": "Alcaz Prison"}]},
     3001: {"kind": "terrain", "wdtFile": 7278158, "floors": [{"name": "The Shaper's Terrace"}]},
     3039: {"kind": "terrain", "wdtFile": 7540069, "floors": [{"name": "Krol'dok Stronghold"}]},
+    # 2026-12-10, build 71346: the two new raids (maps 2981 and 3052, WDT ids from Map.csv). Preview from the outdoor minimap tiles, like the dungeons above.
+    # Hyjal Summit (map 2981, WDT 7096265) is not added: its 264 tiles are five separate pieces of outdoor Hyjal terrain, a top-down World Tree and strips, 33000 x 23000
+    # yards in all; no single raid map comes out of it (checked 2026-12-10).
+    # Barrow Deeps: 11 tiles carry the map (a 4x3 block); the rest are flat grey filler (one colour) or a stray tile at the far corner, all skipped
+    3052: {"kind": "terrain", "wdtFile": 7642759, "skip": [7642963, 7642965, 7642967, 7643017, 7643019, 7642969, 7642975, 7643053, 7643091, 7643059, 7643061, 7643063, 7643093, 7643095, 7935827], "floors": [{"name": "The Barrow Deeps"}]},
 }
 ADT_YD = 533.33333
 

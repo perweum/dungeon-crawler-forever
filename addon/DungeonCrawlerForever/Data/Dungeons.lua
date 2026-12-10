@@ -480,7 +480,7 @@ ns.Dungeons = {
     { id = 979822, name = "The Wild King", diff = 0, order = 1200 },
     { id = 979823, name = "Nythus the Dreambound", diff = 0, order = 1300 },
   } },
-  [3052] = { name = "The Barrow Deeps", raid = true, hasArt = false, minLevel = 60, recMin = 60, recMax = 60, bosses = {
+  [3052] = { name = "The Barrow Deeps", raid = true, hasArt = true, minLevel = 60, recMin = 60, recMax = 60, bosses = {
     { id = 980521, name = "Chillhowl", diff = 0, order = 100 },
     { id = 980522, name = "Khalith the Dreadspinner", diff = 0, order = 300 },
     { id = 980523, name = "Elder Tangleclaw", diff = 0, order = 200 },
