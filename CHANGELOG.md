@@ -5,8 +5,8 @@ Written for players: what you get, not what changed in the code. One entry per r
 ## [Unreleased]
 
 ### Added
-- **Raid sizes and the new raids first:** every raid says whether it is a 10, 20 or 40 player raid, and the three new raids (Hyjal Summit, Onyxia's Lair, The Barrow Deeps) are listed first in the journal. Hyjal Summit and The Barrow Deeps have a picture of their loading screen.
-- **Three new raids' loot:** Hyjal Summit and The Barrow Deeps are in the journal with their bosses and the loot known so far, and Onyxia's Lair now shows its new drops. The Barrow Deeps has a map with five of its eight bosses placed and its entrances marked, and Hyjal Summit has no map yet.
+- **Raid sizes and the new raids first:** every raid says whether it is a 10, 20 or 40 player raid, and the three new raids (Hyjal Summit, Onyxia's Lair, The Barrow Deeps) are listed first in the journal. Hyjal Summit and The Barrow Deeps have a picture of their loading screen, and Hyjal Summit has a map in two parts (the main area and the tree).
+- **Three new raids' loot:** Hyjal Summit and The Barrow Deeps are in the journal with their bosses and the loot known so far, and Onyxia's Lair now shows its new drops. The Barrow Deeps has a map with five of its eight bosses placed and its entrances marked. Hyjal Summit has a first map, without boss positions yet.
 - **New bosses:** Theldren (Blackrock Depths) and Jarien and Sothos (Stratholme) are listed, and Mor Grayhoof and Isalien are now recognised by the game's own encounter.
 - **More loot:** new drops for Stormwind Stockade, Razorfen Kraul, Blackfathom Deeps, Scarlet Monastery and others, from the newest game data.
 

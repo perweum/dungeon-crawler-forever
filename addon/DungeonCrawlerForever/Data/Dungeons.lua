@@ -465,7 +465,7 @@ ns.Dungeons = {
     { id = 3494, name = "Plunder", diff = 0, order = 2500, floor = 830651, x = 0.5085, y = 0.5132, display = 142840 },
     { id = 3496, name = "Durgen Dirgehammer", diff = 0, order = 3000, floor = 830651, x = 0.5096, y = 0.1676, display = 142837 },
   } },
-  [2981] = { name = "Hyjal Summit", raid = true, hasArt = false, minLevel = 60, recMin = 60, recMax = 60, players = 20, top = true, bosses = {
+  [2981] = { name = "Hyjal Summit", raid = true, hasArt = true, minLevel = 60, recMin = 60, recMax = 60, players = 20, top = true, bosses = {
     { id = 979811, name = "Bandalar", diff = 0, order = 100 },
     { id = 979812, name = "Ancient of Decay", diff = 0, order = 200 },
     { id = 979813, name = "Time-Lost Battalion", diff = 0, order = 300 },
