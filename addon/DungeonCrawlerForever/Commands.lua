@@ -145,6 +145,10 @@ SlashCmdList.DUNGEONMAP = function(msg)
         if ns.ShowRunsIO then ns.ShowRunsIO(msg == "runs import") end
     elseif msg == "recover" then
         if ns.SplitsRecover then ns.SplitsRecover() end
+    elseif msg == "comms stop" then
+        if ns.CommsStop then ns.CommsStop("stopped by you", 3600); ns.Print("Sharing is stopped for an hour and everything waiting was dropped. /dm comms resume starts it again.") end
+    elseif msg == "comms resume" then
+        if ns.CommsResume then ns.CommsResume(); ns.Print("Sharing may send again.") end
     elseif msg == "comms" then
         for _, line in ipairs(ns.CommsStatus and ns.CommsStatus() or {}) do ns.Print(line) end
     elseif msg == "sharing" or msg == "sharing reset" then

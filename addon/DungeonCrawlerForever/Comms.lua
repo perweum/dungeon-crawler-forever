@@ -51,6 +51,20 @@ local CLASS_AT = {}
 for i, c in ipairs(CLASSES) do CLASS_AT[c] = i end
 
 local gate, queue, batch = {}, {}, nil
+-- Failsafes (D-098): sending always has a way to stop, whatever goes wrong halfway.
+local QUEUE_MAX = 300           -- messages waiting; beyond this new ones are refused (the sender can ask again later)
+local THROTTLE_MAX = 12         -- a message the game keeps throttling is dropped after this many tries
+local WHISPER_MAX, WHISPER_WINDOW = 80, 600 -- addon whispers to one player per window; then that player is left alone
+local OFFLINE_BLOCK = 900       -- seconds a player is left alone after the game said they are not online
+local VOLUME_MAX, VOLUME_WINDOW = 600, 600  -- messages in all per window; beyond this sending pauses (circuit breaker)
+local FAIL_MAX = 6              -- refused / failed sends in a row before sending pauses
+local PAUSE_BREAKER, PAUSE_BLOCKED = 600, 900 -- seconds paused by the breaker / after the game blocked one of our actions
+local pausedUntil, pauseWhy = 0, nil
+local offlineUntil = {}         -- normalised player name -> time until which we do not whisper them
+local whisperCount = {}         -- normalised name -> { n, since }
+local recentTarget = {}         -- normalised name -> time of our last whisper to them (to recognise the game's "not playing" line as ours)
+local sentAt, sentN = 0, 0      -- the volume window
+local failRun, gap = 0, nil     -- consecutive failures; the current gap between messages (slower after a throttle)
 local lastReply, recvCount = {}, {}
 local budget = { n = 0, since = 0 }
 local lastGuildAsk, lastGroupAsk = -1e9, -1e9
@@ -78,6 +92,40 @@ local function log(what, ...)
     for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
     l[#l + 1] = { t = time(), what = what, info = table.concat(parts, " ") }
     while #l > 60 do table.remove(l, 1) end
+end
+
+local function paused() return pausedUntil > time() end
+
+-- Stop sending now: the queue and the retry list are emptied, and nothing goes out until `seconds` have passed (or ns.CommsResume).
+local late -- (the retry list, defined below)
+function ns.CommsStop(why, seconds)
+    local dropped = #queue
+    for i = #queue, 1, -1 do queue[i] = nil end
+    if late then for i = #late, 1, -1 do late[i] = nil end end
+    batch = nil
+    pausedUntil, pauseWhy = time() + (seconds or PAUSE_BREAKER), why or "stopped"
+    log("pause", pauseWhy, format("%ds, %d dropped", seconds or PAUSE_BREAKER, dropped))
+end
+function ns.CommsResume()
+    pausedUntil, pauseWhy, failRun, sentN = 0, nil, 0, 0
+    log("resume", "manual")
+end
+
+-- Stop whispering one player (they are offline, or we have said enough): their waiting messages go too.
+local function leaveAlone(key, seconds, why)
+    offlineUntil[key] = time() + seconds
+    local n = 0
+    for i = #queue, 1, -1 do
+        local q = queue[i]
+        if q.chat == "WHISPER" and q.target and norm(q.target) == key then table.remove(queue, i); n = n + 1 end
+    end
+    if late then
+        for i = #late, 1, -1 do
+            local q = late[i]
+            if q.chat == "WHISPER" and q.target and norm(q.target) == key then table.remove(late, i) end
+        end
+    end
+    log("leave alone", key, why, n .. " dropped")
 end
 
 -- base 36 numbers keep the message short
@@ -406,6 +454,12 @@ end
 local pumpFrame
 local function enqueue(prefix, text, chat, target, kind, bn, share)
     if gate[kind] == "closed" then return false end
+    if paused() then return false end
+    if #queue >= QUEUE_MAX then
+        if not gate.fullLogged then gate.fullLogged = true; log("queue full", #queue) end
+        return false
+    end
+    if chat == "WHISPER" and target and (offlineUntil[norm(target)] or 0) > time() then return false end
     queue[#queue + 1] = { prefix = prefix, text = text, chat = chat, target = target, kind = kind, bn = bn, share = share }
     if pumpFrame then pumpFrame:Show() end
     return true
@@ -413,8 +467,13 @@ end
 
 -- One message out; returns false when the queue is empty or a throttle says wait.
 function ns.CommsPump()
+    if paused() then
+        for i = #queue, 1, -1 do queue[i] = nil end
+        return false
+    end
     local m = table.remove(queue, 1)
     if not m then
+        gate.fullLogged = nil
         if batch and batch.count > 0 then
             local where = {}
             for _, k in ipairs({ "GROUP", "GUILD", "FRIENDS" }) do
@@ -432,6 +491,20 @@ function ns.CommsPump()
         if not gate.lockLogged then gate.lockLogged = true; log("lockdown", "waiting") end
         return false
     end
+    -- failsafes before anything is sent
+    local now = time()
+    if m.chat == "WHISPER" and m.target then
+        local key = norm(m.target)
+        if (offlineUntil[key] or 0) > now then return true end -- known offline or capped: dropped, not retried
+        local w = whisperCount[key]
+        if not w or now - w.since > WHISPER_WINDOW then w = { n = 0, since = now }; whisperCount[key] = w end
+        w.n = w.n + 1
+        if w.n > WHISPER_MAX then leaveAlone(key, WHISPER_WINDOW, "whisper cap") return true end
+        recentTarget[key] = now
+    end
+    if now - sentAt > VOLUME_WINDOW then sentAt, sentN = now, 0 end
+    sentN = sentN + 1
+    if sentN > VOLUME_MAX then ns.CommsStop("too many messages", PAUSE_BREAKER) return false end
     local ok, res
     if m.bn then
         if not BNSendGameData then return true end
@@ -440,14 +513,27 @@ function ns.CommsPump()
     else
         ok, res = pcall(C_ChatInfo.SendAddonMessage, m.prefix, m.text, m.chat, m.target)
     end
-    if not ok then log("error", m.kind, res) return true end
+    if not ok then
+        log("error", m.kind, res)
+        failRun = failRun + 1
+        if failRun >= FAIL_MAX then ns.CommsStop("repeated errors", PAUSE_BREAKER) return false end
+        return true
+    end
     if not readable(res) then log("secret", m.kind) return true end
-    if res == 3 then -- throttled: try again in a moment
+    if res == 3 then -- throttled: try again in a moment, slower each time, and give up on this message after a few tries
+        m.thr = (m.thr or 0) + 1
+        gap = math.min(5, (gap or SEND_GAP) * 2)
+        if m.thr > THROTTLE_MAX then
+            log("dropped", m.kind, m.target or m.chat, "throttled " .. m.thr .. " times")
+            return true
+        end
         table.insert(queue, 1, m)
-        log("throttled", m.kind)
+        log("throttled", m.kind, m.target or m.chat, m.thr)
         return false
     end
+    gap = nil
     if res == nil or res == true or res == 0 then
+        failRun = 0
         if batch then batch.count = batch.count + 1; if m.prefix == PREFIX_REC and m.share then batch.kinds[m.share] = true end end
         if not gate["ok" .. m.kind] then gate["ok" .. m.kind] = true; log("ok", m.kind, m.chat) end
     else
@@ -456,6 +542,8 @@ function ns.CommsPump()
             log("closed", m.kind, m.chat, res)
         else
             log("refused", m.kind, m.chat, res)
+            failRun = failRun + 1
+            if failRun >= FAIL_MAX then ns.CommsStop("repeated refusals", PAUSE_BREAKER) return false end
             ns.CommsDefer(m) -- an unknown refusal (inside the instance, in an encounter ...): tried again later, a few times
         end
     end
@@ -463,8 +551,9 @@ function ns.CommsPump()
 end
 
 -- Messages the game refused for a reason that may pass: tried again every 30 seconds up to 6 times, and at once when you leave the instance.
-local late = {}
+late = {}
 local function retryLate()
+    if paused() then late = {} return end
     local list = late
     late = {}
     for _, m in ipairs(list) do
@@ -474,6 +563,7 @@ end
 function ns.CommsDefer(m)
     m.tries = (m.tries or 0) + 1
     if m.tries > 6 then log("dropped", m.kind, m.tries) return end
+    if paused() or #late >= QUEUE_MAX then return end
     late[#late + 1] = m
     if #late == 1 and C_Timer then C_Timer.After(30, retryLate) end
 end
@@ -1050,6 +1140,10 @@ function ns.CommsStatus()
     local gates = {}
     for _, k in ipairs({ "GROUP", "GUILD", "WHISPER", "BN" }) do gates[#gates + 1] = k .. "=" .. (gate[k] == "closed" and "CLOSED" or (gate["ok" .. k] and "working" or "untried")) end
     out[#out + 1] = "Channels: " .. table.concat(gates, ", ")
+    if paused() then out[#out + 1] = format("SENDING IS PAUSED (%s) for another %d s. /dm comms resume to start again.", pauseWhy or "stopped", pausedUntil - time()) end
+    local off = 0
+    for _, t in pairs(offlineUntil) do if t > time() then off = off + 1 end end
+    if off > 0 then out[#out + 1] = format("Players left alone for now (offline or capped): %d.", off) end
     local nf, nk = 0, 0
     for _ in pairs(friendsNow) do nf = nf + 1 end
     for _ in pairs(knownFriends) do nk = nk + 1 end
@@ -1069,8 +1163,41 @@ if ns.isForever and CreateFrame then
         local ev = CreateFrame("Frame")
         ev:RegisterEvent("CHAT_MSG_ADDON")
         pcall(ev.RegisterEvent, ev, "BN_CHAT_MSG_ADDON")
-        for _, e in ipairs({ "FRIENDLIST_UPDATE", "BN_FRIEND_ACCOUNT_ONLINE", "BN_FRIEND_INFO_CHANGED" }) do pcall(ev.RegisterEvent, ev, e) end
+        for _, e in ipairs({ "FRIENDLIST_UPDATE", "BN_FRIEND_ACCOUNT_ONLINE", "BN_FRIEND_INFO_CHANGED", "CHAT_MSG_SYSTEM", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do pcall(ev.RegisterEvent, ev, e) end
+        -- the game's own "No player named X is currently playing." line: that player is offline, so we stop whispering them and drop what waits for them
+        local notPlaying
+        local function offlineName(msg)
+            if not readable(msg) or type(msg) ~= "string" then return nil end
+            local fmt = _G.ERR_CHAT_PLAYER_NOT_FOUND_S
+            if not notPlaying and type(fmt) == "string" then
+                notPlaying = "^" .. fmt:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1"):gsub("%%%%s", "(.+)") .. "$"
+            end
+            local n = notPlaying and msg:match(notPlaying)
+            if n then n = n:gsub("^'", ""):gsub("'$", "") end
+            return n
+        end
+        function ns.CommsSystemMessage(msg)
+            local n = offlineName(msg)
+            if n and recentTarget[norm(n)] and (offlineUntil[norm(n)] or 0) <= time() then leaveAlone(norm(n), OFFLINE_BLOCK, "not online") return true end
+        end
+        if ChatFrame_AddMessageEventFilter then
+            -- hide that line when it answers one of our own whispers (it would otherwise appear once per message): other whispers still show it
+            pcall(ChatFrame_AddMessageEventFilter, "CHAT_MSG_SYSTEM", function(_, _, msg)
+                local n = offlineName(msg)
+                local k = n and norm(n)
+                if k and recentTarget[k] and time() - recentTarget[k] < 30 then return true end
+                return false
+            end)
+        end
         ev:SetScript("OnEvent", function(_, event, prefix, text, chat, sender)
+            if event == "CHAT_MSG_SYSTEM" then
+                ns.CommsSystemMessage(prefix)
+                return
+            elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
+                -- the game blocked one of OUR actions: stop all sending for a while, so a fault elsewhere is not made worse
+                if prefix == "DungeonCrawlerForever" then ns.CommsStop("the game blocked an action of ours", PAUSE_BLOCKED) end
+                return
+            end
             if event == "CHAT_MSG_ADDON" then pcall(ns.CommsReceive, prefix, text, chat, sender)
             elseif event == "BN_CHAT_MSG_ADDON" then
                 -- prefix, text, channel, gameAccountID: the sender's character name comes from the account info
@@ -1083,7 +1210,7 @@ if ns.isForever and CreateFrame then
         pumpFrame:SetScript("OnUpdate", function(self, elapsed)
             wait = wait - elapsed
             if wait > 0 then return end
-            wait = SEND_GAP
+            wait = gap or SEND_GAP
             if not ns.CommsPump() and #queue == 0 then self:Hide() end
         end)
         pumpFrame:Hide()

@@ -2104,6 +2104,58 @@ do -- sharing runs (Comms.lua): one encoder, checks on what arrives, gates, cons
   local answered = 0
   for i = 1, 500 do sent = {}; ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Asker" .. i); while ns.CommsPump() do end; answered = answered + #sent end
   assert(answered == 400, "answers are capped at four hundred whispers per ten minutes: " .. answered)
+  -- failsafes (D-098): every one of these must stop the sending, however it fails halfway
+  _G.ERR_CHAT_PLAYER_NOT_FOUND_S = "No player named '%s' is currently playing."
+  do
+    local function fresh() ns.CommsResume(); now = now + 100000; DungeonMapDB.board = {}; DungeonMapDB.runs = { mine }; DungeonMapDB.shareAsked = true; DungeonMapDB.shareScope = "everyone"; sent = {}; result = 0 end
+    -- 1. the game says the player is not online: what waits for them is dropped, and they are left alone
+    fresh()
+    ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Ghost")
+    assert(ns.CommsPump() ~= nil) -- one message out: now Ghost has been whispered
+    local before = #sent
+    assert(before >= 1 and sent[1].chat == "WHISPER" and sent[1].target == "Ghost", "a whisper to the asker goes out first")
+    assert(ns.CommsSystemMessage("No player named 'Ghost' is currently playing.") == true, "the offline line is recognised")
+    while ns.CommsPump() do end
+    assert(#sent == before, "nothing more goes to an offline player: " .. #sent .. " vs " .. before)
+    ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Ghost"); while ns.CommsPump() do end
+    assert(#sent == before, "and a new request from them within the block sends nothing")
+    assert(ns.CommsSystemMessage("No player named 'Nobody' is currently playing.") == nil, "an offline line about somebody we did not whisper is not ours")
+    -- 2. a game that throttles forever: the message is dropped after a few tries, the pump ends
+    fresh()
+    result = 3
+    ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Busy")
+    local rounds = 0
+    while rounds < 500 do rounds = rounds + 1; ns.CommsPump(); if #sent > 0 and rounds > 40 then break end end
+    local c = 0
+    for _ in ipairs(sent) do c = c + 1 end
+    assert(c >= 2 and c <= 13, "a throttled message is tried a limited number of times (and at least more than once): " .. c)
+    sent = {}; result = 0
+    -- 3. repeated refusals pause everything, and /dm comms resume starts it again
+    fresh()
+    result = 9
+    ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Refuser")
+    for i = 1, 40 do ns.CommsPump() end
+    assert(ns.CommsStatus()[1] and table.concat(ns.CommsStatus(), "\n"):find("PAUSED"), "repeated refusals pause sending")
+    sent = {}; result = 0
+    ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Later"); while ns.CommsPump() do end
+    assert(#sent == 0, "nothing goes out while paused")
+    ns.CommsResume()
+    ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Later2"); while ns.CommsPump() do end
+    assert(#sent > 0, "after resume it sends again")
+    -- 4. a manual stop drops the queue
+    fresh()
+    ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Someone")
+    ns.CommsStop("test", 60)
+    while ns.CommsPump() do end
+    assert(#sent == 0, "a stop empties the queue")
+    -- 5. one player cannot be whispered without end
+    fresh()
+    for i = 1, 120 do ns.CommsReceive("DCFCtl", "S1\t0", "GUILD", "Greedy"); now = now + 5; while ns.CommsPump() do end end
+    local toGreedy = 0
+    for _, m in ipairs(sent) do if m.target == "Greedy" then toGreedy = toGreedy + 1 end end
+    assert(toGreedy >= 1 and toGreedy <= 80, "whispers to one player are capped per window: " .. toGreedy)
+    ns.CommsResume()
+  end
   now = now + 100000
   DungeonMapDB.runs, DungeonMapDB.board = { mine }, {}
   -- digests: compare what each side holds, ask for the gaps, answer with the runs the asker lacks (more than the old three per board)
