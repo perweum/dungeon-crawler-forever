@@ -4,6 +4,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Added
+- **Hyjal Summit loot:** all thirteen bosses now list their drops (seven had none), and The Barrow Deeps bosses list more items. Onyxia's Lair shows her current drop list.
+
 ### Fixed
 - **Sharing stops when something goes wrong.** If a player you share with goes offline, the addon stops sending to them at once and no longer fills your chat with "No player named ... is currently playing". It also gives up on messages the game keeps throttling, pauses all sending after repeated failures or if the game blocks one of its actions, and `/dm comms stop` stops everything by hand (`/dm comms resume` starts it again).
 
