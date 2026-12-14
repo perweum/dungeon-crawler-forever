@@ -9,7 +9,7 @@ Written for players: what you get, not what changed in the code. One entry per r
 ### Added
 - **Hyjal Summit loot:** all thirteen bosses now list their drops (seven had none), and the five Barrow Deeps bosses list more items. One Hyjal item whose boss is not confirmed yet is listed under Elder Minderel.
 - **Trash loot for the new raids:** Hyjal Summit and The Barrow Deeps have a Trash entry with the patterns, plans and formulas their mobs drop.
-- **Onyxia's Lair:** her list now has the new Forever drops and the classic ones (the Tier 1 helms, Scale of Onyxia, Mature Black Dragon Sinew), plus her books and librams.
+- **Onyxia's Lair:** her list now has the new Forever drops and the classic ones (the Tier 1 helms, Scale of Onyxia, Mature Black Dragon Sinew), plus her books and librams, the ward books and the Head of Onyxia.
 - **Barrow Deeps bosses behind a reputation grind:** Ravus and Darlissa, Del'lynar Songwood and Sonya Darkhallow say so in their boss panel, as nobody has reached them yet.
 
 ### Fixed
