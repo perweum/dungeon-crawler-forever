@@ -298,11 +298,11 @@ local function nowSec() return (GetServerTime and GetServerTime()) or time() end
 
 function ns.NoteInstanceEntry(initialLogin, reloadingUi)
     local t = nowSec()
-    DungeonMapDB.runs = DungeonMapDB.runs or {} -- [mapID] = last time we were inside it: the instance is still "ours" for an hour after that
+    DungeonMapDB.entryAt = DungeonMapDB.entryAt or {} -- [mapID] = last time we were inside it: the instance is still "ours" for an hour after that (NOT `runs`: that is the list of finished runs, D-099)
     local okI, inInstance, kind = pcall(IsInInstance)
     if not okI or not inInstance or (kind ~= "party" and kind ~= "raid") then
         if ns.currentInstance then
-            DungeonMapDB.runs[ns.currentInstance] = t -- just walked out
+            DungeonMapDB.entryAt[ns.currentInstance] = t -- just walked out
             local list = DungeonMapDB.entries or {}
             for i = #list, 1, -1 do
                 if list[i].id == ns.currentInstance then
@@ -318,9 +318,9 @@ function ns.NoteInstanceEntry(initialLogin, reloadingUi)
     mapID = okN and tonumber(mapID) or 0
     local was = ns.currentInstance
     ns.currentInstance = mapID
-    if initialLogin or reloadingUi or was == mapID then DungeonMapDB.runs[mapID] = t return end
-    local last = DungeonMapDB.runs[mapID]
-    DungeonMapDB.runs[mapID] = t
+    if initialLogin or reloadingUi or was == mapID then DungeonMapDB.entryAt[mapID] = t return end
+    local last = DungeonMapDB.entryAt[mapID]
+    DungeonMapDB.entryAt[mapID] = t
     if last and t - last < ENTRY_WINDOW then return end -- back into the same, not reset instance
     local list = DungeonMapDB.entries or {}
     DungeonMapDB.entries = list
@@ -331,7 +331,7 @@ end
 
 -- "<Dungeon> has been reset": the next entry is a new instance
 function ns.NoteInstanceReset(mapID)
-    if DungeonMapDB and DungeonMapDB.runs then DungeonMapDB.runs[mapID] = nil end
+    if DungeonMapDB and DungeonMapDB.entryAt then DungeonMapDB.entryAt[mapID] = nil end
 end
 
 local function recentEntries()

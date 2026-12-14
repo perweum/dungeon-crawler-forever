@@ -402,6 +402,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         if DungeonMapDB.showMinimapButton == nil then DungeonMapDB.showMinimapButton = not DungeonMapDB.welcomed end
         if ns.WhatsNewInit then ns.WhatsNewInit() end -- (before the defaults: needs to see a player who has never been welcomed)
         applyDefaults(DungeonMapDB)
+        if ns.RunsRepair then pcall(ns.RunsRepair) end -- (D-099: numbers the instance limit once wrote into the run list)
         if ns.RunsMigrate then pcall(ns.RunsMigrate) end -- runs on an old route version that RouteAliases.lua still accepts
         DungeonMapDB.taintFirst, DungeonMapDB.taintScan, DungeonMapDB.stageDiag = nil, nil, nil -- (diagnostic leftovers of the controller work)
         if ns.SetupOpeners then ns.SetupOpeners() end

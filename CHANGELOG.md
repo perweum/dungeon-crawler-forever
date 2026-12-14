@@ -4,6 +4,11 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.12] - 2026-12-14
+
+### Fixed
+- **Lua error when opening a dungeon map** ("attempt to index local 'r' (a number value)" in Records.lua). The instance counter used to store its times in the same list as your finished runs, which could leave a stray number in that list and break the Highscore tab, the run migration and the map. They are kept apart now, and a save that already has the problem is repaired when you log in (your runs are kept). Thanks to wesslan for the report.
+
 ## [0.4.11] - 2026-12-14
 
 ### Added

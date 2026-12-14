@@ -110,6 +110,39 @@ end
 
 -- Runs recorded on an old version that has an alias are moved to the current route (the old values are kept as rvWas / routeWas). Only when the run
 -- has a kill time for every boss of the current route. Safe to repeat.
+
+-- Repair for 0.4.4 - 0.4.11 (D-099): the instance limit wrote `DungeonMapDB.runs[mapID] = time` into the list of finished runs. Those numbers are moved to
+-- DungeonMapDB.entryAt and the list is packed again with the records only (in their old order), so the Highscore, the tab count and the migration below
+-- never meet a number where a run belongs. Anything else that is not a record is dropped from `runs` and `board`. Returns how many entries were moved or dropped.
+function ns.RunsRepair()
+    local db, fixed = DungeonMapDB, 0
+    if not db then return 0 end
+    local function pack(list, moveTo)
+        if type(list) ~= "table" then return {} end
+        local keys, bad = {}, false
+        for k, v in pairs(list) do
+            if type(k) == "number" and k >= 1 and k == math.floor(k) and type(v) == "table" then keys[#keys + 1] = k
+            else
+                bad = true
+                if moveTo and type(k) == "number" and type(v) == "number" then moveTo[k] = v end
+                fixed = fixed + 1
+            end
+        end
+        if not bad then
+            local n = #list
+            if n == #keys then return list end -- the usual case: a clean array
+        end
+        table.sort(keys)
+        local out = {}
+        for _, k in ipairs(keys) do out[#out + 1] = list[k] end
+        return out
+    end
+    db.entryAt = type(db.entryAt) == "table" and db.entryAt or {}
+    db.runs = pack(db.runs, db.entryAt)
+    if db.board ~= nil then db.board = pack(db.board) end
+    return fixed
+end
+
 function ns.RunsMigrate()
     local moved = 0
     local function fix(r)
@@ -126,8 +159,8 @@ function ns.RunsMigrate()
         if last > 0 and last ~= r.total then r.totalWas = r.total; r.total = last; r.finished = (r.started or 0) + last end
         moved = moved + 1
     end
-    for _, r in ipairs(DungeonMapDB and DungeonMapDB.runs or {}) do fix(r) end
-    for _, r in ipairs(DungeonMapDB and DungeonMapDB.board or {}) do fix(r) end
+    for _, r in ipairs(DungeonMapDB and DungeonMapDB.runs or {}) do if type(r) == "table" then fix(r) end end
+    for _, r in ipairs(DungeonMapDB and DungeonMapDB.board or {}) do if type(r) == "table" then fix(r) end end
     return moved
 end
 

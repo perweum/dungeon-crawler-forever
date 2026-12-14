@@ -101,7 +101,7 @@ function ns.BoardEntries(instanceID, wing, route, bracket)
     end
     for _, r in ipairs(ns.RunsFor(instanceID, wing, ns.RouteKey(route))) do consider(r) end
     for _, r in ipairs(DungeonMapDB.board or {}) do
-        if r.inst == instanceID and (r.wing or 0) == (wing or 0) then consider(r) end
+        if type(r) == "table" and r.inst == instanceID and (r.wing or 0) == (wing or 0) then consider(r) end
     end
     if ns.demo then for _, r in ipairs(ns.DemoRuns(instanceID, wing, route, bracket)) do consider(r) end end
     local list = {}
@@ -147,7 +147,7 @@ end
 function ns.RecordsCount(instanceID, wing)
     local n = 0
     for _, r in ipairs(DungeonMapDB and DungeonMapDB.runs or {}) do
-        if r.inst == instanceID and (r.wing or 0) == (wing or 0) then n = n + 1 end
+        if type(r) == "table" and r.inst == instanceID and (r.wing or 0) == (wing or 0) then n = n + 1 end
     end
     return n
 end

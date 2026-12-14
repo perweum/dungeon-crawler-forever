@@ -2895,6 +2895,36 @@ do -- combined map (no dungeon ships one now: test with a small made-up layout o
   ns.GetState().floorIndex = 1
   print("ok   combined map")
 end
+do -- D-099: numbers in the list of finished runs (the instance limit once wrote [mapID] = time into it)
+  local saveRuns, saveAt, saveBoard = DungeonMapDB.runs, DungeonMapDB.entryAt, DungeonMapDB.board
+  local saveIn, saveInfo = _G.IsInInstance, _G.GetInstanceInfo
+  local a = { id = "a", inst = 43, wing = 0, started = 1, finished = 5, total = 4 }
+  local b = { id = "b", inst = 43, wing = 0, started = 2, finished = 6, total = 4 }
+  local c = { id = "c", inst = 36, wing = 0, started = 3, finished = 7, total = 4 }
+  DungeonMapDB.runs = { a, b, c, 1700000000, [43] = 1700000100, [36] = 1700000200 }
+  DungeonMapDB.board = { { id = "x", inst = 43 }, 5 }
+  assert(pcall(ns.RecordsCount, 43, nil) and ns.RecordsCount(43, nil) == 2, "the tab count skips a number in the list")
+  assert(ns.RunsRepair() >= 3, "repair reports what it fixed")
+  assert(#DungeonMapDB.runs == 3 and DungeonMapDB.runs[1] == a and DungeonMapDB.runs[3] == c, "the records are packed again in their old order")
+  for _, r in ipairs(DungeonMapDB.runs) do assert(type(r) == "table", "only records left in the list") end
+  assert(DungeonMapDB.entryAt[43] == 1700000100 and DungeonMapDB.entryAt[36] == 1700000200, "the instance times moved to their own table")
+  assert(#DungeonMapDB.board == 1, "a stray number leaves the board")
+  assert(ns.RunsRepair() == 0, "repairing a clean save changes nothing")
+  assert(ns.RunsMigrate() ~= nil, "the migration runs on the repaired list")
+  -- the instance limit must not write into the run list any more
+  local before = #DungeonMapDB.runs
+  DungeonMapDB.entryAt = nil
+  _G.IsInInstance = function() return true, "party" end
+  _G.GetInstanceInfo = function() return "Wailing Caverns", "party", 1, "", 5, 0, false, 43 end
+  ns.currentInstance = nil
+  ns.NoteInstanceEntry(false, false)
+  assert(#DungeonMapDB.runs == before and DungeonMapDB.runs[43] == nil, "entering an instance leaves the run list alone")
+  assert(type(DungeonMapDB.entryAt) == "table" and DungeonMapDB.entryAt[43], "it is noted in entryAt")
+  ns.currentInstance = nil
+  DungeonMapDB.runs, DungeonMapDB.entryAt, DungeonMapDB.board = saveRuns, saveAt, saveBoard
+  _G.IsInInstance, _G.GetInstanceInfo = saveIn, saveInfo
+  print("ok   run list repair (D-099)")
+end
 do -- raids: sizes and the new ones first
   assert(ns.RaidLabel(ns.Dungeons[3052]) == "10-player raid" and ns.RaidLabel(ns.Dungeons[2981]) == "20-player raid" and ns.RaidLabel(ns.Dungeons[249]) == "40-player raid", "raid sizes")
   assert(ns.RaidLabel(ns.Dungeons[36]) == "Raid", "a dungeon has no raid size")
