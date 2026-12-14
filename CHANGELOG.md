@@ -8,7 +8,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ### Added
 - **Hyjal Summit loot:** all thirteen bosses now list their drops (seven had none), and the five Barrow Deeps bosses list more items. One Hyjal item whose boss is not confirmed yet is listed under Elder Minderel.
-- **Onyxia's Lair:** her list now has the new Forever drops and the classic ones (the Tier 1 helms, Scale of Onyxia, Mature Black Dragon Sinew).
+- **Trash loot for the new raids:** Hyjal Summit and The Barrow Deeps have a Trash entry with the patterns, plans and formulas their mobs drop.
+- **Onyxia's Lair:** her list now has the new Forever drops and the classic ones (the Tier 1 helms, Scale of Onyxia, Mature Black Dragon Sinew), plus her books and librams.
+- **Barrow Deeps bosses behind a reputation grind:** Ravus and Darlissa, Del'lynar Songwood and Sonya Darkhallow say so in their boss panel, as nobody has reached them yet.
 
 ### Fixed
 - **Sharing stops when something goes wrong.** If a player you share with goes offline, the addon stops sending to them at once and no longer fills your chat with "No player named ... is currently playing". It also gives up on messages the game keeps throttling, and pauses all sending after repeated failures or if the game blocks one of its actions. `/dm comms stop` stops everything by hand and `/dm comms resume` starts it again.

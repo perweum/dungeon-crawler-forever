@@ -3,7 +3,9 @@ local _, ns = ...
 ns.Changelog = { version = "0.4.11", date = "2026-12-14", sections = {
   { title = "Added", items = {
     "|cffffd100Hyjal Summit loot:|r all thirteen bosses now list their drops (seven had none), and the five Barrow Deeps bosses list more items.",
-    "|cffffd100Onyxia's Lair:|r her list now has the new Forever drops and the classic ones (the Tier 1 helms, Scale of Onyxia, Mature Black Dragon Sinew).",
+    "|cffffd100Trash loot for the new raids:|r Hyjal Summit and The Barrow Deeps have a Trash entry with the patterns, plans and formulas their mobs drop.",
+    "|cffffd100Onyxia's Lair:|r her list now has the new Forever drops and the classic ones (the Tier 1 helms, Scale of Onyxia, Mature Black Dragon Sinew), plus her books and librams.",
+    "|cffffd100Barrow Deeps bosses behind a reputation grind:|r Ravus and Darlissa, Del'lynar Songwood and Sonya Darkhallow say so in their boss panel, as nobody has reached them yet.",
   } },
   { title = "Fixed", items = {
     "|cffffd100Sharing stops when something goes wrong.|r If a player you share with goes offline, the addon stops sending to them at once and no longer fills your chat with \"No player named ...",
