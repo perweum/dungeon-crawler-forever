@@ -44,9 +44,10 @@ def scan_hits():
     sp = lua.eval("DungeonMapDB")["probe"]["spells"]
     hits = collections.defaultdict(list)
     for i in range(2, len(sp)):
-        m = re.match(r"(\d+) \| (.+?) \| icon (\d+) \| (.*)$", sp[i])
+        m = re.match(r"(\d+) \| (.+?) \| icon (\d+) \| (?:cast (-?\d+|nil) \| )?(.*)$", sp[i])
         if m:
-            hits[m.group(2).strip().lower()].append({"id": int(m.group(1)), "icon": int(m.group(3)), "desc": m.group(4)})
+            cast = int(m.group(4)) if m.group(4) and m.group(4) != "nil" else None  # None: an older scan that did not log it
+            hits[m.group(2).strip().lower()].append({"id": int(m.group(1)), "icon": int(m.group(3)), "cast": cast, "desc": m.group(5)})
     return hits
 
 def module_numbers(inst, boss):
@@ -58,7 +59,7 @@ def module_numbers(inst, boss):
         return None
     return {int(x) for x in re.findall(r"(?<![\d.])(\d{3,8})(?![\d.])", open(p, encoding="utf-8").read())}
 
-def match():
+def match(skip_done=True):
     hits = scan_hits()
     lists = collections.OrderedDict()
     with open(os.path.join(ROOT, "data/manual/abilities_screenshots.csv"), encoding="utf-8") as f:
@@ -71,7 +72,7 @@ def match():
                 done.add((int(r["instanceMapID"]), r["boss"].strip()))
     out = collections.OrderedDict()
     for (inst, boss), rows in lists.items():
-        if (inst, boss) in done:
+        if skip_done and (inst, boss) in done:
             continue
         bw = module_numbers(inst, boss)
         need = collections.Counter(rows)
@@ -190,9 +191,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boss")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--all", action="store_true", help="include bosses that already have verified rows (to redo them)")
     ap.add_argument("--picks", action="store_true", help="print the final pick of every ability")
     a = ap.parse_args()
-    out = match()
+    out = match(skip_done=not a.all)
     if a.write or a.picks:
         picks = choose(out)
         n_sure = n_prob = 0

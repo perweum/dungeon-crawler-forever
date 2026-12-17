@@ -469,7 +469,7 @@ end
 
 -- /dm probe spells [from to] name, name, ...  (OQ-051): which spell ids carry these names in THIS client? The boss spells of the new raids are not in the
 -- static client tables (they arrive as hotfixes), but the running game knows them. Scans C_Spell.GetSpellInfo over an id range (default 1 - 1,700,000, in
--- small steps so the game does not stall) and logs every id whose name is one of the given names, with its icon and description, to chat and to
+-- small steps so the game does not stall) and logs every id whose name is one of the given names, with its icon, cast time (ms) and description, to chat and to
 -- DungeonMapDB.probe.spells (/reload saves it). '/dm probe spells all [from to]' scans for the names in ProbeNames.lua (developer file), '/dm probe spells stop' ends a scan. Only names are compared; nothing is changed.
 local spellScan
 function ns.ProbeSpells(arg)
@@ -511,7 +511,7 @@ function ns.ProbeSpells(arg)
                     local ok, v = pcall(C_Spell.GetSpellDescription, h.id)
                     if ok and type(v) == "string" and not (issecretvalue and issecretvalue(v)) then d = v end
                 end
-                out[#out + 1] = format("%d | %s | icon %s | %s", h.id, h.name, show(h.icon), (d:gsub("[\r\n|]+", " ")):sub(1, 160))
+                out[#out + 1] = format("%d | %s | icon %s | cast %s | %s", h.id, h.name, show(h.icon), show(h.cast), (d:gsub("[\r\n|]+", " ")):sub(1, 160))
             end
             out[#out + 1] = format("--- done: %d hit(s) in ids %d-%d", #hits, from, to)
             ns.Print(format("spells: done, %d hit(s). /reload saves them to DungeonMapDB.probe.spells in the SavedVariables file.", #hits))
@@ -525,7 +525,7 @@ function ns.ProbeSpells(arg)
             if ok and type(info) == "table" then
                 local nm = info.name
                 if type(nm) == "string" and not (issecretvalue and issecretvalue(nm)) and wanted[nm:lower()] then
-                    hits[#hits + 1] = { id = i, name = nm, icon = info.iconID }
+                    hits[#hits + 1] = { id = i, name = nm, icon = info.iconID, cast = info.castTime }
                 end
             end
         end

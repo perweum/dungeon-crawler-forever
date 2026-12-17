@@ -2,17 +2,18 @@
 """Write addon/DungeonCrawlerForever/ProbeNames.lua: the ability names of every boss that has a list in data/manual/abilities_screenshots.csv but no
 maintainer-verified spell ids yet (abilities_verified.csv). `/dm probe spells all` in game scans the spell data for exactly these names, so nothing long
 has to be typed into the chat (its line limit is about 255 characters). A developer file: not in the release zip (tools/package.py DEV_ONLY).
-Usage: tools/gen_probe_names.py"""
-import csv, os
+Usage: tools/gen_probe_names.py [--all]"""
+import csv, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
     done = set()
-    with open(os.path.join(ROOT, "data/manual/abilities_verified.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if (r["spellID"] or "").strip():
-                done.add((r["instanceMapID"], r["boss"].strip()))
+    if "--all" not in sys.argv:  # --all: every listed boss again (to rescan, for example after the scan logged more)
+        with open(os.path.join(ROOT, "data/manual/abilities_verified.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if (r["spellID"] or "").strip():
+                    done.add((r["instanceMapID"], r["boss"].strip()))
     names, seen = [], set()
     with open(os.path.join(ROOT, "data/manual/abilities_screenshots.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):

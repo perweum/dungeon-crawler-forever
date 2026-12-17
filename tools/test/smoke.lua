@@ -1073,7 +1073,7 @@ do
     ns.ProbeSpells("")  -- usage
     ns.ProbeSpells("100 200 Spell150, spell 151 ,  Nothing")
     local log = DungeonMapDB.probe and DungeonMapDB.probe.spells
-    assert(type(log) == "table" and log[2] and log[2]:find("^150 | Spell150"), "id 150 is found by its name")
+    assert(type(log) == "table" and log[2] and log[2]:find("^150 | Spell150 | icon 134400 | cast 1500"), "id 150 is found by its name")
     assert(log[#log]:find("1 hit", 1, true), "the scan reports how many it found")
     ns.ProbeSpells("stop")
     local savedNames = ns.ProbeNames
