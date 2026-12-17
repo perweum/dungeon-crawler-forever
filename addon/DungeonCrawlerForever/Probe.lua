@@ -284,12 +284,9 @@ end
 local MODEL_IDS = {
     { 329601, "M2 doodad (control: a model file that must work)" },
     { 326873, "M2 doodad (second control)" },
-    { 7385605, "Hyjal Rootspire WMO (small: 3 groups)" },
-    { 7748971, "The Drowned City WMO (11 groups)" },
-    { 7732775, "Hall of Thanes WMO (20 groups)" },
-    { 7377922, "Hyjal Undergrove WMO (6 groups, large)" },
-    { 7556031, "The Barrow Deeps interior WMO (41 groups, very large)" },
 }
+-- World models (WMO) CRASHED the game client when given to any of the three viewers (maintainer, 2026-12-17, OQ-050): refused unless "force" is added.
+local WMO_IDS = { [7385605] = true, [7748971] = true, [7732775] = true, [7377922] = true, [7556031] = true }
 local MODEL_METHODS = {
     PlayerModel = { "SetModel", "SetModelByFileID", "GetModelFileID", "SetCamDistanceScale", "SetFacing", "SetPosition", "SetCamera", "ClearModel" },
     Model = { "SetModel", "GetModelFileID", "SetCamDistanceScale", "SetFacing", "SetPosition", "SetCamera", "ClearModel" },
@@ -424,17 +421,22 @@ end
 function ns.ProbeModel(arg)
     arg = arg or "list"
     if arg == "list" then
-        ns.Print("/dm probe model <FileDataID> opens three viewers with that model; '/dm probe model off' closes them. Ids worth trying, in this order:")
+        ns.Print("/dm probe model <FileDataID> opens three viewers with that model; '/dm probe model off' closes them. Model files (M2) that work:")
         for _, e in ipairs(MODEL_IDS) do ns.Print(format("  %d  %s", e[1], e[2])) end
-        ns.Print("Send back the lines (chat or DungeonMapDB.probe.model after /reload) and say which viewers showed something.")
+        ns.Print("World models (WMO) crashed the game client when tried (2026-12-17), so they are refused unless you add 'force': '/dm probe model <id> force'.")
         return
     end
     if arg == "off" then
         if modelWin then modelWin:Hide() end
         return
     end
-    local id = tonumber(arg)
+    local word, force = arg:match("^(%S+)%s*(%S*)")
+    local id = tonumber(word)
     if not id or id < 1 then ns.Print("model: give a FileDataID, 'list' or 'off'"); return end
+    if WMO_IDS[id] and force ~= "force" then
+        ns.Print(format("model: %d is a world model (WMO). That crashed the game client when tried, so it is refused. '/dm probe model %d force' tries it anyway.", id, id))
+        return
+    end
     DungeonMapDB.probe = DungeonMapDB.probe or {}
     DungeonMapDB.probe.model = DungeonMapDB.probe.model or {}
     mlog(format("--- file %d, build %s, project %s", id, show(select(4, GetBuildInfo())), show(_G.WOW_PROJECT_ID)))

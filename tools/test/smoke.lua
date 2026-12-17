@@ -1011,10 +1011,12 @@ do
   end)
   try("  model probe: list, a file id, off, and a client that has no model frames", function()
     ns.ProbeModel("list")
-    ns.ProbeModel("7385605")
+    DungeonMapDB.probe = nil
+    ns.ProbeModel("7385605") -- a world model: refused, nothing is created
+    assert(not (DungeonMapDB.probe and DungeonMapDB.probe.model and #DungeonMapDB.probe.model > 0), "a world model is refused without force")
+    ns.ProbeModel("329601")
     local log = DungeonMapDB.probe and DungeonMapDB.probe.model
     assert(type(log) == "table" and #log >= 3, "the probe logs what it did")
-    ns.ProbeModel("329601")
     ns.ProbeModel("off")
     ns.ProbeModel("nonsense")
     local realCF = _G.CreateFrame
@@ -1022,7 +1024,7 @@ do
       if kind == "PlayerModel" or kind == "Model" or kind == "ModelScene" then error("no such frame type: " .. kind) end
       return realCF(kind, ...)
     end
-    ns.ProbeModel("7385605") -- a missing frame type is a line in the log, not an error
+    ns.ProbeModel("329601") -- a missing frame type is a line in the log, not an error
     _G.CreateFrame = realCF
     local hit = false
     for _, l in ipairs(DungeonMapDB.probe.model) do if l:find("CreateFrame failed") then hit = true end end
