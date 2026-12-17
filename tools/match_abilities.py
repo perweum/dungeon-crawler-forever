@@ -13,8 +13,9 @@ For every listed ability name the scan gives candidate ids (same name). The choi
   open      several ids and nothing to choose by (then the ids in the new range 1,200,000+ that have a description are listed)
   none      the scan found no spell with that name
 
-Bosses that already have rows in abilities_verified.csv are skipped.
-Usage: tools/match_abilities.py [--boss NAME] [--write]   (WOW_DIR points at the game folder; it reads BigWigs_Forever from there too)
+Report mode skips bosses that already have rows in abilities_verified.csv (--all includes them). --picks / --write choose ONE spell per ability name
+(choose_one: the one with a cast time and a description, ties to BigWigs, else asked) and replace the earlier rows of those bosses.
+Usage: tools/match_abilities.py [--boss NAME] [--picks] [--write]   (WOW_DIR points at the game folder; it reads BigWigs_Forever from there too)
   --write   append the rows of every boss whose abilities are all unique / bigwigs to data/manual/abilities_verified.csv (PROBABLE ones are marked in the note)
 Needs the `lupa` package (to read the SavedVariables file).
 """
@@ -104,80 +105,124 @@ def match(skip_done=True):
     return out
 
 def changes_by_name():
-    """(instanceMapID, boss) -> {name: [change text of each listed row]}"""
-    out = collections.defaultdict(lambda: collections.defaultdict(list))
+    """(instanceMapID, boss) -> {name: [change text of each listed row]}, in list order"""
+    out = collections.OrderedDict()
     with open(os.path.join(ROOT, "data/manual/abilities_screenshots.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            out[(int(r["instanceMapID"]), r["boss"])][r["name"]].append(r["change"] or "")
+            out.setdefault((int(r["instanceMapID"]), r["boss"]), collections.OrderedDict()).setdefault(r["name"], []).append(r["change"] or "")
     return out
 
-def choose(out):
-    """{(inst, boss): [(name, spellID, how, note), ...]} in list order. Sure ones are plain; the rest are marked PROBABLE in the note:
-    an 'Unchanged' ability is an old spell (the old candidate that another boss's list settled, else the lowest old id), a new one is the candidate nearest
-    to the ids already settled for the boss (else the lowest id in the new range)."""
+NEW_RANGE = 1200000
+
+def score(c):
+    """How much a spell looks like the ability itself and not one of its triggered effects: a cast time counts most, a description next."""
+    return (2 if (c.get("cast") or 0) > 0 else 0) + (1 if c["desc"].strip() else 0)
+
+def choose_one():
+    """One spell per ability NAME (Wowhead lists the effects of an ability too: three Snowlder Toss, two Out With a Bang ...; the maintainer wants one).
+    {(inst, boss): [(name, spellID or 0, how, note), ...]} in list order. how: sure / probable / ask.
+      1. a new ability: among the same-name spells of the new id range that belong to this boss (those its BigWigs module uses, plus those next to
+         ids already settled for it: within 3000) the one with a cast time and a description, else the one with either;
+      2. a tie goes to the one the BigWigs module also uses (cross-check, D-103); a tie that is left is asked, not guessed;
+      3. an 'Unchanged' / 'Updated' ability is an old spell: the old one the module uses, or the one another boss's list settled, else asked."""
+    hits = scan_hits()
     chg = changes_by_name()
-    old_settled = collections.defaultdict(list)  # name -> old-range ids settled for an Unchanged ability (BigWigs / unique)
-    for (inst, boss), res in out.items():
-        for r in res:
-            if r["how"] in ("unique", "exact", "bigwigs") and all("Unchanged" in c for c in chg[(inst, boss)][r["name"]]):
-                old_settled[r["name"]] += [i for i in r["ids"] if i < 1200000]
-    picks = collections.OrderedDict()
-    for (inst, boss), res in out.items():
-        settled = [i for r in res if r["how"] in ("unique", "exact", "bigwigs") for i in r["ids"] if i >= 1200000]
-        med = sorted(settled)[len(settled) // 2] if settled else None
-        rows = []
-        for r in res:
-            k, ids = r["k"], sorted(c["id"] for c in r["cands"])
-            changes = chg[(inst, boss)][r["name"]]
-            if r["how"] in ("unique", "exact", "bigwigs"):
-                why = {"unique": "the only spell with this name", "exact": "as many spells with this name as listed: all of them",
-                       "bigwigs": "chosen among same-name spells by the BigWigs_Forever module (cross-check)"}[r["how"]]
-                rows += [(r["name"], i, r["how"], f"id found by the in-game scan; {why}") for i in r["ids"][:k]]
-                continue
-            if r["how"] == "none":
-                rows += [(r["name"], 0, "none", "NOT FOUND by the in-game scan")]
-                continue
+    picked = {}  # data/manual/abilities_pick.csv: the maintainer's (or a reasoned) explicit choice for one ability of one boss
+    pp = os.path.join(ROOT, "data/manual/abilities_pick.csv")
+    if os.path.exists(pp):
+        with open(pp, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                picked[(int(r["instanceMapID"]), r["boss"], r["name"])] = r
+    bws = {k: module_numbers(*k) or set() for k in chg}
+    def pools(k):
+        res = {}
+        for name, changes in chg[k].items():
+            cands = hits.get(name.lower(), [])
             unchanged = bool(changes) and all("Unchanged" in c or "Updated" in c for c in changes)
-            if r["how"] == "cluster" and not unchanged:
-                rows += [(r["name"], i, "probable", f"PROBABLE: {len(ids)} spells share this name; the one next to this boss's other spell ids (alternatives {', '.join(str(x) for x in ids if x != i)[:60]})") for i in r["ids"]]
-                continue
-            pool = [i for i in ids if i < 1200000] if unchanged else ([i for i in ids if i >= 1200000] or ids)
-            pick = [i for i in r["ids"] if i in pool]  # BigWigs-confirmed first
             if unchanged:
-                pick += [i for i in old_settled.get(r["name"], []) if i in pool and i not in pick]
-                if len(pick) < k:  # an old spell with nothing to choose by: not guessed, the maintainer is asked
-                    rows += [(r["name"], 0, "ask", f"an existing (Unchanged) spell, {len(pool)} old spells share the name: {', '.join(map(str, pool))[:80]}")]
-                    continue
-            key = (lambda i: abs(i - med)) if med else (lambda i: i)
-            pick += sorted([i for i in pool if i not in pick], key=key)
-            pick = pick[:k]
-            alts = [x for x in ids if x not in pick]
-            rows += [(r["name"], i, "probable", f"PROBABLE: {len(ids)} spells share this name; picked by {'old spell (Unchanged)' if unchanged else 'nearest id to the boss other spells'} (alternatives {', '.join(map(str, alts))[:70]}{'...' if len(', '.join(map(str, alts))) > 70 else ''})") for i in pick]
-        picks[(inst, boss)] = rows
+                pool = [c for c in cands if c["id"] < NEW_RANGE]
+            else:
+                pool = [c for c in cands if c["id"] >= NEW_RANGE] or cands
+            res[name] = (cands, pool, unchanged)
+        return res
+    allpools = {k: pools(k) for k in chg}
+    old_settled = collections.defaultdict(set)  # name -> old ids settled for an Unchanged ability (module or a single candidate)
+    for k, res in allpools.items():
+        for name, (cands, pool, unchanged) in res.items():
+            if unchanged:
+                inter = [c["id"] for c in pool if c["id"] in bws[k]]
+                if len(inter) == 1:
+                    old_settled[name].add(inter[0])
+                elif len(pool) == 1:
+                    old_settled[name].add(pool[0]["id"])
+    picks = collections.OrderedDict()
+    for k, res in allpools.items():
+        bw = bws[k]
+        settled = [pool[0]["id"] for name, (cands, pool, unchanged) in res.items() if len(pool) == 1 and not unchanged and pool[0]["id"] >= NEW_RANGE]
+        rows = []
+        for name, (cands, pool, unchanged) in res.items():
+            if (k[0], k[1], name) in picked:
+                r = picked[(k[0], k[1], name)]
+                sure = (r["confidence"] or "sure") == "sure"
+                rows.append((name, int(r["spellID"]), "sure" if sure else "probable", ("" if sure else "PROBABLE: ") + "chosen by hand: " + r["note"]))
+                continue
+            if not cands:
+                rows.append((name, 0, "none", "NOT FOUND by the in-game scan"))
+                continue
+            if unchanged:
+                inter = [c["id"] for c in pool if c["id"] in bw]
+                known = [i for i in old_settled.get(name, ()) if i in {c["id"] for c in pool}]
+                if len(pool) == 1:
+                    rows.append((name, pool[0]["id"], "sure", "an existing spell; the only one with this name"))
+                elif len(inter) == 1:
+                    rows.append((name, inter[0], "sure", "an existing (Unchanged) spell; the one the BigWigs_Forever module uses (cross-check)"))
+                elif len(known) == 1:
+                    rows.append((name, known[0], "probable", "PROBABLE: an existing (Unchanged) spell; the same one another boss's list settled"))
+                else:
+                    rows.append((name, 0, "ask", f"an existing (Unchanged) spell; {len(pool)} old spells share the name: {', '.join(str(c['id']) for c in pool)[:90]}"))
+                continue
+            if len(pool) == 1:
+                rows.append((name, pool[0]["id"], "sure", "the only spell with this name"))
+                continue
+            rel = [c for c in pool if c["id"] in bw or (settled and min(abs(c["id"] - x) for x in settled) <= 3000)] or pool
+            top = max(score(c) for c in rel)
+            best = [c for c in rel if score(c) == top]
+            how_txt = {3: "has a cast time and a description", 2: "has a cast time", 1: "has a description", 0: "has neither a cast time nor a description"}[top]
+            if len(best) == 1:
+                c = best[0]
+                alts = [x["id"] for x in pool if x["id"] != c["id"]]
+                how = "sure" if top >= 1 and len(rel) < len(pool) + 1 and (top >= 2 or c["id"] in bw) else "probable"
+                rows.append((name, c["id"], how, f"{'' if how == 'sure' else 'PROBABLE: '}{len(pool)} spells share this name; this one {how_txt} (the others have less)" + (f"; {', '.join(map(str, alts))[:60]}" if False else "")))
+                continue
+            tie = [c for c in best if c["id"] in bw]
+            if len({(c["icon"], c["desc"].strip(), c.get("cast") or 0) for c in best}) == 1:  # the same icon, text and cast time: the tooltip is the same whichever
+                c = sorted(best, key=lambda c: (c["id"] not in bw, c["id"]))[0]
+                rows.append((name, c["id"], "sure", f"{len(pool)} spells share this name; {len(best)} of them look exactly the same (same icon, text and cast time): this one"))
+            elif len(tie) == 1:
+                rows.append((name, tie[0]["id"], "sure", f"{len(pool)} spells share this name; {len(best)} {how_txt}; the one the BigWigs_Forever module uses (cross-check)"))
+            else:
+                rows.append((name, 0, "ask", f"{len(best)} spells {how_txt} and look the same: " + ", ".join(f"{c['id']}(cast {c.get('cast')})" for c in best)[:110]))
+        picks[k] = rows
     return picks
 
 def write_verified(picks):
     path = os.path.join(ROOT, "data/manual/abilities_verified.csv")
-    t = open(path, newline="", encoding="utf-8").read()
-    nl = "\r\n" if "\r\n" in t else "\n"
-    if not t.endswith(nl):
-        t += nl
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator=nl)
+    with open(path, newline="", encoding="utf-8") as f:
+        lines = list(csv.reader(f))
+    header, body = lines[0], lines[1:]
+    redo = {(str(i), b) for (i, b) in picks}
+    body = [r for r in body if (r[0], r[1]) not in redo]  # the lists made here replace the earlier ones of these bosses
     names = {}
     for (inst, boss), rows in picks.items():
-        if any(h == "none" for _, _, h, _ in rows):
-            print(f"  skipped {boss}: some ability was not found")
-            continue
-        seen = set()
         for name, sid, how, note in rows:
-            if sid in seen or how == "ask":
+            if how in ("ask", "none") or not sid:
                 continue
-            seen.add(sid)
-            w.writerow([inst, boss, sid, f"maintainer's list 2026-12-17; {note}"])
+            body.append([str(inst), boss, str(sid), f"maintainer's list 2026-12-17; one spell per name; {note}"])
             names[sid] = name
-    open(path, "w", newline="", encoding="utf-8").write(t + buf.getvalue())
-    # the names the static client table lacks (the generator needs them): data/manual/spell_names_hotfix.csv
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(header)
+        w.writerows(body)
     static = {int(r["ID"]) for r in csv.DictReader(open(os.path.join(ROOT, "data/raw", open(os.path.join(ROOT, "data/BUILD")).read().strip(), "SpellName.csv"), encoding="utf-8"))}
     hp = os.path.join(ROOT, "data/manual/spell_names_hotfix.csv")
     have = {int(r["spellID"]) for r in csv.DictReader(open(hp, encoding="utf-8"))}
@@ -194,27 +239,22 @@ def main():
     ap.add_argument("--all", action="store_true", help="include bosses that already have verified rows (to redo them)")
     ap.add_argument("--picks", action="store_true", help="print the final pick of every ability")
     a = ap.parse_args()
-    out = match(skip_done=not a.all)
     if a.write or a.picks:
-        picks = choose(out)
-        n_sure = n_prob = 0
+        picks = choose_one()
+        tally = collections.Counter()
         for (inst, boss), rows in picks.items():
             if a.boss and a.boss.lower() != boss.lower():
                 continue
             print(f"\n== {boss} ({inst})")
             for name, sid, how, note in rows:
-                prob = how == "probable"
-                n_sure += not prob
-                n_prob += prob
-                if how == "ask":
-                    print(f"  ASK       {name:<26} -        {note}")
-                    continue
-                print(f"  {'PROBABLE' if prob else 'sure':<9} {name:<26} {sid:<8} {note[note.find('PROBABLE')+10:][:100] if prob else ''}")
-        print(f"\n{n_sure} sure, {n_prob} probable")
+                tally[how] += 1
+                print(f"  {how.upper():<9} {name:<26} {sid or '-':<8} {note[:105] if how != 'sure' else ''}")
+        print("\n", dict(tally))
         if a.write:
             write_verified({k: v for k, v in picks.items() if not a.boss or a.boss.lower() == k[1].lower()})
-            print("written to data/manual/abilities_verified.csv (and the hotfix names)")
+            print("written to data/manual/abilities_verified.csv (the earlier rows of these bosses are replaced) and the hotfix names")
         return
+    out = match(skip_done=not a.all)
     tally = collections.Counter()
     for (inst, boss), res in out.items():
         if a.boss and a.boss.lower() != boss.lower():

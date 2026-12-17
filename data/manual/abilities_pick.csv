@@ -1,0 +1,10 @@
+instanceMapID,boss,name,spellID,confidence,note
+3052,Ravus and Darlissa,Moonfire,8924,sure,"Wowhead says Rank 2 (updated, values changed): the classic rank-2 Moonfire"
+3052,Ravus and Darlissa,Frost Trap,13810,probable,"Wowhead says renamed: the classic spell 13810 was Frost Trap Aura and is now named Frost Trap (alternative 13809, the hunter spell)"
+2981,Sylvestris Dusksong,Elune's Grace,1272794,sure,"matched by the description the maintainer pasted from Wowhead: 'Elune blesses Sylvestris' (the other id is the Stormwraith's)"
+2981,Time-Lost Battalion,Phasic Rend,1291146,sure,"matched by the description the maintainer pasted: 'slashes through the target's phase, dealing Arcane damage and building unstable energy'"
+2981,Elder Minderel,Faerie Fire,1288561,sure,"matched by the description the maintainer pasted: 'armor and resistances ... for 25 sec'"
+2981,Council of Thorns,Berserk,1289125,sure,"matched by the description the maintainer pasted: 'until canceled' (the other id lasts 5 min)"
+2981,The Wild King,Chain Lightning,1270201,sure,"matched by the description the maintainer pasted: 'arcs to another nearby enemy' (the other id is Elder Tangleclaw's bolt)"
+3052,Del'lynar Songwood,Inexorable Advance,1296945,probable,"two spells with the same text (icons differ); the first of them"
+3052,Ravus and Darlissa,Love Crazed,1309016,probable,"the icon matches the screenshot (orange spiral); 1309016 (+50% attack speed, +318 damage) looks boss-tuned, 1328906 (+18%, +18) does not; the cluster id 1292383 has another icon"

@@ -51,251 +51,226 @@ instanceMapID,boss,spellID,note
 429,Cho'Rush the Observer,15531,"Wowhead, checked by maintainer 2026-11-02"
 429,Cho'Rush the Observer,15982,"Wowhead, checked by maintainer 2026-11-02"
 429,Cho'Rush the Observer,15234,"Wowhead, checked by maintainer 2026-11-02"
-3052,Sonya Darkhallow,1292467,"maintainer's Wowhead screenshot, 2026-12-17; PROBABLE: Blink has several candidates; this is the one in the Barrow Deeps id cluster (alternatives 1292474, 1324299). Maintainer to confirm the id on Wowhead"
-3052,Sonya Darkhallow,1293002,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Sonya Darkhallow,1292989,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Sonya Darkhallow,1292396,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Sonya Darkhallow,1292753,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only); the only spell with this name"
-3052,Sonya Darkhallow,1305053,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Sonya Darkhallow,1305343,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Sonya Darkhallow,1292387,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Ravus and Darlissa,13810,"maintainer's Wowhead screenshot, 2026-12-17; Darlissa's Frost Trap (Wowhead: updated, renamed): the classic spell 'Frost Trap Aura', now named Frost Trap. PROBABLE (alternative 13809, the hunter spell)"
-3052,Ravus and Darlissa,1309016,"maintainer's Wowhead screenshot, 2026-12-17; PROBABLE: Love Crazed; icon matches the screenshot, two spells share it (1309016: +50% attack speed, 1328906: +18%). Maintainer to confirm the id on Wowhead"
-3052,Ravus and Darlissa,8924,"maintainer's Wowhead screenshot, 2026-12-17; Moonfire Rank 2 (Wowhead: updated, values changed): the classic rank-2 spell"
-3052,Ravus and Darlissa,1292397,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only) (the other 'Out With a Bang' is 1292407)"
-3052,Ravus and Darlissa,1292407,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only) (the other 'Out With a Bang' is 1292397)"
-3052,Ravus and Darlissa,1293180,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Ravus and Darlissa,1292375,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only) (1292376 is the companion spell)"
-3052,Ravus and Darlissa,1292465,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; the only spell with this name"
-3052,Ravus and Darlissa,1292412,"maintainer's Wowhead screenshot, 2026-12-17; id found by the in-game scan; confirmed against BigWigs_Forever (cross-check only)"
-3052,Chillhowl,1302609,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Chillhowl,1311628,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Chillhowl,1302882,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Chillhowl,1304936,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Chillhowl,1302623,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Chillhowl,1305338,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Chillhowl,1302766,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-3052,Chillhowl,1302770,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-3052,Chillhowl,1302846,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-3052,Chillhowl,1302987,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; picked by nearest id to the boss other spells (alternatives 1310274, 1320984)"
-3052,Chillhowl,1302989,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; picked by nearest id to the boss other spells (alternatives 1310274, 1320984)"
-3052,Chillhowl,1305105,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; picked by nearest id to the boss other spells (alternatives 1310274, 1320984)"
-3052,Amethrax,1304518,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Amethrax,1305127,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Amethrax,1322304,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Amethrax,1305867,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Del'lynar Songwood,1295752,maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1295760)
-3052,Del'lynar Songwood,1297881,maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1295760)
-3052,Del'lynar Songwood,1295764,maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1295760)
-3052,Del'lynar Songwood,1298674,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Del'lynar Songwood,1296945,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Del'lynar Songwood,1297898,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Del'lynar Songwood,1297971,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Del'lynar Songwood,1297904,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Del'lynar Songwood,1295651,maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1295656)
-3052,Del'lynar Songwood,1296873,maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1295656)
-3052,Del'lynar Songwood,1295659,maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1295656)
-3052,Del'lynar Songwood,1297966,"maintainer's list 2026-12-17; PROBABLE: 6 spells share this name; the one next to this boss's other spell ids (alternatives 23171, 25158, 367699, 367701, 367719)"
-3052,Khalith the Dreadspinner,1308194,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Khalith the Dreadspinner,1311115,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Khalith the Dreadspinner,1308207,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Khalith the Dreadspinner,26662,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Khalith the Dreadspinner,1292327,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Khalith the Dreadspinner,1317271,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-3052,Khalith the Dreadspinner,1317272,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-3052,Khalith the Dreadspinner,1292328,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Elder Tangleclaw,26662,"maintainer's list 2026-12-17; PROBABLE: 19 spells share this name; picked by old spell (Unchanged) (alternatives 23397, 26068, 26615, 27680, 28498, 365122, 368388, 417141, 424759, 442...)"
-3052,Elder Tangleclaw,1302131,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Elder Tangleclaw,1298962,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1299004)
-3052,Elder Tangleclaw,1317271,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-3052,Elder Tangleclaw,1317272,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-3052,Elder Tangleclaw,1298801,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Elder Tangleclaw,1302496,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1304967)
-3052,Well of Sorrow,1289125,"maintainer's list 2026-12-17; PROBABLE: 19 spells share this name; picked by nearest id to the boss other spells (alternatives 23397, 26068, 26615, 26662, 27680, 28498, 365122, 368388, 417141, 4247...)"
-3052,Well of Sorrow,1293599,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Well of Sorrow,1293569,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Well of Sorrow,1293537,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1293381, 1311134, 1311137)"
-3052,Well of Sorrow,1293400,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Well of Sorrow,1293604,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Umbrinoth,1295984,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Umbrinoth,1296016,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-3052,Umbrinoth,1295704,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-3052,Umbrinoth,1295767,"maintainer's list 2026-12-17; PROBABLE: 6 spells share this name; picked by nearest id to the boss other spells (alternatives 440895, 440925, 461615, 1295808, 1295809)"
-3052,Umbrinoth,1295719,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1295722)
-3052,Umbrinoth,1295687,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1295903)
-2981,Bandalar,1250381,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Bandalar,1250316,"maintainer's list 2026-12-17; PROBABLE: 15 spells share this name; picked by nearest id to the boss other spells (alternatives 6913, 21962, 21963, 21964, 447587, 467079, 469142, 1250320, 1250350, 1...)"
-2981,Bandalar,1250357,"maintainer's list 2026-12-17; PROBABLE: 15 spells share this name; picked by nearest id to the boss other spells (alternatives 6913, 21962, 21963, 21964, 447587, 467079, 469142, 1250320, 1250350, 1...)"
-2981,Bandalar,1250387,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-2981,Bandalar,1250396,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-2981,Bandalar,1317271,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-2981,Bandalar,1317272,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-2981,Bandalar,1250462,"maintainer's list 2026-12-17; PROBABLE: 7 spells share this name; the one next to this boss's other spell ids (alternatives 7966, 8148, 1288548, 1299872, 1299875, 1330887)"
-2981,Bandalar,1250494,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Tracker Stillwind,1287747,"maintainer's list 2026-12-17; PROBABLE: 19 spells share this name; picked by nearest id to the boss other spells (alternatives 23397, 26068, 26615, 26662, 27680, 28498, 365122, 368388, 417141, 4247...)"
-2981,Tracker Stillwind,1289375,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Tracker Stillwind,1294269,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Tracker Stillwind,1294273,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Tracker Stillwind,1288972,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Tracker Stillwind,1294270,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Tracker Stillwind,1288850,"maintainer's list 2026-12-17; PROBABLE: 8 spells share this name; picked by nearest id to the boss other spells (alternatives 407546, 407548, 407551, 407553, 407568, 1288845)"
-2981,Tracker Stillwind,1288847,"maintainer's list 2026-12-17; PROBABLE: 8 spells share this name; picked by nearest id to the boss other spells (alternatives 407546, 407548, 407551, 407553, 407568, 1288845)"
-2981,Tracker Stillwind,1294274,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Tracker Stillwind,1285990,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Tracker Stillwind,1288961,"maintainer's list 2026-12-17; PROBABLE: 12 spells share this name; picked by nearest id to the boss other spells (alternatives 2643, 14443, 18651, 20735, 21390, 28751, 1236190, 1286183, 1293958)"
-2981,Tracker Stillwind,1289055,"maintainer's list 2026-12-17; PROBABLE: 12 spells share this name; picked by nearest id to the boss other spells (alternatives 2643, 14443, 18651, 20735, 21390, 28751, 1236190, 1286183, 1293958)"
-2981,Tracker Stillwind,1289053,"maintainer's list 2026-12-17; PROBABLE: 12 spells share this name; picked by nearest id to the boss other spells (alternatives 2643, 14443, 18651, 20735, 21390, 28751, 1236190, 1286183, 1293958)"
-2981,Tracker Stillwind,1288908,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Tracker Stillwind,1287976,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Old Gloomlurker,1315307,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Old Gloomlurker,1271848,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Old Gloomlurker,1306438,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Old Gloomlurker,1289927,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Gharalis the Abyssal,1263726,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1263244, 1263733, 1263738)"
-2981,Gharalis the Abyssal,1263086,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Gharalis the Abyssal,1298627,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Gharalis the Abyssal,1263129,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Gharalis the Abyssal,1287664,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Time-Lost Battalion,1291148,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1290729,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1290791,"maintainer's list 2026-12-17; PROBABLE: 9 spells share this name; the one next to this boss's other spell ids (alternatives 427725, 427726, 431757, 461053, 461054, 469357, 1219390, 123)"
-2981,Time-Lost Battalion,1290793,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1291019,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1291026,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1291028, 1294051, 1294592)"
-2981,Time-Lost Battalion,1291080,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1291102,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; the one next to this boss's other spell ids (alternatives 21055, 22426)"
-2981,Time-Lost Battalion,1291107,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1313152,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1313153)
-2981,Time-Lost Battalion,1291383,"maintainer's list 2026-12-17; PROBABLE: 11 spells share this name; picked by nearest id to the boss other spells (alternatives 1291141, 1291142, 1291143, 1291144, 1291145, 1313321, 1313330, 1313333...)"
-2981,Time-Lost Battalion,1294943,"maintainer's list 2026-12-17; PROBABLE: 20 spells share this name; the one next to this boss's other spell ids (alternatives 118, 12824, 12825, 12826, 13323, 14621, 15534, 27760, 28271,)"
-2981,Time-Lost Battalion,1294944,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1231566, 1294945, 1294969)"
-2981,Time-Lost Battalion,1294121,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1294122)
-2981,Time-Lost Battalion,1291147,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1313148,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Time-Lost Battalion,1289449,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1294189,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Time-Lost Battalion,1294208,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Time-Lost Battalion,1289546,"maintainer's list 2026-12-17; PROBABLE: 10 spells share this name; picked by nearest id to the boss other spells (alternatives 5487, 5488, 7090, 18309, 19030, 19179, 27543, 426694, 1294092)"
-2981,Ancient of Decay,1258041,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; picked by nearest id to the boss other spells (alternatives 1258065, 1258118)"
-2981,Ancient of Decay,1258131,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1258166)
-2981,Ancient of Decay,1258277,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Ancient of Decay,1258572,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Ancient of Decay,1258747,"maintainer's list 2026-12-17; PROBABLE: 6 spells share this name; picked by nearest id to the boss other spells (alternatives 1258772, 1258775, 1258783, 1258941, 1258971)"
-2981,Ancient of Decay,1258753,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Ancient of Decay,1258974,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Ancient of Decay,1259826,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Ancient of Decay,1315458,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Sylvestris Dusksong,1272794,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; the one next to this boss's other spell ids (alternatives 2651, 19357, 459706, 1272804)"
-2981,Sylvestris Dusksong,1272804,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; the one next to this boss's other spell ids (alternatives 2651, 19357, 459706, 1272794)"
-2981,Sylvestris Dusksong,1272366,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1272371, 1272446, 1272447)"
-2981,Sylvestris Dusksong,1272606,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Sylvestris Dusksong,1272758,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Sylvestris Dusksong,1272771,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Sylvestris Dusksong,1272962,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Sylvestris Dusksong,1272941,"maintainer's list 2026-12-17; PROBABLE: 39 spells share this name; the one next to this boss's other spell ids (alternatives 5019, 6660, 8995, 8996, 8997, 9008, 15547, 15620, 16100, 164)"
-2981,Sylvestris Dusksong,1307007,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; picked by nearest id to the boss other spells (alternatives 1307008, 1307018)"
-2981,Sylvestris Dusksong,1272973,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Sylvestris Dusksong,1272982,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Kathris the Haunted,1270498,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Kathris the Haunted,1270427,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Kathris the Haunted,1294620,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Kathris the Haunted,1269555,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; the one next to this boss's other spell ids (alternatives 1286298, 1286299)"
-2981,Kathris the Haunted,1269940,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; picked by nearest id to the boss other spells (alternatives 1269945, 1270187)"
-2981,Kathris the Haunted,1269546,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Kathris the Haunted,1269872,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Kathris the Haunted,1269404,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Kathris the Haunted,1289433,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Kathris the Haunted,1289435,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Kathris the Haunted,1270576,"maintainer's list 2026-12-17; PROBABLE: 7 spells share this name; the one next to this boss's other spell ids (alternatives 7290, 9373, 17804, 18371, 403863, 1286301)"
-2981,Kathris the Haunted,1289434,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Anara Chillwind,1271351,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Anara Chillwind,1271352,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Anara Chillwind,1286114,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Anara Chillwind,1288388,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Anara Chillwind,1293989,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1293991)
-2981,Anara Chillwind,1270650,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Anara Chillwind,1270651,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Anara Chillwind,1293987,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; the one next to this boss's other spell ids (alternatives 1323994, 1331002)"
-2981,Anara Chillwind,1271414,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Anara Chillwind,1294914,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Anara Chillwind,1271100,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Anara Chillwind,1270830,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Anara Chillwind,1271047,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Anara Chillwind,1271008,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Anara Chillwind,1294928,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Anara Chillwind,1271632,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Elder Minderel,1293889,"maintainer's list 2026-12-17; PROBABLE: 6 spells share this name; picked by nearest id to the boss other spells (alternatives 16104, 1286050, 1290043, 1290044, 1315286)"
-2981,Elder Minderel,1331079,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1288559,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1288558,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 11963, 462178, 1290040)"
-2981,Elder Minderel,1288560,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1288561,"maintainer's list 2026-12-17; PROBABLE: 15 spells share this name; picked by nearest id to the boss other spells (alternatives 770, 778, 784, 1070, 6950, 9749, 9907, 13424, 13752, 16498, 20656, 216...)"
-2981,Elder Minderel,1289916,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1289941,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1307882,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1288548,"maintainer's list 2026-12-17; PROBABLE: 7 spells share this name; picked by nearest id to the boss other spells (alternatives 7966, 8148, 1250462, 1299872, 1299875, 1330887)"
-2981,Elder Minderel,1286043,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1288471,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; picked by nearest id to the boss other spells (alternatives 1289449, 1300342)"
-2981,Elder Minderel,1288490,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; the one next to this boss's other spell ids (alternatives 1300821)
-2981,Elder Minderel,1306794,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Elder Minderel,1288479,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1307848)
-2981,Elder Minderel,1331089,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289121,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1289122, 1289123, 1289124)"
-2981,Council of Thorns,1289134,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1289135)
-2981,Council of Thorns,1289138,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1289139)
-2981,Council of Thorns,1289127,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Council of Thorns,1289132,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Council of Thorns,1280472,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1280471,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; the one next to this boss's other spell ids (alternatives 1326079, 1326080, 1326081, 1326082)"
-2981,Council of Thorns,1280669,"maintainer's list 2026-12-17; PROBABLE: 7 spells share this name; the one next to this boss's other spell ids (alternatives 414684, 414687, 414689, 414692, 414696, 414700)"
-2981,Council of Thorns,1280468,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289129,"maintainer's list 2026-12-17; PROBABLE: 12 spells share this name; picked by nearest id to the boss other spells (alternatives 16914, 17401, 17402, 27530, 1278759, 1278965, 1278968, 1289130, 131631...)"
-2981,Council of Thorns,1289133,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Council of Thorns,1280564,"maintainer's list 2026-12-17; PROBABLE: 46 spells share this name; the one next to this boss's other spell ids (alternatives 774, 1058, 1430, 2090, 2091, 3627, 8070, 8910, 9839, 9840, 9)"
-2981,Council of Thorns,1280634,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289128,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; the one next to this boss's other spell ids (alternatives 20655, 22812, 428713, 1250467)"
-2981,Council of Thorns,1289136,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Council of Thorns,1289137,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289140,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289141,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289142,"maintainer's list 2026-12-17; PROBABLE: 8 spells share this name; the one next to this boss's other spell ids (alternatives 22568, 22827, 22828, 22829, 27557, 31018, 1328618)"
-2981,Council of Thorns,1289144,"maintainer's list 2026-12-17; PROBABLE: 15 spells share this name; the one next to this boss's other spell ids (alternatives 6807, 6808, 6809, 7092, 8972, 9745, 9880, 9881, 12161, 15793)"
-2981,Council of Thorns,1289238,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289145,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Council of Thorns,1287747,"maintainer's list 2026-12-17; PROBABLE: 19 spells share this name; picked by nearest id to the boss other spells (alternatives 23397, 26068, 26615, 26662, 27680, 28498, 365122, 368388, 417141, 4247...)"
-2981,Council of Thorns,1335345,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1281765,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Council of Thorns,1289143,"maintainer's list 2026-12-17; PROBABLE: 19 spells share this name; picked by nearest id to the boss other spells (alternatives 25, 56, 2880, 9179, 17308, 20170, 20310, 23454, 24647, 27880, 429147, ...)"
-2981,Nythus the Dreambound,1258118,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; picked by nearest id to the boss other spells (alternatives 1258041, 1258065)"
-2981,Nythus the Dreambound,1270643,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-2981,Nythus the Dreambound,1270810,maintainer's list 2026-12-17; id found by the in-game scan; as many spells with this name as listed: all of them
-2981,Nythus the Dreambound,1270648,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Nythus the Dreambound,1319611,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; picked by nearest id to the boss other spells (alternatives 1319623, 1328749)"
-2981,Nythus the Dreambound,1296416,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Nythus the Dreambound,1270825,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Nythus the Dreambound,1271000,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,Nythus the Dreambound,1270257,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1270260, 1334241, 1334244)"
-2981,Nythus the Dreambound,1315237,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Nythus the Dreambound,1271091,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,Nythus the Dreambound,1334278,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,The Wild King,1269047,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1269509, 1269510, 1269910)"
-2981,The Wild King,1269150,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1269532,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,The Wild King,1269585,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1269603,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1294510,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1298874,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1268774,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1268815,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1268826,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1327341,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
-2981,The Wild King,1269507,"maintainer's list 2026-12-17; PROBABLE: 5 spells share this name; picked by nearest id to the boss other spells (alternatives 5140, 20789, 1269508, 1280290)"
-2981,The Wild King,1269632,"maintainer's list 2026-12-17; PROBABLE: 4 spells share this name; picked by nearest id to the boss other spells (alternatives 1269767, 1269770, 1269772)"
-2981,The Wild King,1269864,"maintainer's list 2026-12-17; PROBABLE: 3 spells share this name; picked by nearest id to the boss other spells (alternatives 1269865, 1269874)"
-2981,The Wild King,1269868,maintainer's list 2026-12-17; PROBABLE: 2 spells share this name; picked by nearest id to the boss other spells (alternatives 1269877)
-2981,The Wild King,1269904,"maintainer's list 2026-12-17; PROBABLE: 49 spells share this name; picked by nearest id to the boss other spells (alternatives 421, 930, 1340, 2860, 10605, 12058, 15117, 15305, 15659, 16006, 16033,...)"
-2981,The Wild King,1270178,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1269934,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1299171,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1269624,maintainer's list 2026-12-17; id found by the in-game scan; the only spell with this name
-2981,The Wild King,1327369,maintainer's list 2026-12-17; id found by the in-game scan; chosen among same-name spells by the BigWigs_Forever module (cross-check)
+3052,Sonya Darkhallow,1292467,maintainer's list 2026-12-17; one spell per name; PROBABLE: 13 spells share this name; this one has a description (the others have less)
+3052,Sonya Darkhallow,1293002,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Sonya Darkhallow,1292989,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+3052,Sonya Darkhallow,1292396,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 has a cast time and a description; the one the BigWigs_Forever module uses (cross-check)
+3052,Sonya Darkhallow,1292753,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Sonya Darkhallow,1305053,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Sonya Darkhallow,1305343,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+3052,Sonya Darkhallow,1292387,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+3052,Ravus and Darlissa,1309016,"maintainer's list 2026-12-17; one spell per name; PROBABLE: chosen by hand: the icon matches the screenshot (orange spiral); 1309016 (+50% attack speed, +318 damage) looks boss-tuned, 1328906 (+18%, +18) does not; the cluster id 1292383 has another icon"
+3052,Ravus and Darlissa,8924,"maintainer's list 2026-12-17; one spell per name; chosen by hand: Wowhead says Rank 2 (updated, values changed): the classic rank-2 Moonfire"
+3052,Ravus and Darlissa,1292397,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+3052,Ravus and Darlissa,1293180,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Ravus and Darlissa,1292375,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a description (the others have less)
+3052,Ravus and Darlissa,1292465,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Ravus and Darlissa,1292412,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Ravus and Darlissa,13810,"maintainer's list 2026-12-17; one spell per name; PROBABLE: chosen by hand: Wowhead says renamed: the classic spell 13810 was Frost Trap Aura and is now named Frost Trap (alternative 13809, the hunter spell)"
+3052,Chillhowl,1302609,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a description (the others have less)
+3052,Chillhowl,1311628,maintainer's list 2026-12-17; one spell per name; 14 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+3052,Chillhowl,1302882,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less)
+3052,Chillhowl,1304936,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+3052,Chillhowl,1302623,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Chillhowl,1305338,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Chillhowl,1302770,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+3052,Chillhowl,1302987,"maintainer's list 2026-12-17; one spell per name; 5 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+3052,Amethrax,1304518,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Amethrax,1305127,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+3052,Amethrax,1322304,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Amethrax,1305867,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+3052,Del'lynar Songwood,1295752,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time and a description (the others have less)
+3052,Del'lynar Songwood,1298674,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Del'lynar Songwood,1296945,maintainer's list 2026-12-17; one spell per name; PROBABLE: chosen by hand: two spells with the same text (icons differ); the first of them
+3052,Del'lynar Songwood,1297971,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+3052,Del'lynar Songwood,1297904,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+3052,Del'lynar Songwood,1295651,"maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+3052,Del'lynar Songwood,1297966,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Khalith the Dreadspinner,1308194,maintainer's list 2026-12-17; one spell per name; 13 spells share this name; 2 has a cast time and a description; the one the BigWigs_Forever module uses (cross-check)
+3052,Khalith the Dreadspinner,1311115,maintainer's list 2026-12-17; one spell per name; 11 spells share this name; this one has a description (the others have less)
+3052,Khalith the Dreadspinner,1308207,maintainer's list 2026-12-17; one spell per name; 9 spells share this name; this one has a cast time (the others have less)
+3052,Khalith the Dreadspinner,26662,maintainer's list 2026-12-17; one spell per name; an existing (Unchanged) spell; the one the BigWigs_Forever module uses (cross-check)
+3052,Khalith the Dreadspinner,1292327,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Khalith the Dreadspinner,1317272,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+3052,Khalith the Dreadspinner,1292328,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Elder Tangleclaw,26662,maintainer's list 2026-12-17; one spell per name; PROBABLE: an existing (Unchanged) spell; the same one another boss's list settled
+3052,Elder Tangleclaw,1302131,maintainer's list 2026-12-17; one spell per name; 13 spells share this name; this one has a cast time and a description (the others have less)
+3052,Elder Tangleclaw,1298962,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+3052,Elder Tangleclaw,1317272,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+3052,Elder Tangleclaw,1298801,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Elder Tangleclaw,1302496,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+3052,Well of Sorrow,1293599,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Well of Sorrow,1293569,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Well of Sorrow,1311134,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time and a description (the others have less)
+3052,Well of Sorrow,1293400,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+3052,Well of Sorrow,1293604,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Umbrinoth,1295984,"maintainer's list 2026-12-17; one spell per name; 6 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+3052,Umbrinoth,1296016,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+3052,Umbrinoth,1295704,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 has a description; the one the BigWigs_Forever module uses (cross-check)
+3052,Umbrinoth,1295719,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+3052,Umbrinoth,1295903,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Bandalar,1250381,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; this one has a cast time (the others have less)
+2981,Bandalar,1250357,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; this one has a cast time (the others have less)
+2981,Bandalar,1250387,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Bandalar,1317272,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+2981,Bandalar,1250462,maintainer's list 2026-12-17; one spell per name; PROBABLE: 5 spells share this name; this one has a description (the others have less)
+2981,Bandalar,1250494,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Tracker Stillwind,1289125,maintainer's list 2026-12-17; one spell per name; PROBABLE: 8 spells share this name; this one has a description (the others have less)
+2981,Tracker Stillwind,1289375,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a description (the others have less)
+2981,Tracker Stillwind,1294269,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Tracker Stillwind,1294273,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Tracker Stillwind,1288972,maintainer's list 2026-12-17; one spell per name; PROBABLE: 11 spells share this name; this one has neither a cast time nor a description (the others have less)
+2981,Tracker Stillwind,1294270,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Tracker Stillwind,1288850,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+2981,Tracker Stillwind,1294274,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Tracker Stillwind,1285990,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time (the others have less)
+2981,Tracker Stillwind,1293958,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a cast time and a description (the others have less)
+2981,Tracker Stillwind,1288908,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Tracker Stillwind,1287976,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Old Gloomlurker,1315307,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Old Gloomlurker,1271848,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Old Gloomlurker,1306438,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Old Gloomlurker,1289927,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Gharalis the Abyssal,1263726,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time and a description (the others have less)
+2981,Gharalis the Abyssal,1263086,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+2981,Gharalis the Abyssal,1298627,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a description (the others have less)
+2981,Gharalis the Abyssal,1263129,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Gharalis the Abyssal,1287664,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Time-Lost Battalion,1291152,maintainer's list 2026-12-17; one spell per name; PROBABLE: 7 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1290729,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Time-Lost Battalion,1290791,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1290793,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1291019,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Time-Lost Battalion,1294592,maintainer's list 2026-12-17; one spell per name; PROBABLE: 4 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1291080,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a cast time (the others have less)
+2981,Time-Lost Battalion,1291102,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Time-Lost Battalion,1291107,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 has a cast time and a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Time-Lost Battalion,1313153,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1291383,maintainer's list 2026-12-17; one spell per name; 11 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1294943,maintainer's list 2026-12-17; one spell per name; PROBABLE: 7 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1294122,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less)
+2981,Time-Lost Battalion,1291146,"maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'slashes through the target's phase, dealing Arcane damage and building unstable energy'"
+2981,Time-Lost Battalion,1313148,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Time-Lost Battalion,1289449,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Time-Lost Battalion,1294189,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Time-Lost Battalion,1294208,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Time-Lost Battalion,1289546,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Ancient of Decay,1258041,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+2981,Ancient of Decay,1258131,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less)
+2981,Ancient of Decay,1258277,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Ancient of Decay,1258572,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Ancient of Decay,1258753,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Ancient of Decay,1258973,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a cast time (the others have less)
+2981,Ancient of Decay,1259826,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Ancient of Decay,1315458,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Sylvestris Dusksong,1272794,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted from Wowhead: 'Elune blesses Sylvestris' (the other id is the Stormwraith's)
+2981,Sylvestris Dusksong,1272591,maintainer's list 2026-12-17; one spell per name; 5 spells share this name; this one has a cast time and a description (the others have less)
+2981,Sylvestris Dusksong,1272758,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Sylvestris Dusksong,1272771,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Sylvestris Dusksong,1272962,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Sylvestris Dusksong,1272941,maintainer's list 2026-12-17; one spell per name; PROBABLE: 11 spells share this name; this one has a description (the others have less)
+2981,Sylvestris Dusksong,1307007,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Sylvestris Dusksong,1272973,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Sylvestris Dusksong,1272982,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Kathris the Haunted,1270498,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Kathris the Haunted,1270427,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Kathris the Haunted,1294620,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Kathris the Haunted,1269555,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+2981,Kathris the Haunted,1270187,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has a description (the others have less)
+2981,Kathris the Haunted,1269546,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Kathris the Haunted,1269872,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 has a cast time and a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Kathris the Haunted,1269404,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Kathris the Haunted,1289431,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+2981,Kathris the Haunted,1289435,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Kathris the Haunted,1270576,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has neither a cast time nor a description (the others have less)
+2981,Kathris the Haunted,1289434,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1271351,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Anara Chillwind,1271352,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Anara Chillwind,1286114,maintainer's list 2026-12-17; one spell per name; 10 spells share this name; this one has a cast time and a description (the others have less)
+2981,Anara Chillwind,1288388,maintainer's list 2026-12-17; one spell per name; 5 spells share this name; this one has a cast time and a description (the others have less)
+2981,Anara Chillwind,1293989,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Anara Chillwind,1270650,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1270651,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1293987,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has neither a cast time nor a description (the others have less)
+2981,Anara Chillwind,1271414,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Anara Chillwind,1294914,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Anara Chillwind,1271100,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1270830,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1271047,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1271008,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1294928,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Anara Chillwind,1271632,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Elder Minderel,1286050,maintainer's list 2026-12-17; one spell per name; 5 spells share this name; this one has a cast time and a description (the others have less)
+2981,Elder Minderel,1331079,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a description (the others have less)
+2981,Elder Minderel,1288559,maintainer's list 2026-12-17; one spell per name; 5 spells share this name; this one has a description (the others have less)
+2981,Elder Minderel,1288558,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Elder Minderel,1288560,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Elder Minderel,1288561,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'armor and resistances ... for 25 sec'
+2981,Elder Minderel,1289916,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+2981,Elder Minderel,1289941,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Elder Minderel,1307882,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a cast time (the others have less)
+2981,Elder Minderel,1288548,maintainer's list 2026-12-17; one spell per name; PROBABLE: 5 spells share this name; this one has neither a cast time nor a description (the others have less)
+2981,Elder Minderel,1286043,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 has a cast time; the one the BigWigs_Forever module uses (cross-check)
+2981,Elder Minderel,1288471,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Elder Minderel,1288490,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less)
+2981,Elder Minderel,1306794,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less)
+2981,Elder Minderel,1288479,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+2981,Elder Minderel,1289125,maintainer's list 2026-12-17; one spell per name; PROBABLE: 8 spells share this name; this one has a description (the others have less)
+2981,Council of Thorns,1289121,"maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 4 of them look exactly the same (same icon, text and cast time): this one"
+2981,Council of Thorns,1289134,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Council of Thorns,1289138,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Council of Thorns,1289127,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1289132,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1280472,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1280471,maintainer's list 2026-12-17; one spell per name; 5 spells share this name; this one has a cast time and a description (the others have less)
+2981,Council of Thorns,1280669,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1280468,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a description (the others have less)
+2981,Council of Thorns,1289129,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; this one has a cast time and a description (the others have less)
+2981,Council of Thorns,1289133,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1280564,maintainer's list 2026-12-17; one spell per name; PROBABLE: 11 spells share this name; this one has a description (the others have less)
+2981,Council of Thorns,1280634,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time and a description (the others have less)
+2981,Council of Thorns,1289128,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+2981,Council of Thorns,1289136,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1289137,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1289140,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1289141,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1289142,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has neither a cast time nor a description (the others have less)
+2981,Council of Thorns,1289144,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+2981,Council of Thorns,1289238,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less)
+2981,Council of Thorns,1289145,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1289125,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'until canceled' (the other id lasts 5 min)
+2981,Council of Thorns,1335345,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Council of Thorns,1281765,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,Council of Thorns,1289143,"maintainer's list 2026-12-17; one spell per name; 5 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Nythus the Dreambound,1258041,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+2981,Nythus the Dreambound,1270643,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Nythus the Dreambound,1270648,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Nythus the Dreambound,1319611,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Nythus the Dreambound,1296416,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,Nythus the Dreambound,1270825,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Nythus the Dreambound,1270998,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time (the others have less)
+2981,Nythus the Dreambound,1270257,"maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one"
+2981,Nythus the Dreambound,1315237,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Nythus the Dreambound,1271091,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Nythus the Dreambound,1334278,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less)
+2981,The Wild King,1269910,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time (the others have less)
+2981,The Wild King,1269150,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1269532,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; 4 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,The Wild King,1269585,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1269603,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1294510,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1298874,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1268774,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1268815,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1268826,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1327341,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 has a description; the one the BigWigs_Forever module uses (cross-check)
+2981,The Wild King,1269508,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has a description (the others have less)
+2981,The Wild King,1269632,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time (the others have less)
+2981,The Wild King,1269864,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
+2981,The Wild King,1269868,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
+2981,The Wild King,1270201,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'arcs to another nearby enemy' (the other id is Elder Tangleclaw's bolt)
+2981,The Wild King,1270178,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1269934,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1299171,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1269624,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,The Wild King,1327369,maintainer's list 2026-12-17; one spell per name; 9 spells share this name; this one has a cast time (the others have less)
