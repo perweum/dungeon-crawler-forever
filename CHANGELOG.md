@@ -4,11 +4,18 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.13] - 2026-12-17
+
 ### Added
-- **Flight paths on the dungeon map:** a flight path marker (the game's flight-master icon) that connects to any number of other flight paths, for the flights back to the entrance after a wing. Click one with a single destination to go there; with several, pick where to go from a small list (destinations that read the same are numbered).
+- **Boss abilities for Hyjal Summit, The Barrow Deeps and Onyxia's Lair.** Every boss in the three raids now lists its abilities in the boss panel, with the game's own name, icon, cast time and description. Fights with several creatures (Time-Lost Battalion, Council of Thorns, Elder Minderel, Sylvestris Dusksong, The Wild King, Ravus and Darlissa, Khalith) show a small title above each creature's abilities. A long list scrolls inside its box, so the loot below it stays in view.
+- **Boss portraits** for all the Hyjal Summit and Barrow Deeps bosses, including the hidden ninth Barrow Deeps boss, **Umbrinoth**, who is reached by resurrecting Sonya Darkhallow.
+- **Flight paths on the dungeon map:** a flight path marker (the game's flight-master icon) that connects to any number of other flight paths, for the flights back to the entrance after a wing. Click one with a single destination to go there; with several, pick where to go from a small list.
+- **Hyjal Summit and The Barrow Deeps: boss locations, entrances, floor links and routes** for every boss, on the new maps.
 
 ### Changed
-- **Hyjal Summit and The Barrow Deeps use community maps** by Santiago Reyes (Atlas de Azeroth: Forever): Hyjal Summit, The Undergrove, Emerald Antechamber and Dreambound Pinnacle; The Barrow Deeps, The Shadow Expanse and Vor'danaar Prison. They replace the first stand-in maps, so the boss pins and entrance markers on the old maps no longer show and have to be placed again (`/dm edit`).
+- **Hyjal Summit and The Barrow Deeps use community maps** by Santiago Reyes (Atlas de Azeroth: Forever): Hyjal Summit, The Undergrove, Emerald Antechamber and Dreambound Pinnacle; The Barrow Deeps, The Shadow Expanse and Vor'danaar Prison.
+- **Raids that are not out yet** (Molten Core, Blackwing Lair, Zul'Gurub, both Ahn'Qiraj raids and Naxxramas) are greyed out in the dungeon list, the journal and on the world map.
+- **Onyxia's loot list cleaned up:** the classic helms that do not exist in Forever and a duplicate book are gone, and you only see your own faction's Head of Onyxia.
 
 ## [0.4.12] - 2026-12-14
 
