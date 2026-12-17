@@ -68,4 +68,13 @@ ns.ProbeNames = {
     "Reeking Miasma",
     "Vicious Bite",
     "Unstable Possession",
+    "Marked for Detonation",
+    "Withering Detonation",
+    "Putrid Strike",
+    "Rotting Breath",
+    "Mycosis",
+    "Spore-Scarred",
+    "Putrefaction",
+    "Festering Outburst",
+    "Spore Explosion",
 }

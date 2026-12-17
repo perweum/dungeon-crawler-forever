@@ -22,6 +22,10 @@ class Parse(unittest.TestCase):
         rows = al.parse_page("Rotting Spit\nA 3-second cast that launches 3 purple projectiles that land near players.\nBoiling Scream\nA 2-second cast by the boss that deals damage.\nUnstable Possession\nA buff on the boss increasing its damage dealt by 5%.")
         self.assertEqual([r["name"] for r in rows], ["Rotting Spit", "Boiling Scream", "Unstable Possession"])
 
+    def test_page_with_icons_repeats_each_name(self):
+        rows = al.parse_page("Ancient of Decay Abilities\nMycosis Icon Mycosis\nInfected by parasitic spores. Suffering Nature damage every sec.\nPutrid Strike Icon Putrid Strike\nComing soon.")
+        self.assertEqual([r["name"] for r in rows], ["Mycosis", "Putrid Strike"])
+
     def test_a_row_without_a_school_is_refused(self):
         with self.assertRaises(SystemExit):
             al.parse("New\nBerserk\nNew\nEnrage\nPhysical\n")
