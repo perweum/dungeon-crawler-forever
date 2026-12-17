@@ -273,3 +273,4 @@ Addon list icon: addon/DungeonCrawlerForever/icon.tga (128x128, from the supplie
 - 2026-12-17: Council of Thorns grouped by creature (Baelin Ashleaf, Elder Sendariel, Lady Starsong, Mave Whisperwind, Council for the two shared ones) from the maintainer's notes.
 - 2026-12-17: The Wild King grouped (Wild King / Spider Form / Dread Raven Form / Thunder Lizard Form / Wild Form) from the maintainer's notes.
 - 2026-12-17: Elder Minderel (Elder Minderel / Huntresses / Druid of the Talon / Druid of the Claw) and Sylvestris Dusksong (Sylvestris / Stormwraith / Both) grouped by creature from the maintainer's notes.
+- 2026-12-17: Onyxia loot cleaned up from /dm probe items 249: removed 9 unloaded classic helms (replaced by Corrupted Helm tokens in Forever) and duplicate Draconic for Dummies (21106); Head of Onyxia (18422 Horde / 18423 Alliance) filtered by player faction in Model.lua.

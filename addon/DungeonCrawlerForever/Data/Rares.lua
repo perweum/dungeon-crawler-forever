@@ -16,4 +16,5 @@ ns.Rares = {
   [2959] = { ["Lyn the Ignored"] = true },
   [2970] = { ["Zin'aka"] = true, ["Gill"] = true },
   [2999] = { ["Lordaeron Captain"] = true },
+  [3052] = { ["Umbrinoth"] = true },
 }

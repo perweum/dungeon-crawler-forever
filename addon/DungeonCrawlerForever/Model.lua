@@ -414,10 +414,29 @@ function ns.IsKilled(boss, instanceID)
     return lock and lock.bosses[boss.name] or false
 end
 
+-- Faction-only boss drops: only the player's own faction's version is shown (both are kept in Data/Loot.lua).
+local FACTION_ITEMS = { [18422] = "Horde", [18423] = "Alliance" } -- Head of Onyxia (quests 7490 / 7495)
+
 -- Loot for a boss: { {itemID, forever(0/1), dropPercent|nil}, ... } or nil. Data/Loot.lua is generated from AtlasLoot Forever.
 function ns.GetLoot(instanceID, bossName)
     local d = ns.Loot and ns.Loot[instanceID]
-    return d and d[bossName]
+    local list = d and d[bossName]
+    if not list then return nil end
+    local ok, faction = pcall(UnitFactionGroup, "player")
+    if not ok or (faction ~= "Alliance" and faction ~= "Horde") then return list end
+    local filtered
+    for i, e in ipairs(list) do
+        local want = FACTION_ITEMS[e[1]]
+        if want and want ~= faction then
+            if not filtered then
+                filtered = {}
+                for j = 1, i - 1 do filtered[j] = list[j] end
+            end
+        elseif filtered then
+            filtered[#filtered + 1] = e
+        end
+    end
+    return filtered or list
 end
 
 -- The quests tied to a boss (or "Trash"): the item one of them asks for drops from it, the item that starts one drops from it, or one asks for its kill.

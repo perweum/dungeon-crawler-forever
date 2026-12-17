@@ -1109,6 +1109,18 @@ do
     assert(#ns.GetLinks(33) == 1, "only the stairs link is left")
     DungeonMapDB.markers, DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks, ns.linkFrom = savedM, savedL, savedR, savedS, savedFrom
   end)
+  try("  Onyxia loot: broken classic helms gone, Head of Onyxia filtered by faction", function()
+    local savedF = _G.UnitFactionGroup
+    local function has(list, id) for _, e in ipairs(list or {}) do if e[1] == id then return true end end return false end
+    _G.UnitFactionGroup = function() return "Alliance" end
+    local la = ns.GetLoot(249, "Onyxia")
+    assert(has(la, 18423) and not has(la, 18422), "Alliance sees only the Alliance Head of Onyxia")
+    assert(not has(la, 16921) and not has(la, 21106), "removed classic helm and duplicate Draconic for Dummies are gone")
+    _G.UnitFactionGroup = function() return "Horde" end
+    local lh = ns.GetLoot(249, "Onyxia")
+    assert(has(lh, 18422) and not has(lh, 18423), "Horde sees only the Horde Head of Onyxia")
+    _G.UnitFactionGroup = savedF
+  end)
   try("  item probe: logs a row per loot item and copes with unknown instances", function()
     ns.ProbeItems("99999")  -- no loot data: a line, not an error
     DungeonMapDB.probe = nil
