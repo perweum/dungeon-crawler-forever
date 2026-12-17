@@ -1028,6 +1028,8 @@ do
     ns.RefreshMap()
     assert(ns.SelectBossByName(2981, "Time-Lost Battalion")); ns.RefreshMap()
     assert(table.concat(ns.AbilityTitles(), "|") == "Vaelorian|Basaltus|Astraea|Troops", "Time-Lost Battalion: one title per creature")
+    assert(ns.SelectBossByName(2981, "Council of Thorns")); ns.RefreshMap()
+    assert(table.concat(ns.AbilityTitles(), "|") == "Baelin Ashleaf|Elder Sendariel|Lady Starsong|Mave Whisperwind|Council", "Council of Thorns: the four council members and what is shared")
     ns.ShowInstance(3052, nil, true)
     assert(not ns.SelectBossByName(3052, "Nobody"), "an unknown boss is refused")
   end)

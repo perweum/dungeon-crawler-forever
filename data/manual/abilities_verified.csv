@@ -220,32 +220,32 @@ instanceMapID,boss,spellID,note,group
 2981,Elder Minderel,1306794,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; this one has a cast time and a description (the others have less),
 2981,Elder Minderel,1288479,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less),
 2981,Elder Minderel,1289125,maintainer's list 2026-12-17; one spell per name; PROBABLE: 8 spells share this name; this one has a description (the others have less),
-2981,Council of Thorns,1289121,"maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 4 of them look exactly the same (same icon, text and cast time): this one",
-2981,Council of Thorns,1289134,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",
-2981,Council of Thorns,1289138,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",
-2981,Council of Thorns,1289127,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1289132,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1280472,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1280471,maintainer's list 2026-12-17; one spell per name; 5 spells share this name; this one has a cast time and a description (the others have less),
-2981,Council of Thorns,1280669,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1280468,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a description (the others have less),
-2981,Council of Thorns,1289129,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; this one has a cast time and a description (the others have less),
-2981,Council of Thorns,1289133,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1280564,maintainer's list 2026-12-17; one spell per name; PROBABLE: 11 spells share this name; this one has a description (the others have less),
-2981,Council of Thorns,1280634,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time and a description (the others have less),
-2981,Council of Thorns,1289128,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less),
-2981,Council of Thorns,1289136,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1289137,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1289140,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1289141,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1289142,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has neither a cast time nor a description (the others have less),
-2981,Council of Thorns,1289144,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less),
-2981,Council of Thorns,1289238,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less),
-2981,Council of Thorns,1289145,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1289125,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'until canceled' (the other id lasts 5 min),
-2981,Council of Thorns,1335345,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Council of Thorns,1281765,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check),
-2981,Council of Thorns,1289143,"maintainer's list 2026-12-17; one spell per name; 5 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",
+2981,Council of Thorns,1289138,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",Baelin Ashleaf
+2981,Council of Thorns,1289136,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Baelin Ashleaf
+2981,Council of Thorns,1289137,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Baelin Ashleaf
+2981,Council of Thorns,1289140,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Baelin Ashleaf
+2981,Council of Thorns,1289141,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Baelin Ashleaf
+2981,Council of Thorns,1289142,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has neither a cast time nor a description (the others have less),Baelin Ashleaf
+2981,Council of Thorns,1289144,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less),Baelin Ashleaf
+2981,Council of Thorns,1289238,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less),Baelin Ashleaf
+2981,Council of Thorns,1289145,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Baelin Ashleaf
+2981,Council of Thorns,1289143,"maintainer's list 2026-12-17; one spell per name; 5 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",Baelin Ashleaf
+2981,Council of Thorns,1289127,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Elder Sendariel
+2981,Council of Thorns,1289129,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; this one has a cast time and a description (the others have less),Elder Sendariel
+2981,Council of Thorns,1289128,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less),Elder Sendariel
+2981,Council of Thorns,1281765,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; 2 has a description; the one the BigWigs_Forever module uses (cross-check),Elder Sendariel
+2981,Council of Thorns,1289132,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Lady Starsong
+2981,Council of Thorns,1280472,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Lady Starsong
+2981,Council of Thorns,1280471,maintainer's list 2026-12-17; one spell per name; 5 spells share this name; this one has a cast time and a description (the others have less),Lady Starsong
+2981,Council of Thorns,1280468,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a description (the others have less),Lady Starsong
+2981,Council of Thorns,1289133,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Lady Starsong
+2981,Council of Thorns,1335345,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Lady Starsong
+2981,Council of Thorns,1289134,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",Mave Whisperwind
+2981,Council of Thorns,1280669,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Mave Whisperwind
+2981,Council of Thorns,1280564,maintainer's list 2026-12-17; one spell per name; PROBABLE: 11 spells share this name; this one has a description (the others have less),Mave Whisperwind
+2981,Council of Thorns,1280634,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time and a description (the others have less),Mave Whisperwind
+2981,Council of Thorns,1289121,"maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 4 of them look exactly the same (same icon, text and cast time): this one",Council
+2981,Council of Thorns,1289125,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'until canceled' (the other id lasts 5 min),Council
 2981,Nythus the Dreambound,1258041,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one",
 2981,Nythus the Dreambound,1270643,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less),
 2981,Nythus the Dreambound,1270648,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
