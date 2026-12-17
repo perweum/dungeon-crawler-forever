@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 /tools/cache/
 /tools/.venv/
+# local model viewer (dev tool): extracted Blizzard models and textures, the downloaded three.js
+/tools/viewer/models/
+/tools/viewer/lib/
 node_modules/
 *.log
 

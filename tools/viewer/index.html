@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dungeon Map - local model viewer (dev tool, not shipped)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1220; color: #d7dee9; font: 13px/1.35 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  #stage { position: absolute; top: 0; bottom: 0; right: 0; left: 292px; }
+  #stage.bg-dark   { background: radial-gradient(ellipse at 50% 40%, #1a2740 0%, #0b1220 75%); }
+  #stage.bg-black  { background: #000; }
+  #stage.bg-grey   { background: #6b7078; }
+  #stage.bg-light  { background: #e8e8e8; }
+  #stage.bg-checker { background: repeating-conic-gradient(#8a8f99 0% 25%, #b9bdc6 0% 50%) 50% / 24px 24px; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+  #panel { position: absolute; top: 10px; left: 10px; width: 270px; max-height: calc(100% - 20px); overflow: auto; background: rgba(12, 18, 30, .88);
+           border: 1px solid #2c3a55; border-radius: 6px; padding: 10px 12px; box-sizing: border-box; }
+  #panel h1 { font-size: 13px; margin: 0 0 6px; color: #fff; }
+  #panel h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #8fa3c4; margin: 12px 0 4px; }
+  #panel select, #panel button { font: inherit; color: #e6ecf7; background: #1c2a45; border: 1px solid #3a4c70; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+  #panel button:hover { background: #26395e; }
+  #panel select { width: 100%; box-sizing: border-box; }
+  #panel label { display: block; padding: 1px 0; cursor: pointer; }
+  #panel .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+  #panel .row > * { flex: 1 1 auto; }
+  #groups label { white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  #groups label span { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+  #groups .solo { padding: 0 6px; font-size: 11px; flex: 0 0 auto; }
+  #help { color: #9db0cf; font-size: 12px; }
+  #help b { color: #e6ecf7; font-weight: 600; }
+  #bar { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+  #bar button { font: inherit; font-size: 14px; color: #fff; background: rgba(12, 18, 30, .9); border: 1px solid #4a6190; border-radius: 5px; padding: 9px 16px; cursor: pointer; }
+  #bar button:hover { background: #26395e; }
+  #bar button.primary { background: #2b5fb8; border-color: #5b8fe0; }
+  #hud { position: absolute; left: 304px; bottom: 10px; color: #b9c6dd; font-size: 12px; background: rgba(12, 18, 30, .75); padding: 4px 8px; border-radius: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
+  #frame { position: absolute; border: 1px dashed rgba(255, 220, 90, .9); pointer-events: none; display: none; box-sizing: border-box; }
+  #frame span { position: absolute; top: -17px; left: 0; color: #ffdc5a; font-size: 11px; }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9db0cf; font-size: 15px; pointer-events: none; text-align: center; padding: 0 30px; }
+</style>
+</head>
+<body>
+<div id="stage" class="bg-dark">
+  <canvas id="gl" tabindex="0"></canvas>
+  <div id="frame"><span id="frameLabel"></span></div>
+</div>
+<div id="msg" style="left:292px">Loading ...</div>
+
+<div id="panel">
+  <h1>Local model viewer <span style="font-weight:400;color:#8fa3c4">(dev tool, not shipped)</span></h1>
+  <select id="model"></select>
+
+  <h2>Camera</h2>
+  <div class="row">
+    <button id="reset" title="R or Home">Reset view</button>
+    <button id="top" title="T">Top view</button>
+    <button id="proj" title="P">Perspective</button>
+  </div>
+  <div id="help">
+    <b>Drag</b> rotate &middot; <b>right-drag</b> or <b>Shift-drag</b> pan<br>
+    <b>Wheel</b> zoom to the cursor, and on through walls &middot; <b>double-click</b> orbit around that point<br>
+    <b>W A S D</b> fly, <b>Q E</b> down/up, <b>Shift</b> faster<br>
+    <b>R</b> reset &middot; <b>T</b> top &middot; <b>P</b> projection &middot; <b>F</b> frame what is visible<br>
+    The camera is never stopped by geometry; faces show from both sides.
+  </div>
+
+  <h2>Parts</h2>
+  <div class="row"><button id="all">All</button><button id="none">None</button></div>
+  <div id="groups"></div>
+
+  <h2>Look</h2>
+  <label><select id="vcol">
+    <option value="0" selected>Flat, no baked light</option>
+    <option value="2">Vertex colours x2 (the game's baked light)</option>
+    <option value="1">Vertex colours x1</option>
+  </select></label>
+  <label>Brightness <input id="bright" type="range" min="0.4" max="2.5" step="0.05" value="1" style="width:130px;vertical-align:middle"></label>
+  <label><input id="transp" type="checkbox" checked> Transparent / additive materials</label>
+  <label>Background <select id="bg" style="width:auto">
+    <option value="dark">dark blue</option><option value="black">black</option><option value="grey">grey</option><option value="light">light</option><option value="checker">checker</option>
+  </select></label>
+
+  <h2>Save picture</h2>
+  <label>Size <select id="size" style="width:auto">
+    <option value="0x0">as the window</option>
+    <option value="1024x512">1024 x 512</option>
+    <option value="1536x1024" selected>1536 x 1024</option>
+    <option value="2048x1024">2048 x 1024</option>
+    <option value="1024x1024">1024 x 1024</option>
+    <option value="2048x2048">2048 x 2048</option>
+    <option value="4096x2048">4096 x 2048</option>
+  </select></label>
+  <label><input id="alpha" type="checkbox" checked> Transparent background</label>
+  <label><input id="sidecar" type="checkbox" checked> Also save the view (.json: camera and model coordinates)</label>
+  <div class="row"><button id="save">Save PNG</button></div>
+  <div id="help">The dashed frame shows what the picture will contain (same height as the window).</div>
+</div>
+
+<div id="bar">
+  <button id="reset2" class="primary" title="R or Home">Reset view</button>
+</div>
+<div id="hud">-</div>
+
+<script src="lib/three.min.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>
