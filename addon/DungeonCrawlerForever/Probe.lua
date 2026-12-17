@@ -466,3 +466,66 @@ function ns.ProbeModel(arg)
     modelWin.panels[2] = makePanel(modelWin, "Model", 310, id)
     modelWin.panels[3] = makePanel(modelWin, "ModelScene", 620, id)
 end
+
+-- /dm probe spells [from to] name, name, ...  (OQ-051): which spell ids carry these names in THIS client? The boss spells of the new raids are not in the
+-- static client tables (they arrive as hotfixes), but the running game knows them. Scans C_Spell.GetSpellInfo over an id range (default 1 - 1,700,000, in
+-- small steps so the game does not stall) and logs every id whose name is one of the given names, with its icon and description, to chat and to
+-- DungeonMapDB.probe.spells (/reload saves it). '/dm probe spells stop' ends a scan. Only names are compared; nothing is changed.
+local spellScan
+function ns.ProbeSpells(arg)
+    arg = arg or ""
+    if arg == "stop" then
+        if spellScan then spellScan.stop = true; spellScan = nil; ns.Print("spells: scan stopped") end
+        return
+    end
+    local a, b, r = arg:match("^(%d+)%s+(%d+)%s+(.+)$")
+    local from, to, rest
+    if a then from, to, rest = tonumber(a), tonumber(b), r else from, to, rest = 1, 1700000, arg end
+    local wanted, count = {}, 0
+    for piece in rest:gmatch("[^,]+") do
+        local name = strtrim(piece):lower()
+        if name ~= "" and not wanted[name] then wanted[name] = true; count = count + 1 end
+    end
+    if count == 0 then ns.Print("spells: usage /dm probe spells [from to] Name, Another Name, ... ('stop' ends a scan)"); return end
+    if type(C_Spell) ~= "table" or type(C_Spell.GetSpellInfo) ~= "function" then ns.Print("spells: C_Spell.GetSpellInfo is missing on this client"); return end
+    if spellScan then ns.Print("spells: a scan is running already ('/dm probe spells stop' ends it)"); return end
+    DungeonMapDB.probe = DungeonMapDB.probe or {}
+    local out = { format("--- build %s, ids %d-%d, %d names: %s", show(select(4, GetBuildInfo())), from, to, count, rest) }
+    DungeonMapDB.probe.spells = out
+    local scan = { stop = false }
+    spellScan = scan
+    local hits, id, STEP = {}, from, 6000
+    local function finish()
+        spellScan = nil
+        if C_Spell.RequestLoadSpellData then for _, h in ipairs(hits) do pcall(C_Spell.RequestLoadSpellData, h.id) end end
+        C_Timer.After(1.5, function() -- descriptions arrive a moment after they are asked for
+            for _, h in ipairs(hits) do
+                local d = ""
+                if C_Spell.GetSpellDescription then
+                    local ok, v = pcall(C_Spell.GetSpellDescription, h.id)
+                    if ok and type(v) == "string" and not (issecretvalue and issecretvalue(v)) then d = v end
+                end
+                out[#out + 1] = format("%d | %s | icon %s | %s", h.id, h.name, show(h.icon), (d:gsub("[\r\n|]+", " ")):sub(1, 160))
+            end
+            out[#out + 1] = format("--- done: %d hit(s) in ids %d-%d", #hits, from, to)
+            ns.Print(format("spells: done, %d hit(s). /reload saves them to DungeonMapDB.probe.spells in the SavedVariables file.", #hits))
+        end)
+    end
+    local function step()
+        if scan.stop or spellScan ~= scan then return end
+        local last = math.min(to, id + STEP - 1)
+        for i = id, last do
+            local ok, info = pcall(C_Spell.GetSpellInfo, i)
+            if ok and type(info) == "table" then
+                local nm = info.name
+                if type(nm) == "string" and not (issecretvalue and issecretvalue(nm)) and wanted[nm:lower()] then
+                    hits[#hits + 1] = { id = i, name = nm, icon = info.iconID }
+                end
+            end
+        end
+        id = last + 1
+        if id > to then finish() else C_Timer.After(0.02, step) end
+    end
+    ns.Print(format("spells: looking for %d name(s) in ids %d-%d ...", count, from, to))
+    step()
+end

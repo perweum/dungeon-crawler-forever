@@ -1068,6 +1068,19 @@ do
     assert(#ns.GetLinks(33) == 1, "only the stairs link is left")
     DungeonMapDB.markers, DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks, ns.linkFrom = savedM, savedL, savedR, savedS, savedFrom
   end)
+  try("  spell probe: finds the ids whose names are asked for, stops, and copes with a client without C_Spell", function()
+    DungeonMapDB.probe = nil
+    ns.ProbeSpells("")  -- usage
+    ns.ProbeSpells("100 200 Spell150, spell 151 ,  Nothing")
+    local log = DungeonMapDB.probe and DungeonMapDB.probe.spells
+    assert(type(log) == "table" and log[2] and log[2]:find("^150 | Spell150"), "id 150 is found by its name")
+    assert(log[#log]:find("1 hit", 1, true), "the scan reports how many it found")
+    ns.ProbeSpells("stop")
+    local real = _G.C_Spell
+    _G.C_Spell = nil
+    ns.ProbeSpells("100 200 Spell150")  -- no C_Spell: a line, not an error
+    _G.C_Spell = real
+  end)
   try("  model probe: list, a file id, off, and a client that has no model frames", function()
     ns.ProbeModel("list")
     DungeonMapDB.probe = nil

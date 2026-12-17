@@ -259,3 +259,5 @@ Addon list icon: addon/DungeonCrawlerForever/icon.tga (128x128, from the supplie
 - 2026-12-17: portraits (creature display ids) for the 13 Hyjal Summit bosses from the maintainer, all 13 found in the 71346 CreatureDisplayInfo table; boss_display.csv.
 - 2026-12-17: Umbrinoth added to The Barrow Deeps as a summoned boss (resurrect Sonya); 259913 is not a display id, no portrait yet.
 - 2026-12-17: creature display ids for the 8 Barrow Deeps bosses from the maintainer.
+- 2026-12-17: looked for boss ability sources for the new raids: BigWigs_Forever has modules for all bosses but is All Rights Reserved (so not copied); DBM has none; the client has no journal. OQ-051. Nothing in the data changed.
+- 2026-12-17: ability research: the maintainer's screenshot lists (Sonya 8, Ravus 8, Darlissa 8) saved to data/manual/abilities_screenshots.csv; most of the names are missing from the static client tables (hotfix spells), so `/dm probe spells` (scan of C_Spell.GetSpellInfo by name) was added. Tests pass. Not run in game yet.
