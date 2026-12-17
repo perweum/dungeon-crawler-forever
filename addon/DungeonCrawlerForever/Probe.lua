@@ -276,3 +276,191 @@ function ns.ProbeLoot(arg)
         for _, l in ipairs(lootSnapshot()) do ns.Print("  " .. l) end
     end
 end
+
+-- /dm probe model <FileDataID> | list | off (OQ-050): can this client draw a world model (WMO) or any other model file in a model frame, can the camera be
+-- controlled, and is there a 3D-to-2D projection (for pins)? Opens a small window with three viewers (PlayerModel, Model, ModelScene) that all get the same
+-- file id; the lines it logs go to chat and to DungeonMapDB.probe.model (/reload saves them). Mouse wheel zooms, dragging turns. A dev tool: nothing else
+-- uses it. Every call is wrapped, so a missing API shows up as a line, not an error.
+local MODEL_IDS = {
+    { 329601, "M2 doodad (control: a model file that must work)" },
+    { 326873, "M2 doodad (second control)" },
+    { 7385605, "Hyjal Rootspire WMO (small: 3 groups)" },
+    { 7748971, "The Drowned City WMO (11 groups)" },
+    { 7732775, "Hall of Thanes WMO (20 groups)" },
+    { 7377922, "Hyjal Undergrove WMO (6 groups, large)" },
+    { 7556031, "The Barrow Deeps interior WMO (41 groups, very large)" },
+}
+local MODEL_METHODS = {
+    PlayerModel = { "SetModel", "SetModelByFileID", "GetModelFileID", "SetCamDistanceScale", "SetFacing", "SetPosition", "SetCamera", "ClearModel" },
+    Model = { "SetModel", "GetModelFileID", "SetCamDistanceScale", "SetFacing", "SetPosition", "SetCamera", "ClearModel" },
+    ModelScene = { "CreateActor", "ClearScene", "SetCameraPosition", "SetCameraOrientationByYawPitchRoll", "SetCameraFieldOfView", "SetCameraNearClip",
+        "SetCameraFarClip", "Project3DPointTo2D", "Transform3DPointTo2D", "SetFromModelSceneID", "GetActiveCamera" },
+}
+local modelWin
+
+local function mlog(s)
+    DungeonMapDB.probe = DungeonMapDB.probe or {}
+    local log = DungeonMapDB.probe.model
+    if type(log) ~= "table" then log = {}; DungeonMapDB.probe.model = log end
+    log[#log + 1] = s
+    while #log > 300 do table.remove(log, 1) end
+    ns.Print("model: " .. s)
+end
+
+local function methodsLine(frame, kind)
+    local have, missing = {}, {}
+    for _, n in ipairs(MODEL_METHODS[kind] or {}) do
+        if frame and type(frame[n]) == "function" then have[#have + 1] = n else missing[#missing + 1] = n end
+    end
+    return "has: " .. (#have > 0 and table.concat(have, " ") or "-") .. " | missing: " .. (#missing > 0 and table.concat(missing, " ") or "-")
+end
+
+local function packed(ok, ...)
+    if not ok then return "error " .. show((...)) end
+    local t = {}
+    for i = 1, select("#", ...) do t[#t + 1] = show((select(i, ...))) end
+    return #t > 0 and table.concat(t, ", ") or "(nothing)"
+end
+
+local function applyView(p)
+    local f = p.frame
+    if not f then return end
+    if p.kind == "ModelScene" then
+        local d = p.base * p.dist
+        local c, s = math.cos(p.yaw), math.sin(p.yaw)
+        safe(f.SetCameraPosition, f, -d * c, -d * s, d * 0.45)
+        safe(f.SetCameraOrientationByYawPitchRoll, f, p.yaw, 0.4, 0)
+    else
+        safe(f.SetCamDistanceScale, f, p.dist)
+        safe(f.SetFacing, f, p.yaw)
+    end
+end
+
+local function makePanel(win, kind, x, id)
+    local p = { kind = kind, dist = 1, yaw = 0, base = 100 }
+    local holder = CreateFrame("Frame", nil, win)
+    holder:SetSize(300, 300)
+    holder:SetPoint("TOPLEFT", win, "TOPLEFT", 12 + x, -56)
+    local bg = holder:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(0.05, 0.08, 0.14, 0.9)
+    local label = holder:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    label:SetPoint("BOTTOMLEFT", 4, 4)
+    p.holder = holder
+    local ok, f = pcall(CreateFrame, kind, nil, holder)
+    if ok and kind == "ModelScene" and f and type(f.CreateActor) ~= "function" then ok, f = pcall(CreateFrame, "ModelScene", nil, holder, "ModelSceneMixinTemplate") end
+    if not ok or type(f) ~= "table" then
+        label:SetText(kind .. ": cannot create")
+        mlog(kind .. ": CreateFrame failed: " .. show(f))
+        return p
+    end
+    p.frame = f
+    f:SetAllPoints(holder)
+    mlog(kind .. ": created. " .. methodsLine(f, kind))
+    if kind == "ModelScene" then
+        local aok, actor = safe(f.CreateActor, f)
+        if aok and type(actor) == "table" then
+            p.actor = actor
+            mlog("ModelScene actor: SetModelByFileID -> " .. packed(safe(actor.SetModelByFileID, actor, id)))
+            safe(actor.SetPosition, actor, 0, 0, 0)
+        else
+            mlog("ModelScene: CreateActor -> " .. show(actor))
+        end
+        safe(f.SetCameraFieldOfView, f, 0.9)
+        safe(f.SetCameraNearClip, f, 0.1)
+        safe(f.SetCameraFarClip, f, 20000)
+    else
+        safe(f.SetScript, f, "OnModelLoaded", function() mlog(kind .. ": OnModelLoaded fired") end)
+        if type(f.ClearModel) == "function" then safe(f.ClearModel, f) end
+        local sok, serr = safe(f.SetModel, f, id)
+        mlog(kind .. ": SetModel(" .. id .. ") -> " .. (sok and "ok" or ("error " .. show(serr))))
+        if not sok and type(f.SetModelByFileID) == "function" then
+            mlog(kind .. ": SetModelByFileID(" .. id .. ") -> " .. packed(safe(f.SetModelByFileID, f, id)))
+        end
+    end
+    applyView(p)
+    label:SetText(kind)
+    -- a mouse layer on top: wheel zooms, dragging turns
+    local mouse = CreateFrame("Frame", nil, holder)
+    mouse:SetAllPoints()
+    mouse:EnableMouse(true)
+    mouse:EnableMouseWheel(true)
+    mouse:SetScript("OnMouseWheel", function(_, delta)
+        p.dist = math.max(0.02, math.min(500, p.dist * (delta > 0 and 0.8 or 1.25)))
+        applyView(p)
+        label:SetText(format("%s  zoom %.2f", kind, p.dist))
+    end)
+    mouse:SetScript("OnMouseDown", function()
+        p.dragX = GetCursorPosition()
+        mouse:SetScript("OnUpdate", function() -- only while the button is down
+            if not p.dragX then return end
+            local cx = GetCursorPosition()
+            p.yaw = p.yaw + (cx - p.dragX) * 0.01
+            p.dragX = cx
+            applyView(p)
+        end)
+    end)
+    mouse:SetScript("OnMouseUp", function() p.dragX = nil; mouse:SetScript("OnUpdate", nil) end)
+    -- what did the engine make of it? read after a moment (a model loads asynchronously)
+    C_Timer.After(2, function()
+        if kind == "ModelScene" then
+            if p.actor then
+                mlog("ModelScene actor: IsLoaded -> " .. packed(safe(p.actor.IsLoaded, p.actor)))
+                local bb = { safe(p.actor.GetActiveBoundingBox, p.actor) }
+                mlog("ModelScene actor: GetActiveBoundingBox -> " .. packed(unpack(bb)))
+                local t = {}
+                for i = 2, #bb do if type(bb[i]) == "number" and not (issecretvalue and issecretvalue(bb[i])) then t[#t + 1] = math.abs(bb[i]) end end
+                if #t > 0 then p.base = math.max(10, math.max(unpack(t)) * 2.2); applyView(p) end
+            end
+            mlog("ModelScene: Project3DPointTo2D(0,0,0) -> " .. packed(safe(f.Project3DPointTo2D, f, 0, 0, 0)))
+        else
+            local got = { safe(f.GetModelFileID, f) }
+            mlog(kind .. ": GetModelFileID -> " .. packed(unpack(got)) .. (got[2] == id and " (the file we asked for)" or ""))
+        end
+    end)
+    return p
+end
+
+function ns.ProbeModel(arg)
+    arg = arg or "list"
+    if arg == "list" then
+        ns.Print("/dm probe model <FileDataID> opens three viewers with that model; '/dm probe model off' closes them. Ids worth trying, in this order:")
+        for _, e in ipairs(MODEL_IDS) do ns.Print(format("  %d  %s", e[1], e[2])) end
+        ns.Print("Send back the lines (chat or DungeonMapDB.probe.model after /reload) and say which viewers showed something.")
+        return
+    end
+    if arg == "off" then
+        if modelWin then modelWin:Hide() end
+        return
+    end
+    local id = tonumber(arg)
+    if not id or id < 1 then ns.Print("model: give a FileDataID, 'list' or 'off'"); return end
+    DungeonMapDB.probe = DungeonMapDB.probe or {}
+    DungeonMapDB.probe.model = DungeonMapDB.probe.model or {}
+    mlog(format("--- file %d, build %s, project %s", id, show(select(4, GetBuildInfo())), show(_G.WOW_PROJECT_ID)))
+    if not modelWin then
+        local ok, w = pcall(CreateFrame, "Frame", "DCFModelProbe", UIParent, "BasicFrameTemplateWithInset")
+        if not ok or type(w) ~= "table" then w = CreateFrame("Frame", "DCFModelProbe", UIParent) end
+        w:SetSize(950, 380)
+        w:SetPoint("CENTER")
+        w:SetFrameStrata("DIALOG")
+        w:SetMovable(true)
+        w:EnableMouse(true)
+        w:RegisterForDrag("LeftButton")
+        w:SetScript("OnDragStart", w.StartMoving)
+        w:SetScript("OnDragStop", w.StopMovingOrSizing)
+        w.title = w:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        w.title:SetPoint("TOP", 0, -6)
+        w.hint = w:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        w.hint:SetPoint("TOPLEFT", 14, -30)
+        w.hint:SetText("Wheel = zoom, drag = turn. Left: PlayerModel, middle: Model, right: ModelScene.")
+        modelWin = w
+    end
+    for _, p in ipairs(modelWin.panels or {}) do if p.holder then p.holder:Hide() end end
+    modelWin.panels = {}
+    modelWin.title:SetText("Model probe: file " .. id)
+    modelWin:Show()
+    modelWin.panels[1] = makePanel(modelWin, "PlayerModel", 0, id)
+    modelWin.panels[2] = makePanel(modelWin, "Model", 310, id)
+    modelWin.panels[3] = makePanel(modelWin, "ModelScene", 620, id)
+end
