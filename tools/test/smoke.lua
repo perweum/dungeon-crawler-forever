@@ -1009,6 +1009,53 @@ do
     ns.ProbeLfg()
     _G.GetLFGDungeonInfo = real
   end)
+  try("  flight paths: one kind that takes several links, letters stay with the stairs, shift-click removes one", function()
+    assert(ns.MARKER_KINDS.flight and ns.MARKER_KINDS.flight.multiLink and ns.MarkerMultiLink("flight") and not ns.MarkerMultiLink("up") and not ns.MarkerMultiLink(nil), "only flight paths multi-link")
+    local inOrder = false
+    for _, k in ipairs(ns.MARKER_ORDER) do if k == "flight" then inOrder = true end end
+    assert(inOrder and ns.MarkerLabelKind("flight"), "a flight path is placeable and can carry a label")
+    local fl = ns.GetFloors(33)[1].uiMapID
+    local savedM, savedL, savedR, savedS, savedFrom = DungeonMapDB.markers, DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks, ns.linkFrom
+    DungeonMapDB.markers = { [33] = { [fl] = { { kind = "flight", x = 0.1, y = 0.1, label = "Entrance" }, { kind = "flight", x = 0.5, y = 0.1 },
+        { kind = "flight", x = 0.5, y = 0.5, label = "Wing 2" }, { kind = "up", x = 0.8, y = 0.8 }, { kind = "up", x = 0.9, y = 0.9 } } } }
+    DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks, ns.linkFrom = {}, {}, {}, nil
+    local function mk(kind, x, y) return { instance = 33, floor = fl, kind = kind, x = x, y = y } end
+    local A, B, C = mk("flight", 0.1, 0.1), mk("flight", 0.5, 0.1), mk("flight", 0.5, 0.5)
+    ns.EditLinkClick(A); ns.EditLinkClick(B)  -- A - B
+    ns.EditLinkClick(A); ns.EditLinkClick(C)  -- A - C: A already has a link and takes another
+    assert(#ns.GetLinkTargets(33, fl, A.x, A.y) == 2 and #ns.GetLinkTargets(33, fl, B.x, B.y) == 1 and #ns.GetLinkTargets(33, fl, C.x, C.y) == 1, "A goes to B and C")
+    ns.EditLinkClick(A); ns.EditLinkClick(B)  -- the same pair again: no second link
+    assert(#ns.GetLinks(33) == 2 and ns.linkFrom == nil, "no duplicate link, the selection is let go")
+    -- the letters belong to the stairs: flight links have none and use none up
+    local U1, U2 = mk("up", 0.8, 0.8), mk("up", 0.9, 0.9)
+    ns.EditLinkClick(U1); ns.EditLinkClick(U2)
+    assert(ns.LinkLetter(33, fl, 0.8, 0.8) == "A" and ns.LinkLetter(33, fl, 0.9, 0.9) == "A", "the stairs link is A")
+    assert(ns.LinkLetter(33, fl, A.x, A.y) == nil and ns.LinkLetter(33, fl, C.x, C.y) == nil, "flight paths carry no link letter")
+    ns.EditLinkClick(U1) -- a stairs marker that is linked already is not linked a second time
+    assert(#ns.GetLinks(33) == 3 and ns.linkFrom == nil, "other markers still take one link")
+    -- where it goes: the label of the other end, with the floor
+    local d = ns.FlightDestinations(A)
+    assert(#d == 2 and d[2].text:find("Wing 2", 1, true) and d[1].floor == fl, "two destinations, the labelled one named")
+    local d2 = ns.FlightDestinations(C)
+    assert(#d2 == 1 and d2[1].text:find("Entrance", 1, true), "back to the entrance")
+    ns.ShowFlightMenu(UIParent, d); ns.HideFlightMenu() -- the list opens and closes
+    -- shift-click removes one link: the most recent, or the one to the marker picked first
+    ns.EditLinkClick(A, true)
+    assert(#ns.GetLinkTargets(33, fl, A.x, A.y) == 1 and #ns.GetLinkTargets(33, fl, C.x, C.y) == 0, "the most recent link (to C) is gone")
+    ns.EditLinkClick(A); ns.EditLinkClick(C)  -- A - C again
+    ns.linkFrom = { instance = 33, floor = fl, x = B.x, y = B.y }
+    ns.EditLinkClick(A, true)
+    local left = ns.GetLinkTargets(33, fl, A.x, A.y)
+    assert(#left == 1 and left[1].x == C.x and #ns.GetLinkTargets(33, fl, B.x, B.y) == 0, "with B picked, the link to B is the one removed")
+    -- removing a flight path takes all its links with it
+    ns.EditLinkClick(A); ns.EditLinkClick(B)
+    local ma
+    for _, m in ipairs(ns.GetMarkers(33, fl)) do if m.kind == "flight" and math.abs(m.x - 0.1) < 0.001 then ma = m end end
+    assert(ma and #ns.GetLinkTargets(33, fl, 0.1, 0.1) == 2, "A has two links again")
+    ns.RemoveMarker(ma)
+    assert(#ns.GetLinks(33) == 1, "only the stairs link is left")
+    DungeonMapDB.markers, DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks, ns.linkFrom = savedM, savedL, savedR, savedS, savedFrom
+  end)
   try("  model probe: list, a file id, off, and a client that has no model frames", function()
     ns.ProbeModel("list")
     DungeonMapDB.probe = nil

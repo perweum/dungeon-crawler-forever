@@ -4,6 +4,9 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Added
+- **Flight paths on the dungeon map:** a flight path marker (the game's flight-master icon) that connects to any number of other flight paths, for the flights back to the entrance after a wing. Click one with a single destination to go there; with several, pick where to fly from a small list.
+
 ### Changed
 - **Hyjal Summit and The Barrow Deeps use community maps** by Santiago Reyes (Atlas de Azeroth: Forever): Hyjal Summit, The Undergrove, Emerald Antechamber and Dreambound Pinnacle; The Barrow Deeps, The Shadow Expanse and Vor'danaar Prison. They replace the first stand-in maps, so the boss pins and entrance markers on the old maps no longer show and have to be placed again (`/dm edit`).
 

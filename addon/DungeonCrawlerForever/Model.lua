@@ -450,7 +450,7 @@ function ns.IsRare(instanceID, bossName)
 end
 
 -- Floor markers (entrance, exit, stairs, portal): authored with /dm edit, shipped in Data/Markers.lua, plus the ones recorded locally.
-ns.MARKER_ORDER = { "entrance", "exit", "up", "down", "left", "right", "portal", "trigger", "queststart", "questend", "questitem", "trainer", "vendor", "repair", "npc" }
+ns.MARKER_ORDER = { "entrance", "exit", "up", "down", "left", "right", "portal", "flight", "trigger", "queststart", "questend", "questitem", "trainer", "vendor", "repair", "npc" }
 -- the game's own door icons show direction: up / down are used for stairs, left / right as plain direction markers
 ns.MARKER_KINDS = {
     entrance = { label = "Entrance", atlas = "Dungeon", color = { 0.55, 1, 0.55 }, scale = 1.6 }, -- the artwork has a lot of empty margin: drawn bigger
@@ -460,6 +460,10 @@ ns.MARKER_KINDS = {
     left = { label = "Left", atlas = "poi-door-left", fallback = "poi-door-arrow-up", fallbackRotation = math.pi / 2, color = { 1, 1, 1 } },
     right = { label = "Right", atlas = "poi-door-right", fallback = "poi-door-arrow-up", fallbackRotation = -math.pi / 2, color = { 1, 1, 1 } },
     portal = { label = "Portal", atlas = "worldquest-icon-dungeon", color = { 0.8, 0.6, 1 } },
+    -- a flight master / flight path (D-102): unlike the other markers it can be linked to any number of other flight paths (the way back to the entrance after a
+    -- wing, the way on to the next one). Its label is the name or destination. The game's own flight-point icon, a mount icon if this client lacks it.
+    flight = { label = "Flight path", labelled = true, multiLink = true, atlases = { "TaxiNode_Neutral", "FlightMaster", "flightpath" },
+        icon = "Interface\\Icons\\Ability_Mount_Gryphon_01", color = { 1, 1, 1 }, scale = 0.9 },
     -- something you have to use or kill to start a boss (a statue, a brazier, a gong, a pack of mobs): tied to a boss, with a short label
     -- quests (D-077): where a quest starts / ends / where its item or mob is inside the dungeon; tied to a quest id, drawn like the world map's quest marker
     queststart = { label = "Quest start", quest = "start", color = { 1, 1, 1 }, scale = 0.9 },
@@ -473,6 +477,12 @@ ns.MARKER_KINDS = {
     npc = { label = "Other NPC", npc = true, atlases = { "Innkeeper", "Mailbox", "Banker" }, icon = "Interface\\Icons\\INV_Misc_Note_01", color = { 1, 1, 1 }, scale = 0.8 },
     trigger = { label = "Trigger", texture = "Interface\\AddOns\\DungeonCrawlerForever\\Art\\trigger_gear", color = { 1, 0.85, 0.4 }, scale = 0.55 },
 }
+-- Can a marker of this kind have more than one link? (flight paths)
+function ns.MarkerMultiLink(kind)
+    local k = kind and ns.MARKER_KINDS[kind]
+    return k and k.multiLink or false
+end
+
 -- names used briefly in earlier builds
 ns.MARKER_ALIASES = { arrow_up = "up", arrow_down = "down", arrow_left = "left", arrow_right = "right" }
 
@@ -575,27 +585,59 @@ function ns.GetLinks(instanceID)
     return out
 end
 
--- The other end of the link that starts at the marker (floor, x, y), or nil: { floor, x, y, link }
-function ns.GetLinkTarget(instanceID, floor, x, y)
+-- The other ends of all the links that start at the marker (floor, x, y), in the order the links were made: { { floor, x, y, link }, ... }. A flight path can have
+-- several; every other marker has at most one.
+function ns.GetLinkTargets(instanceID, floor, x, y)
+    local out = {}
     for _, l in ipairs(ns.GetLinks(instanceID)) do
-        if near(l.fa, l.xa, l.ya, floor, x, y) then return { floor = l.fb, x = l.xb, y = l.yb, link = l } end
-        if near(l.fb, l.xb, l.yb, floor, x, y) then return { floor = l.fa, x = l.xa, y = l.ya, link = l } end
+        if near(l.fa, l.xa, l.ya, floor, x, y) then out[#out + 1] = { floor = l.fb, x = l.xb, y = l.yb, link = l }
+        elseif near(l.fb, l.xb, l.yb, floor, x, y) then out[#out + 1] = { floor = l.fa, x = l.xa, y = l.ya, link = l } end
     end
+    return out
+end
+
+-- The other end of the (first) link that starts at the marker (floor, x, y), or nil: { floor, x, y, link }
+function ns.GetLinkTarget(instanceID, floor, x, y)
+    return ns.GetLinkTargets(instanceID, floor, x, y)[1]
 end
 
 -- Letters for the links of an instance: A for the first link made, B for the next ... (the order they were recorded in; shipped links first, in
 -- the order of data/manual/marker_links.csv, then the ones recorded in game). Both ends of a link carry the same letter.
 -- Each wing counts on its own (Upper Blackrock Spire starts at A again). Returns a list of { letter, link }.
+-- the spots of the flight paths of an instance (shipped and recorded); empty when it has none
+local function flightSpots(instanceID)
+    local spots = {}
+    local function scan(floors)
+        for fl, list in pairs(floors or {}) do
+            for _, m in pairs(list) do
+                if ns.MarkerMultiLink(m.kind) then spots[#spots + 1] = { f = fl, x = m.x, y = m.y } end
+            end
+        end
+    end
+    scan(ns.Markers and ns.Markers[instanceID])
+    scan(DungeonMapDB and DungeonMapDB.markers and DungeonMapDB.markers[instanceID])
+    return spots
+end
+
 function ns.LinkLetters(instanceID)
+    local spots = flightSpots(instanceID)
+    local function isFlight(l) -- a link that joins flight paths has no letter: a flight path has many, and the letters pair up stairs and doors
+        for _, sp in ipairs(spots) do
+            if near(l.fa, l.xa, l.ya, sp.f, sp.x, sp.y) or near(l.fb, l.xb, l.yb, sp.f, sp.x, sp.y) then return true end
+        end
+        return false
+    end
     local wingOf = {}
     for _, w in ipairs(ns.GetWings(instanceID) or { { wing = nil } }) do
         for _, fl in ipairs(ns.GetFloors(instanceID, w.wing) or {}) do wingOf[fl.uiMapID] = w.wing or 0 end
     end
     local count, list = {}, {}
     for _, l in ipairs(ns.GetLinks(instanceID)) do
-        local key = wingOf[l.fa] or 0
-        count[key] = (count[key] or 0) + 1
-        list[#list + 1] = { link = l, letter = string.char(65 + (count[key] - 1) % 26) }
+        if not (#spots > 0 and isFlight(l)) then
+            local key = wingOf[l.fa] or 0
+            count[key] = (count[key] or 0) + 1
+            list[#list + 1] = { link = l, letter = string.char(65 + (count[key] - 1) % 26) }
+        end
     end
     return list
 end

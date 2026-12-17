@@ -272,13 +272,27 @@ local function createMarker(parent)
                 GameTooltip:AddLine("Also here: " .. ok.label .. (oq and (": " .. ns.QuestTitle(oq) .. " (" .. o.quest .. ")") or ""), 0.6, 0.85, 1, true)
             end
         end
-        if kind and kind.npc and self.mk.label and self.mk.label ~= "" then GameTooltip:AddLine(self.mk.label, 1, 0.82, 0, true) end -- who it is and what they do
+        if kind and (kind.npc or kind.labelled) and self.mk.label and self.mk.label ~= "" then GameTooltip:AddLine(self.mk.label, 1, 0.82, 0, true) end -- who it is and what they do
         if self.mk.kind == "trigger" then
             if self.mk.boss then GameTooltip:AddLine("Starts " .. self.mk.boss, 0.7, 0.9, 1) end
             if self.mk.label and self.mk.label ~= "" then GameTooltip:AddLine(self.mk.label, 1, 1, 1, true) end
         end
-        local to = ns.GetLinkTarget(self.mk.instance, self.mk.floor, self.mk.x, self.mk.y)
-        if to then
+        local targets = ns.GetLinkTargets(self.mk.instance, self.mk.floor, self.mk.x, self.mk.y)
+        local to = targets[1]
+        local multi = kind and kind.multiLink
+        if multi then -- a flight path: where it goes (any number of places)
+            if #targets > 0 then
+                GameTooltip:AddLine(#targets == 1 and "Flies to:" or format("Flies to (%d):", #targets), 1, 1, 1)
+                for _, d in ipairs(ns.FlightDestinations(self.mk)) do GameTooltip:AddLine("  " .. d.text, 0.85, 0.93, 1, true) end
+                if ns.RouteTool() then
+                    GameTooltip:AddLine("Click to add a step to the route", 1, 0.82, 0)
+                elseif not ns.editing then
+                    GameTooltip:AddLine(#targets == 1 and "Click to fly there" or "Click to choose where to fly", 0.7, 0.9, 0.7)
+                end
+            elseif ns.editing then
+                GameTooltip:AddLine("Not connected to another flight path yet", 0.7, 0.7, 0.7)
+            end
+        elseif to then
             local letter = ns.LinkLetter(self.mk.instance, self.mk.floor, self.mk.x, self.mk.y)
             if to.floor == self.mk.floor then
                 GameTooltip:AddLine("Linked to the matching " .. (letter or "") .. " marker", 1, 1, 1)
@@ -293,7 +307,8 @@ local function createMarker(parent)
         end
         if ns.editing then
             if ns.editKind == "__link" then
-                GameTooltip:AddLine(to and "Shift-click to remove the link" or "Click to link markers", 1, 0.82, 0)
+                GameTooltip:AddLine(multi and (to and "Click to add a link (shift-click removes one)" or "Click to link markers")
+                    or (to and "Shift-click to remove the link" or "Click to link markers"), 1, 0.82, 0)
             else
                 if ns.MarkerLabelKind(self.mk.kind) then GameTooltip:AddLine("Click to edit the label", 1, 0.82, 0) end
                 GameTooltip:AddLine("Shift-click to remove", 1, 0.82, 0)
@@ -315,8 +330,9 @@ local function createMarker(parent)
             -- a quest marker chosen: a click on a marker that is already there puts the new one exactly on top of it (hand-in on the pick-up spot)
             ns.EditPlaceMarker(nil, state, { floor = self.mk.floor, x = self.mk.x, y = self.mk.y })
         elseif not ns.editing then
-            local to = ns.GetLinkTarget(self.mk.instance, self.mk.floor, self.mk.x, self.mk.y)
-            if to then ns.TravelToFloor(to.floor, to.x, to.y) end
+            local ts = ns.GetLinkTargets(self.mk.instance, self.mk.floor, self.mk.x, self.mk.y)
+            if #ts == 1 then ns.TravelToFloor(ts[1].floor, ts[1].x, ts[1].y)
+            elseif #ts > 1 then ns.ShowFlightMenu(self, ns.FlightDestinations(self.mk)) end -- a flight path with several destinations: pick one
         end
     end)
     return m
@@ -397,6 +413,90 @@ function ns.FloorName(instanceID, floorID)
 end
 
 -- Open the floor a link leads to and highlight the marker you arrive at for a few seconds.
+-- Where a flight path goes: one entry per link, { text, floor, x, y }. The text is the label of the marker at the other end if it has one ("Entrance"), with the
+-- floor name, else just the floor name.
+function ns.FlightDestinations(mk)
+    local out = {}
+    for _, t in ipairs(ns.GetLinkTargets(mk.instance, mk.floor, mk.x, mk.y)) do
+        local label
+        for _, o in ipairs(ns.GetMarkers(mk.instance, t.floor)) do
+            if math.abs(o.x - t.x) < 0.006 and math.abs(o.y - t.y) < 0.006 and o.label and o.label ~= "" then label = o.label end
+        end
+        local fname = ns.FloorName(mk.instance, t.floor)
+        out[#out + 1] = { text = label and (label .. " (" .. fname .. ")") or fname, floor = t.floor, x = t.x, y = t.y }
+    end
+    return out
+end
+
+-- The list of places a flight path flies to (more than one): a small box next to the marker, one button each. Clicking anywhere else on the map closes it.
+-- Its buttons are children of the map frame, so the controller reaches them like the other buttons on the map.
+local flightMenu
+function ns.HideFlightMenu() if flightMenu then flightMenu:Hide() end end
+function ns.ShowFlightMenu(owner, dests)
+    if not view or not dests or #dests == 0 then return end
+    if not flightMenu then
+        local f = CreateFrame("Frame", nil, view)
+        f:SetFrameLevel(view:GetFrameLevel() + 300)
+        f:SetClampedToScreen(true)
+        local bg = f:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(0.05, 0.07, 0.12, 0.96)
+        for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true }, { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
+            local line = f:CreateTexture(nil, "BORDER") -- a thin gold outline
+            line:SetColorTexture(0.75, 0.6, 0.2, 1)
+            line:SetPoint(e[1]); line:SetPoint(e[2])
+            if e[3] then line:SetHeight(1) else line:SetWidth(1) end
+        end
+        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        f.title:SetPoint("TOPLEFT", 10, -8)
+        f.title:SetText("Fly to")
+        f.buttons = {}
+        local catcher = CreateFrame("Button", nil, view) -- a click on the map anywhere else closes the list
+        catcher:SetAllPoints(view)
+        catcher:SetFrameLevel(f:GetFrameLevel() - 1)
+        catcher.controllerSkip = true
+        catcher:SetScript("OnClick", function() f:Hide() end)
+        f.catcher = catcher
+        f:SetScript("OnShow", function() catcher:Show() end)
+        f:SetScript("OnHide", function() catcher:Hide() end)
+        view:HookScript("OnHide", function() f:Hide() end)
+        flightMenu = f
+    end
+    local f = flightMenu
+    local width = f.title:GetStringWidth() + 20
+    for i, d in ipairs(dests) do
+        local b = f.buttons[i]
+        if not b then
+            b = CreateFrame("Button", nil, f)
+            b:SetHeight(22)
+            b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            b.text:SetPoint("LEFT", 8, 0)
+            local hl = b:CreateTexture(nil, "HIGHLIGHT")
+            hl:SetAllPoints()
+            hl:SetColorTexture(1, 1, 1, 0.14)
+            b:SetScript("OnClick", function(self)
+                f:Hide()
+                local dd = self.dest
+                if dd then ns.TravelToFloor(dd.floor, dd.x, dd.y) end
+            end)
+            f.buttons[i] = b
+        end
+        b.dest = d
+        b.text:SetText(d.text)
+        width = math.max(width, b.text:GetStringWidth() + 24)
+    end
+    for i, b in ipairs(f.buttons) do
+        b:SetShown(i <= #dests)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -28 - (i - 1) * 22)
+        b:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -28 - (i - 1) * 22)
+    end
+    f:SetSize(width, 34 + #dests * 22)
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", owner, "BOTTOMRIGHT", 4, 0)
+    f:Show()
+end
+
 function ns.TravelToFloor(floorID, x, y)
     if state.floor and (state.floor.combined or state.floor.uiMapID == floorID) then -- the other end is on this very map: show it
         state.pulse = { floor = floorID, x = x, y = y, untilTime = GetTime() + 4 }
@@ -2586,7 +2686,7 @@ function ns.RefreshMap()
         if ns.linkFrom then
             banner = "LINK: now click the matching marker"
         else
-            banner = "LINK: click a marker, then its match (shift-click a linked marker to unlink it)"
+            banner = "LINK: click a marker, then its match (shift-click a linked marker to unlink it; a flight path takes several links, shift-click removes one)"
         end
         if state.linkMsg and GetTime() < state.linkMsg.untilTime then banner, bc = state.linkMsg.text, { 0.5, 1, 0.5 } end
     end

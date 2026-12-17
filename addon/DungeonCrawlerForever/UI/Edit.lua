@@ -205,6 +205,7 @@ local labelBox
 local function askTriggerLabel(entry, initial, commit)
     local isItem = entry.kind == "questitem"
     local npcKind = ns.MARKER_KINDS[entry.kind] and ns.MARKER_KINDS[entry.kind].npc
+    local isFlight = entry.kind == "flight"
     if not labelBox then
         local f = ns.NewWindow("DungeonMapLabelFrame")
         f:SetSize(380, 110)
@@ -234,8 +235,9 @@ local function askTriggerLabel(entry, initial, commit)
         labelBox = f
     end
     labelBox.entry, labelBox.commit = entry, commit
-    if labelBox.SetTitle then labelBox:SetTitle(npcKind and (ns.MARKER_KINDS[entry.kind].label .. " label") or (isItem and "Quest item label" or "Trigger label")) end
-    labelBox.prompt:SetText(npcKind and "Who is this and what do they do? (for example: Annora: Artisan Enchanting trainer, 225-300; Plugger Spazzring: drinks and food)"
+    if labelBox.SetTitle then labelBox:SetTitle((npcKind or isFlight) and (ns.MARKER_KINDS[entry.kind].label .. " label") or (isItem and "Quest item label" or "Trigger label")) end
+    labelBox.prompt:SetText(isFlight and "Where is this flight path, or where does it go? (for example: Entrance, End of the Undergrove; Enter with nothing typed leaves it unlabeled)"
+        or npcKind and "Who is this and what do they do? (for example: Annora: Artisan Enchanting trainer, 225-300; Plugger Spazzring: drinks and food)"
         or isItem and "What is here? (for example: Roughshod Pike, Urok's Tribute Pile; Enter with nothing typed leaves it unlabeled)"
         or "Short label for this trigger (for example 1, 2 or: Statue, Kill 12 Atal'ai here)")
     labelBox.edit:SetText(initial or "")
@@ -247,7 +249,7 @@ end
 -- with the new label (shown at once; the next import puts it into the data).
 function ns.MarkerLabelKind(kind)
     local k = ns.MARKER_KINDS[kind]
-    return k and (k.npc or kind == "trigger" or kind == "questitem") or false
+    return k and (k.npc or k.labelled or kind == "trigger" or kind == "questitem") or false
 end
 function ns.EditMarkerLabel(mk)
     if not (mk and ns.MarkerLabelKind(mk.kind)) then return end
@@ -323,7 +325,7 @@ function ns.EditPlaceMarker(canvas, state, at)
     local entry = { kind = ns.editKind, x = x, y = y, boss = triggerBoss }
     if ns.MARKER_KINDS[ns.editKind].quest then entry.quest = ns.editQuest end -- a quest marker belongs to the quest picked in the Quests tab
     table.insert(m[state.instanceID][floor.uiMapID], entry)
-    if triggerBoss or ns.editKind == "questitem" or ns.MARKER_KINDS[ns.editKind].npc then askTriggerLabel(entry) end -- a quest can have several item spots: the label says which is which
+    if triggerBoss or ns.editKind == "questitem" or ns.MARKER_KINDS[ns.editKind].npc or ns.MARKER_KINDS[ns.editKind].labelled then askTriggerLabel(entry) end -- a quest can have several item spots: the label says which is which
     -- placing a marker where one was removed before cancels that removal
     local rem = DungeonMapDB.markerRemovals or {}
     for i = #rem, 1, -1 do
@@ -350,8 +352,8 @@ end
 
 function ns.RemoveMarker(mk)
     if ns.RouteDropMarker then ns.RouteDropMarker(mk.instance, mk.floor, mk.kind, mk.x, mk.y) end -- steps of a route on this marker go with it
-    local to = ns.GetLinkTarget(mk.instance, mk.floor, mk.x, mk.y)
-    if to then ns.RemoveLink(to.link, mk.instance) end -- a link needs both of its markers
+    local gone = ns.GetLinkTargets(mk.instance, mk.floor, mk.x, mk.y) -- a link needs both of its markers (a flight path can have several)
+    for i = #gone, 1, -1 do ns.RemoveLink(gone[i].link, mk.instance) end -- last first: a recorded link is removed by its place in the list, which the others would shift
     local list = DungeonMapDB.markers and DungeonMapDB.markers[mk.instance] and DungeonMapDB.markers[mk.instance][mk.floor]
     if mk.db then -- recorded in this game's saved variables only
         if list and list[mk.idx] then
@@ -385,8 +387,29 @@ function ns.RemoveLink(link, instanceID)
 end
 
 function ns.EditLinkClick(mk, unlink)
-    local target = ns.GetLinkTarget(mk.instance, mk.floor, mk.x, mk.y)
-    if target then
+    local targets = ns.GetLinkTargets(mk.instance, mk.floor, mk.x, mk.y)
+    local multi = ns.MarkerMultiLink(mk.kind)
+    local from0 = ns.linkFrom
+    if #targets > 0 and multi then
+        -- a flight path takes any number of links. Shift-click removes ONE: the link to the marker picked before, else the most recent one.
+        if unlink then
+            local pick
+            if from0 then
+                for _, t in ipairs(targets) do
+                    if t.floor == from0.floor and math.abs(t.x - from0.x) < 0.006 and math.abs(t.y - from0.y) < 0.006 then pick = t end
+                end
+            end
+            pick = pick or targets[#targets]
+            ns.RemoveLink(pick.link, mk.instance)
+            ns.linkFrom = nil
+            local left = #targets - 1
+            ns.Print(format("Flight link to %s removed (%d left on this flight path).", ns.FloorName(mk.instance, pick.floor), left))
+            ns.LinkNotice(format("Link removed (%d left)", left))
+            ns.RefreshMap()
+            return
+        end
+    elseif #targets > 0 then
+        local target = targets[1]
         if not unlink then -- a double click must not undo the link it just made: removing needs shift
             ns.LinkNotice("Already linked to " .. ns.FloorName(mk.instance, target.floor) .. " (shift-click to remove the link)")
             ns.RefreshMap()
@@ -408,6 +431,14 @@ function ns.EditLinkClick(mk, unlink)
         ns.linkFrom = { instance = mk.instance, floor = mk.floor, x = mk.x, y = mk.y }
         ns.Print("Marker selected. Now click the matching marker.")
     else
+        for _, t in ipairs(ns.GetLinkTargets(mk.instance, from.floor, from.x, from.y)) do -- these two are joined already (flight paths can be picked in any order)
+            if t.floor == mk.floor and math.abs(t.x - mk.x) < 0.006 and math.abs(t.y - mk.y) < 0.006 then
+                ns.linkFrom = nil
+                ns.LinkNotice("Already linked (shift-click to remove)")
+                ns.RefreshMap()
+                return
+            end
+        end
         DungeonMapDB.markerLinks = DungeonMapDB.markerLinks or {}
         local l = DungeonMapDB.markerLinks
         l[mk.instance] = l[mk.instance] or {}
