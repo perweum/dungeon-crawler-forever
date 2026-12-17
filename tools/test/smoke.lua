@@ -1009,6 +1009,17 @@ do
     ns.ProbeLfg()
     _G.GetLFGDungeonInfo = real
   end)
+  try("  raids that are not out yet: the helper, the greying of a texture, and the list still builds", function()
+    assert(ns.NotOutYet({ status = "classic" }) and not ns.NotOutYet({ status = nil }) and not ns.NotOutYet(nil), "only 'classic' status means not out yet")
+    local calls = {}
+    local tex = { SetDesaturated = function(_, v) calls.des = v end, SetVertexColor = function(_, r) calls.v = r end }
+    ns.GreyOut(tex, true, 0.5); assert(calls.des == true and calls.v == 0.5, "a not-out-yet texture is desaturated and dimmed")
+    ns.GreyOut(tex, false); assert(calls.des == false and calls.v == 1, "and put back to normal for the next row that reuses it")
+    ns.GreyOut({}, true); ns.GreyOut(nil, true) -- a texture without the methods, or none: no error
+    local classic = 0
+    for _, d in ipairs(ns.GetDungeonList()) do if d.status == "classic" then classic = classic + 1 end end
+    assert(classic > 0, "the list still holds the raids that are not out yet (they are greyed, not removed)")
+  end)
   try("  flight paths: one kind that takes several links, letters stay with the stairs, shift-click removes one", function()
     assert(ns.MARKER_KINDS.flight and ns.MARKER_KINDS.flight.multiLink and ns.MarkerMultiLink("flight") and not ns.MarkerMultiLink("up") and not ns.MarkerMultiLink(nil), "only flight paths multi-link")
     local inOrder = false

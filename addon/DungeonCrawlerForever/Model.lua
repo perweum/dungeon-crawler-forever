@@ -73,6 +73,21 @@ function ns.RaidLabel(d)
     return d and d.players and format("%d-player raid", d.players) or "Raid"
 end
 
+-- A raid that is not out in Forever yet: its data is the classic raid's (data/manual/dungeon_status.csv, status "classic"). The lists show it greyed out.
+function ns.NotOutYet(d)
+    return d ~= nil and d.status == "classic"
+end
+
+-- Grey a texture (an icon or a picture) for something that is not out yet; undone with off = false. Safe on a client or mock without SetDesaturated.
+function ns.GreyOut(tex, off, dim)
+    if not tex then return end
+    if tex.SetDesaturated then tex:SetDesaturated(off and true or false) end
+    if tex.SetVertexColor then
+        local v = off and (dim or 0.6) or 1
+        tex:SetVertexColor(v, v, v)
+    end
+end
+
 -- All instances: dungeons ordered by level then name, followed by raids: the new ones (`top`) first, then by name.
 function ns.GetDungeonList()
     local list = {}

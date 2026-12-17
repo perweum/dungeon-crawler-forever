@@ -1369,18 +1369,19 @@ local function buildDungeonList()
         lv:SetWidth(46)
         lv:SetJustifyH("LEFT")
         lv:SetText(d.raid and "Raid" or (d.level or ""))
-        if d.raid then lv:SetTextColor(0.9, 0.55, 0.2) else lv:SetTextColor(ns.LevelColor(d.data)) end
-        local fs = b:CreateFontString(nil, "OVERLAY", d.hasArt and "GameFontHighlight" or "GameFontDisable")
+        if ns.NotOutYet(d) then lv:SetTextColor(0.5, 0.5, 0.5) -- a raid that is not out yet: greyed out (still clickable)
+        elseif d.raid then lv:SetTextColor(0.9, 0.55, 0.2) else lv:SetTextColor(ns.LevelColor(d.data)) end
+        local fs = b:CreateFontString(nil, "OVERLAY", (d.hasArt and not ns.NotOutYet(d)) and "GameFontHighlight" or "GameFontDisable")
         fs:SetPoint("LEFT", lv, "RIGHT", 2, 0)
         fs:SetPoint("RIGHT", b, "RIGHT", d.status == "classic" and -84 or -6, 0) -- (the name is cut with "..." before the tag)
         fs:SetWordWrap(false)
         fs:SetJustifyH("LEFT")
         fs:SetText(d.name)
-        if d.status == "classic" then -- classic data, not confirmed for Forever
+        if ns.NotOutYet(d) then -- not out in Forever yet (classic data)
             local tag = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             tag:SetPoint("RIGHT", -6, 0)
-            tag:SetText("classic data")
-            tag:SetTextColor(0.8, 0.5, 0.2)
+            tag:SetText("not out yet")
+            tag:SetTextColor(0.5, 0.5, 0.5)
         end
         b:SetScript("OnClick", function()
             p:Hide()
@@ -2314,9 +2315,9 @@ function ns.RefreshMap()
         y = y + 26 * S
     end
     local levelLines = 1
-    if dungeon.status == "classic" then
-        panel.level:SetText("Classic data - not confirmed for Forever yet")
-        panel.level:SetTextColor(0.9, 0.55, 0.2)
+    if ns.NotOutYet(dungeon) then
+        panel.level:SetText("Not out in Forever yet - classic data")
+        panel.level:SetTextColor(0.6, 0.6, 0.6)
     else
         local ldata = ns.LevelData(id, state.wing)
         local lv = levelLabel(ldata)

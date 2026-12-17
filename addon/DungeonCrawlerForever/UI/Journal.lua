@@ -453,16 +453,19 @@ function ns.RefreshJournal()
                 card.art:SetColorTexture(0.15, 0.12, 0.08, 1) -- no loading screen known: a plain picture
             end
             if not ns.Kit.Grain(card.grain, lane.w - 2 * BORDER_PAD, ROW_H, it.id * 7 + (it.wing or 0), nil) then card.grain:SetColorTexture(0.2, 0.14, 0.08, 0.3) end
+            local off = it.status == "classic" -- a raid that is not out yet: the card is greyed out (still clickable)
+            ns.GreyOut(card.art, off, 0.5)
             card.name:SetText(it.name)
-            card.name:SetTextColor(1, 1, 1)
+            if off then card.name:SetTextColor(0.65, 0.65, 0.65) else card.name:SetTextColor(1, 1, 1) end
             local bits = {}
             if it.raid then bits[#bits + 1] = ns.RaidLabel(it.d) elseif it.label ~= "" then bits[#bits + 1] = "Level " .. it.label end
             if it.bossCount > 0 then bits[#bits + 1] = format("%d boss%s", it.bossCount, it.bossCount == 1 and "" or "es") end
-            if it.status == "classic" then bits[#bits + 1] = "Classic data" elseif it.preview then bits[#bits + 1] = "Preview map" end
+            if off then bits[#bits + 1] = "Not out yet" elseif it.preview then bits[#bits + 1] = "Preview map" end
             card.sub:SetText(table.concat(bits, "  -  "))
             card.badge:SetShown(it.isNew == true)
             card.badgeText:SetShown(it.isNew == true)
-            if it.raid then card.sub:SetTextColor(0.9, 0.55, 0.2) else card.sub:SetTextColor(ns.LevelColor(it.color)) end
+            if off then card.sub:SetTextColor(0.55, 0.55, 0.55)
+            elseif it.raid then card.sub:SetTextColor(0.9, 0.55, 0.2) else card.sub:SetTextColor(ns.LevelColor(it.color)) end
             local tier, best = ns.DungeonTier(it.id, it.wing)
             card.border:SetTier(tier)
             card.tierName = tier and ns.Kit.TIER_NAME[tier] or nil

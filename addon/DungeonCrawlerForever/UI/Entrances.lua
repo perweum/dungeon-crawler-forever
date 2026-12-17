@@ -142,7 +142,7 @@ local function getPin(i, canvas)
         end
         local ctLine = not d.raid and ns.ClearTimeLine and ns.ClearTimeLine(self.instance, self.wing)
         if ctLine then GameTooltip:AddLine("|TInterface\\Icons\\INV_Misc_PocketWatch_01:12:12:0:0:64:64:5:59:5:59|t " .. ctLine, 0.85, 0.85, 0.85) end
-        if d.status == "classic" then GameTooltip:AddLine("Classic data - not confirmed for Forever yet", 0.9, 0.55, 0.2) end
+        if ns.NotOutYet(d) then GameTooltip:AddLine("Not out in Forever yet - classic data", 0.6, 0.6, 0.6) end
         GameTooltip:AddLine("Click to view the dungeon map", 0.5, 0.8, 1)
         GameTooltip:Show()
     end)
@@ -206,6 +206,7 @@ function ns.RefreshOpenMapPins(canvas, mapID, scale, api)
                             local atlas = d.raid and "Raid" or "Dungeon"
                             p.icon:SetAtlas(atlas)
                             p.hl:SetAtlas(atlas)
+                            ns.GreyOut(p.icon, ns.NotOutYet(d), 0.6) -- a raid that is not out yet: a grey entrance
                             p:SetFrameLevel(level)
                             p:SetSize(size, size)
                             p.level:Hide()
@@ -268,11 +269,15 @@ function ns.RefreshEntrances()
             p.group = g
             p.instance = e.instance
             p.wing = e.wing
-            local allRaids = true
-            for _, x in ipairs(g) do if not ns.Dungeons[x.instance].raid then allRaids = false end end
+            local allRaids, allOff = true, true
+            for _, x in ipairs(g) do
+                if not ns.Dungeons[x.instance].raid then allRaids = false end
+                if not ns.NotOutYet(ns.Dungeons[x.instance]) then allOff = false end
+            end
             local atlas = allRaids and "Raid" or "Dungeon"
             p.icon:SetAtlas(atlas)
             p.hl:SetAtlas(atlas)
+            ns.GreyOut(p.icon, allOff, 0.6) -- every entry here is a raid that is not out yet: a grey entrance
             p:SetFrameLevel(math.min(9000, canvas:GetFrameLevel() + 2000)) -- above Blizzard's own pins
             p:SetSize(size, size)
             if DungeonMapDB.showEntranceLevels ~= false and not isContinent then
