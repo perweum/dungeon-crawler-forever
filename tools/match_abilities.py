@@ -30,6 +30,7 @@ MODULES = {  # our boss -> the BigWigs_Forever module file that covers the encou
     (2981, "Anara Chillwind"): "HyjalSummit/PriestessOfTheEclipse", (2981, "Tracker Stillwind"): "HyjalSummit/TrackerStillwind",
     (2981, "Council of Thorns"): "HyjalSummit/CouncilOfThorns", (2981, "The Wild King"): "HyjalSummit/TheWildKing",
     (2981, "Nythus the Dreambound"): "HyjalSummit/NythusTheDreambound",
+    (249, "Onyxia"): "OnyxiasLair/Onyxia",
     (3052, "Chillhowl"): "TheBarrowDeeps/Chillhowl", (3052, "Elder Tangleclaw"): "TheBarrowDeeps/ElderTangleclaw", (3052, "Khalith the Dreadspinner"): "TheBarrowDeeps/KhalithTheDreadspinner",
     (3052, "Well of Sorrow"): "TheBarrowDeeps/WellOfSorrow", (3052, "Amethrax"): "TheBarrowDeeps/Amethrax", (3052, "Del'lynar Songwood"): "TheBarrowDeeps/DellynarSongwood",
     (3052, "Umbrinoth"): "TheBarrowDeeps/Umbrinoth", (3052, "Ravus and Darlissa"): "TheBarrowDeeps/RavusAndDarlissa", (3052, "Sonya Darkhallow"): "TheBarrowDeeps/SonyaDarkhallow",

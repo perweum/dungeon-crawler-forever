@@ -215,4 +215,12 @@ ns.ProbeNames = {
     "Crown of the Heavens",
     "Heavenly Collapse",
     "Malignancy",
+    "Tail Sweep",
+    "Flame Breath",
+    "Wing Buffet",
+    "Knock Away",
+    "Fire Breath",
+    "Fireball",
+    "Bellowing Roar",
+    "Eruption",
 }
