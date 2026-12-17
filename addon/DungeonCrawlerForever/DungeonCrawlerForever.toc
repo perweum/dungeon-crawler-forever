@@ -23,6 +23,7 @@ Data\QuestSources.lua
 Data\Rares.lua
 Data\BossLevels.lua
 Data\Abilities.lua
+Data\AbilityGroups.lua
 Data\Wings.lua
 Data\Markers.lua
 Data\Quests.lua

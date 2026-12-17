@@ -209,19 +209,58 @@ def choose_one():
         picks[k] = rows
     return picks
 
+def groups_for(inst, boss, names):
+    """({name: group title}, [titles in display order]) for a boss whose abilities belong to several creatures, else ({}, []).
+    1. data/manual/ability_groups.csv (instanceMapID,boss,name,group) wins: the maintainer names the creature of each ability; a name it leaves out goes to "Other".
+    2. else the `listedOn` column of abilities_screenshots.csv: one list per creature (Ravus and Darlissa, Khalith and Arrax); a name on every list is
+       "Both" (two lists) or "All", shown first."""
+    manual, order = {}, []
+    gp = os.path.join(ROOT, "data/manual/ability_groups.csv")
+    if os.path.exists(gp):
+        with open(gp, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if int(r["instanceMapID"]) == inst and r["boss"] == boss and (r["group"] or "").strip():
+                    manual[r["name"]] = r["group"].strip()
+                    if r["group"].strip() not in order:
+                        order.append(r["group"].strip())
+    if manual:
+        out = {n: manual.get(n, "Other") for n in names}
+        if any(g == "Other" for g in out.values()) and "Other" not in order:
+            order.append("Other")
+        return out, order
+    lists = collections.OrderedDict()
+    with open(os.path.join(ROOT, "data/manual/abilities_screenshots.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if int(r["instanceMapID"]) == inst and r["boss"] == boss and (r["listedOn"] or "").strip():
+                lists.setdefault(r["listedOn"].strip(), set()).add(r["name"])
+    if len(lists) < 2:
+        return {}, []
+    shared = "Both" if len(lists) == 2 else "All"
+    out = {}
+    for name in names:
+        on = [t for t, ns_ in lists.items() if name in ns_]
+        out[name] = shared if len(on) == len(lists) else (on[0] if on else "")
+    return out, [shared] + list(lists)
+
 def write_verified(picks):
     path = os.path.join(ROOT, "data/manual/abilities_verified.csv")
     with open(path, newline="", encoding="utf-8") as f:
         lines = list(csv.reader(f))
     header, body = lines[0], lines[1:]
+    if "group" not in header:  # a column for the small title above a creature's abilities (D-104)
+        header = header + ["group"]
+    body = [(r + [""] * (len(header) - len(r))) for r in body]
     redo = {(str(i), b) for (i, b) in picks}
     body = [r for r in body if (r[0], r[1]) not in redo]  # the lists made here replace the earlier ones of these bosses
     names = {}
     for (inst, boss), rows in picks.items():
+        grp, gorder = groups_for(inst, boss, [n for n, _, _, _ in rows])
+        if gorder:  # the creatures in their order (stable inside each)
+            rows = sorted(rows, key=lambda r: gorder.index(grp.get(r[0])) if grp.get(r[0]) in gorder else len(gorder))
         for name, sid, how, note in rows:
             if how in ("ask", "none", "skip") or not sid:
                 continue
-            body.append([str(inst), boss, str(sid), f"maintainer's list 2026-12-17; one spell per name; {note}"])
+            body.append([str(inst), boss, str(sid), f"maintainer's list 2026-12-17; one spell per name; {note}", grp.get(name, "")])
             names[sid] = name
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")

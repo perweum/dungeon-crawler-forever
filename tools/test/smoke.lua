@@ -8,7 +8,7 @@ local function loadAddonFile(path)
   local chunk, err = _G.load(src, "@" .. path); assert(chunk, err)
   return chunk("DungeonCrawlerForever", ns)
 end
-local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/ZoneWorld.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "Journey.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/Kit.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Favourites.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
+local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/AbilityGroups.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/ZoneWorld.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "Journey.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/Kit.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Favourites.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
 for _, p in ipairs(order) do loadAddonFile("addon/DungeonCrawlerForever/" .. p) end
 
 -- the route versions as shipped (D-073 guard below): taken now, before any test edits routes
@@ -1008,6 +1008,18 @@ do
     _G.GetLFGDungeonInfo = function(id) if id == 5 then return 5, "Deadmines", 1, 1, 10, 30, 16, 17, 26, 0, 0, "", 0, 5, "", false, 0, 5, false, "", 0, false, 36 end end
     ns.ProbeLfg()
     _G.GetLFGDungeonInfo = real
+  end)
+  try("  ability groups: Ravus and Darlissa carry small titles, a single-creature boss does not", function()
+    local g = ns.AbilityGroups and ns.AbilityGroups[3052] and ns.AbilityGroups[3052]["Ravus and Darlissa"]
+    assert(g and #g >= 2 and g[1][1] and type(g[1][2]) == "table", "grouped abilities: { title, { spell ids } } in order")
+    local flat, n = {}, 0
+    for _, grp in ipairs(g) do for _, sp in ipairs(grp[2]) do flat[sp] = true; n = n + 1 end end
+    local all = ns.GetAbilities(3052, "Ravus and Darlissa")
+    assert(all and #all == n, "the groups hold exactly the boss's abilities")
+    for _, sp in ipairs(all) do assert(flat[sp], "every ability is in a group: " .. sp) end
+    assert(not (ns.AbilityGroups[3052]["Sonya Darkhallow"]), "a boss with one list has no groups")
+    ns.ShowInstance(3052, nil, true)  -- the page builds with the group titles and the capped box
+    ns.RefreshMap()
   end)
   try("  raids that are not out yet: the helper, the greying of a texture, and the list still builds", function()
     assert(ns.NotOutYet({ status = "classic" }) and not ns.NotOutYet({ status = nil }) and not ns.NotOutYet(nil), "only 'classic' status means not out yet")

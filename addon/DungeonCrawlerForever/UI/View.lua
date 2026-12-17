@@ -1207,12 +1207,18 @@ end
 local ABIL_ICON = 40
 local ABIL_COMPACT_H = 34 -- narrow sidebar: one line per ability, the description is in the tooltip
 local abilRows = {}
+local abilHeads = {} -- the small titles of a fight with several creatures ("Vaelorian", "Basaltus")
+local abilOrder = {} -- what is shown, in order: the titles and the ability rows
+local ABIL_HEAD_H = 22
+local ABIL_ROWS = 8 -- the abilities box of the page grows up to this many one-line rows, then it scrolls inside (the loot below it is not pushed far down)
 
 local function layoutAbilities()
     local y, w = 0, panel.abilContent:GetWidth()
-    for _, r in ipairs(abilRows) do
+    for _, r in ipairs(abilOrder) do
         if r:IsShown() then
-            if r.compact then
+            if r.isHead then
+                r:SetHeight(ABIL_HEAD_H)
+            elseif r.compact then
                 r:SetHeight(ABIL_COMPACT_H)
             else
                 r.desc:SetWidth(math.max(60, w - ABIL_ICON * S - 22))
@@ -1222,10 +1228,24 @@ local function layoutAbilities()
             r:ClearAllPoints()
             r:SetPoint("TOPLEFT", panel.abilContent, "TOPLEFT", 0, -y)
             r:SetPoint("TOPRIGHT", panel.abilContent, "TOPRIGHT", 0, -y)
-            y = y + r:GetHeight() + GAP
+            y = y + r:GetHeight() + (r.isHead and 2 or GAP)
         end
     end
     panel.abilContent:SetHeight(math.max(y, 10))
+end
+
+local function createAbilityHead()
+    local h = CreateFrame("Frame", nil, panel.abilContent)
+    h.isHead = true
+    h.text = h:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    h.text:SetPoint("BOTTOMLEFT", 6, 4)
+    h.text:SetTextColor(1, 0.82, 0)
+    h.line = h:CreateTexture(nil, "ARTWORK")
+    h.line:SetColorTexture(0.75, 0.6, 0.2, 0.5)
+    h.line:SetPoint("BOTTOMLEFT", 4, 1)
+    h.line:SetPoint("BOTTOMRIGHT", -4, 1)
+    h.line:SetHeight(1)
+    return h
 end
 
 local function createAbilityRow()
@@ -1746,6 +1766,7 @@ function ns.FinishBossTab(nBosses, nAbil, lootRows)
     local hfH = 72 * S
     local bh = titleH + math.min(math.max(nBosses, 1), BOSS_ROWS) * (CARD_H * S + GAP) + 12
     local abilH = nAbil > 0 and panel.abilContent:GetHeight() or ((panel.abilBox.note:GetStringHeight() or 30) + 8)
+    abilH = math.min(abilH, ABIL_ROWS * (ABIL_COMPACT_H + GAP) + 6) -- a long list scrolls inside its box
     local ah = titleH + hfH + abilH + 18
     local lh = titleH + math.max(panel.lootContent:GetHeight(), 40) + 14
     panel.bossBox:SetHeight(bh)
@@ -2641,19 +2662,44 @@ function ns.RefreshMap()
     for i = usedItems + 1, #itemRows do itemRows[i]:Hide() end
     panel.lootContent:SetHeight(math.max(ly, 10))
 
-    -- abilities of the selected boss (wide mode); fallback text when none are known
+    -- abilities of the selected boss (wide mode); fallback text when none are known. A fight with several creatures (Data/AbilityGroups.lua) has a small
+    -- title above each creature's abilities.
     local list = abilList
-    local nAbil = 0
+    local nAbil, nHead = 0, 0
+    for i = #abilOrder, 1, -1 do abilOrder[i] = nil end
     if list then
-        for _, spellID in ipairs(list) do
-            nAbil = nAbil + 1
-            local ar = abilRows[nAbil] or createAbilityRow()
-            abilRows[nAbil] = ar
-            showAbility(ar, spellID, showMap)
-            ar:Show()
+        local groups = found and ns.AbilityGroups and ns.AbilityGroups[id] and ns.AbilityGroups[id][found.name]
+        local plan, seen = {}, {}
+        if groups then
+            for _, g in ipairs(groups) do
+                plan[#plan + 1] = { title = g[1] }
+                for _, sp in ipairs(g[2]) do plan[#plan + 1] = { spell = sp }; seen[sp] = true end
+            end
+            for _, sp in ipairs(list) do if not seen[sp] then plan[#plan + 1] = { spell = sp } end end -- anything the groups do not name follows
+        else
+            for _, sp in ipairs(list) do plan[#plan + 1] = { spell = sp } end
+        end
+        for _, e in ipairs(plan) do
+            if e.title then
+                nHead = nHead + 1
+                local h = abilHeads[nHead] or createAbilityHead()
+                abilHeads[nHead] = h
+                h.text:SetText(e.title)
+                h:Show()
+                abilOrder[#abilOrder + 1] = h
+            else
+                nAbil = nAbil + 1
+                local ar = abilRows[nAbil] or createAbilityRow()
+                abilRows[nAbil] = ar
+                showAbility(ar, e.spell, showMap)
+                ar:Show()
+                abilOrder[#abilOrder + 1] = ar
+            end
         end
     end
+    for i = nHead + 1, #abilHeads do abilHeads[i]:Hide() end
     for i = nAbil + 1, #abilRows do abilRows[i]:Hide() end
+    panel.abilBox.title:SetText(nAbil > 0 and format("Abilities (%d)", nAbil) or "Abilities")
     if nAbil > 0 then
         panel.abilBox.note:Hide()
         layoutAbilities()
