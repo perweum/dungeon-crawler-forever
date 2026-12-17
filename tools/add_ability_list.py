@@ -16,6 +16,7 @@ The paste is a table of  Changes / Name / (Mode) / School  with each cell on its
     Rank 2
     Arcane
 Changes is New / Unchanged / Updated (the line or lines after Updated say what changed), a Rank N line after the name is kept with the change.
+With --page the paste is a boss page (a name, then its description): only the names are taken.
 Rows already in the CSV for that boss and page name are replaced, so a list can be pasted again. Then run tools/gen_probe_names.py.
 """
 import argparse, csv, io, os, re, sys
@@ -59,14 +60,25 @@ def parse(text):
         rows.append({"name": name, "school": school, "change": change + (f" ({'; '.join(bits)})" if bits else "")})
     return rows
 
+def parse_page(text):
+    """A boss page pasted as text: an ability name on a line of its own, its description after it. Names are the short lines without a full stop;
+    the descriptions (somebody else's prose) are skipped, the game supplies those. School and change are not on such a page."""
+    rows = []
+    for line in text.replace("\r", "").split("\n"):
+        line = line.strip()
+        if line and not line.endswith((".", ":", "!", "?")) and len(line.split()) <= 6 and line not in CHANGES:
+            rows.append({"name": line, "school": "", "change": ""})
+    return rows
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("instance")
     ap.add_argument("boss")
     ap.add_argument("--listed-on", default="")
     ap.add_argument("--note", default="")
+    ap.add_argument("--page", action="store_true", help="the paste is a boss page (names with descriptions), not the Wowhead table")
     a = ap.parse_args()
-    rows = parse(sys.stdin.read())
+    rows = (parse_page if a.page else parse)(sys.stdin.read())
     listed = a.listed_on or a.boss
     existing = []
     if os.path.exists(CSV_PATH):

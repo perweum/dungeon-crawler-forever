@@ -18,6 +18,10 @@ class Parse(unittest.TestCase):
         self.assertEqual(rows[0], {"name": "Moonfire", "school": "Arcane", "change": "Updated (Values changed; Rank 2)"})
         self.assertEqual(rows[1], {"name": "Frost Trap", "school": "Frost", "change": "Updated (Renamed)"})
 
+    def test_boss_page_gives_the_names_only(self):
+        rows = al.parse_page("Rotting Spit\nA 3-second cast that launches 3 purple projectiles that land near players.\nBoiling Scream\nA 2-second cast by the boss that deals damage.\nUnstable Possession\nA buff on the boss increasing its damage dealt by 5%.")
+        self.assertEqual([r["name"] for r in rows], ["Rotting Spit", "Boiling Scream", "Unstable Possession"])
+
     def test_a_row_without_a_school_is_refused(self):
         with self.assertRaises(SystemExit):
             al.parse("New\nBerserk\nNew\nEnrage\nPhysical\n")

@@ -63,4 +63,9 @@ ns.ProbeNames = {
     "Gruesome Wail",
     "Mournful Blow",
     "Renewing Fog",
+    "Rotting Spit",
+    "Boiling Scream",
+    "Reeking Miasma",
+    "Vicious Bite",
+    "Unstable Possession",
 }
