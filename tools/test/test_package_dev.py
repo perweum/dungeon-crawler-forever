@@ -13,8 +13,10 @@ class PackageDev(unittest.TestCase):
             with zipfile.ZipFile(out) as z:
                 names = z.namelist()
                 self.assertFalse([n for n in names if n.endswith("Dev.lua")], "Dev.lua is in the zip")
+                self.assertFalse([n for n in names if n.endswith("ProbeNames.lua")], "ProbeNames.lua is in the zip")
                 ztoc = z.read("DungeonCrawlerForever/DungeonCrawlerForever.toc").decode("utf-8")
                 self.assertNotIn("Dev.lua", ztoc)
+                self.assertNotIn("ProbeNames.lua", ztoc)
                 self.assertIn("Commands.lua", ztoc)
         finally:
             if not had:

@@ -470,13 +470,19 @@ end
 -- /dm probe spells [from to] name, name, ...  (OQ-051): which spell ids carry these names in THIS client? The boss spells of the new raids are not in the
 -- static client tables (they arrive as hotfixes), but the running game knows them. Scans C_Spell.GetSpellInfo over an id range (default 1 - 1,700,000, in
 -- small steps so the game does not stall) and logs every id whose name is one of the given names, with its icon and description, to chat and to
--- DungeonMapDB.probe.spells (/reload saves it). '/dm probe spells stop' ends a scan. Only names are compared; nothing is changed.
+-- DungeonMapDB.probe.spells (/reload saves it). '/dm probe spells all [from to]' scans for the names in ProbeNames.lua (developer file), '/dm probe spells stop' ends a scan. Only names are compared; nothing is changed.
 local spellScan
 function ns.ProbeSpells(arg)
     arg = arg or ""
     if arg == "stop" then
         if spellScan then spellScan.stop = true; spellScan = nil; ns.Print("spells: scan stopped") end
         return
+    end
+    if arg:match("^all") then -- the names of the maintainer's ability lists (ProbeNames.lua, a developer file): nothing long to type into the chat
+        local list = ns.ProbeNames
+        if type(list) ~= "table" or #list == 0 then ns.Print("spells: no name list here (ProbeNames.lua is a developer file)"); return end
+        local f, t2 = arg:match("^all%s+(%d+)%s+(%d+)$")
+        arg = (f and (f .. " " .. t2 .. " ") or "") .. table.concat(list, ", ")
     end
     local a, b, r = arg:match("^(%d+)%s+(%d+)%s+(.+)$")
     local from, to, rest

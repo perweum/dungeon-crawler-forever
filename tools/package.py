@@ -22,7 +22,7 @@ n = 0
 # community map tiles (Art/<instance>_<floor>_<row>_<col>.blp) that Data/ArtCustom.lua does not use (a floor parked while the dungeon shows the game's tile map
 # instead, data/manual/art_tile_first.csv) stay in the repository but are not shipped
 # developer-only files: not in the zip, and their line in the TOC is dropped too (D-078)
-DEV_ONLY = {"Dev.lua"}
+DEV_ONLY = {"Dev.lua", "ProbeNames.lua"}
 TILE = re.compile(r"^\d+_\d+_\d+_\d+\.(blp|tga)$", re.I)
 used_art = open(os.path.join(SRC, "Data/ArtCustom.lua"), encoding="utf-8").read()
 skipped = 0

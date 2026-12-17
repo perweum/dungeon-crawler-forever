@@ -71,5 +71,6 @@ UI\Splits.lua
 UI\Favourites.lua
 UI\Icons.lua
 Probe.lua
+ProbeNames.lua
 Commands.lua
 Dev.lua

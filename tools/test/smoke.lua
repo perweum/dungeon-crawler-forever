@@ -1076,6 +1076,13 @@ do
     assert(type(log) == "table" and log[2] and log[2]:find("^150 | Spell150"), "id 150 is found by its name")
     assert(log[#log]:find("1 hit", 1, true), "the scan reports how many it found")
     ns.ProbeSpells("stop")
+    local savedNames = ns.ProbeNames
+    ns.ProbeNames = nil; ns.ProbeSpells("all")  -- no list: a line, not an error
+    ns.ProbeNames = { "Spell120", "Spell130" }
+    ns.ProbeSpells("all 100 200")  -- the short command scans the listed names
+    local log2 = DungeonMapDB.probe.spells
+    assert(log2[2] and log2[2]:find("^120 | Spell120") and log2[3] and log2[3]:find("^130 | Spell130"), "'all' scans for the names in ProbeNames")
+    ns.ProbeNames = savedNames
     local real = _G.C_Spell
     _G.C_Spell = nil
     ns.ProbeSpells("100 200 Spell150")  -- no C_Spell: a line, not an error
