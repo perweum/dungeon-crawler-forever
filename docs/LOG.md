@@ -256,3 +256,4 @@ Addon list icon: addon/DungeonCrawlerForever/icon.tga (128x128, from the supplie
 - 2026-12-17: `/dm probe model <FileDataID>` added (OQ-050): three model viewers (PlayerModel, Model, ModelScene) with logging, to find out whether a WMO can be drawn in game. Tests pass. Not run in game yet.
 - 2026-12-17: OQ-050 answered in game: M2 works in PlayerModel and ModelScene (not Model); WMO ids crash the client. In-game 3D map dropped; /dm probe model refuses the WMO ids without 'force'.
 - 2026-12-17: flight path marker (D-102): kind `flight`, multi-link in the link tool, destination list on click, no link letters; tests added (and a bug found by them fixed: removing a marker with several recorded links). Not tried in game.
+- 2026-12-17: portraits (creature display ids) for the 13 Hyjal Summit bosses from the maintainer, all 13 found in the 71346 CreatureDisplayInfo table; boss_display.csv.
