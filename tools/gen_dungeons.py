@@ -171,6 +171,8 @@ def main():
             if drow and drow["uiMapID"] in all_floors:
                 b.update(floor=drow["uiMapID"], x=float(drow["x"]), y=float(drow["y"]), src="draft", approx=True)
         mrow = manual.get((d["MapID"], norm(display))) or manual.get((d["MapID"], norm(d["Name_lang"])))
+        if mrow and mrow["uiMapID"] not in all_floors:  # recorded on a floor that is not shown any more (a replaced map): not used (D-101)
+            mrow = None
         if mrow:
             b.update(floor=mrow["uiMapID"], x=float(mrow["x"]), y=float(mrow["y"]), src="manual")
         num = nums.get((d["MapID"], norm(display)))
@@ -234,6 +236,8 @@ def main():
             if r.get("displayID"):
                 b["display"] = r["displayID"]
             mrow = manual.get((r["instanceMapID"], norm(r["name"])))
+            if mrow and mrow["uiMapID"] not in all_floors:  # recorded on a floor that is not shown any more (D-101)
+                mrow = None
             if mrow:
                 b.update(floor=mrow["uiMapID"], x=float(mrow["x"]), y=float(mrow["y"]), src="manual")
             disp = displays.get((r["instanceMapID"], norm(r["name"])))
@@ -270,6 +274,8 @@ def main():
                 if disp:
                     boss["display"] = disp
                 mrow = manual.get((r["instanceMapID"], norm(r["name"])))
+                if mrow and mrow["uiMapID"] not in all_floors:
+                    mrow = None
                 if mrow:
                     boss.update(floor=mrow["uiMapID"], x=float(mrow["x"]), y=float(mrow["y"]), src="manual")
                 d2 = displays.get((r["instanceMapID"], norm(r["name"])))
