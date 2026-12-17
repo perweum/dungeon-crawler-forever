@@ -490,6 +490,7 @@ ns.Dungeons = {
     { id = 980526, name = "Del'lynar Songwood", diff = 0, order = 700, how = "Behind a reputation grind: nobody has reached this boss yet, so its drops are unknown" },
     { id = 980527, name = "Ravus and Darlissa", diff = 0, order = 600, how = "Behind a reputation grind: nobody has reached this boss yet, so its drops are unknown" },
     { id = 980528, name = "Sonya Darkhallow", diff = 0, order = 800, how = "Behind a reputation grind: nobody has reached this boss yet, so its drops are unknown" },
+    { id = 1275204, name = "Umbrinoth", diff = 0, order = 98004, summoned = true, how = "Resurrect Sonya Darkhallow to reach him" },
     { id = 990521, name = "Trash", diff = 0, order = 99000, trash = true },
   } },
 }

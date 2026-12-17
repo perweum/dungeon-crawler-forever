@@ -37,3 +37,4 @@ instanceMapID,name,kind,displayID,how,note
 3052,Ravus and Darlissa,event,,"Behind a reputation grind: nobody has reached this boss yet, so its drops are unknown","maintainer, 2026-12-14"
 3052,"Del'lynar Songwood",event,,"Behind a reputation grind: nobody has reached this boss yet, so its drops are unknown","maintainer, 2026-12-14"
 3052,Sonya Darkhallow,event,,"Behind a reputation grind: nobody has reached this boss yet, so its drops are unknown","maintainer, 2026-12-14"
+3052,Umbrinoth,summoned,,"Resurrect Sonya Darkhallow to reach him","maintainer, 2026-12-17: the hidden ninth boss; he gave the number 259913 (not a creature display id in the 71346 table, so no portrait yet)"
