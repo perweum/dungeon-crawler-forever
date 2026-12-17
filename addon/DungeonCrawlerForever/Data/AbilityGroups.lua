@@ -2,6 +2,9 @@
 -- [instanceMapID][bossName] = { { title, { spellID, ... } }, ... }: the abilities of a fight with several creatures, under a small title each
 local _, ns = ...
 ns.AbilityGroups = {
+  [2981] = {
+    ["Time-Lost Battalion"] = { { "Vaelorian", {1290793,1294592,1313148,1290729,1290791,1291019} }, { "Basaltus", {1291107,1291080,1291102,1313153} }, { "Astraea", {1291383,1291146,1291152} }, { "Troops", {1289546,1289449,1294189,1294943,1294208,1294944,1294122} } },
+  },
   [3052] = {
     ["Ravus and Darlissa"] = { { "Both", {1309016,1292397,1293180,1292375,1292465,1292412} }, { "Ravus", {8924} }, { "Darlissa", {13810} } },
     ["Khalith the Dreadspinner"] = { { "Khalith", {1308194,1311115,1308207} }, { "Arrax", {26662,1292327,1317272,1292328} } },

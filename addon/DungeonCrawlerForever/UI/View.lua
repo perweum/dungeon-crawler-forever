@@ -1622,14 +1622,15 @@ local function buildPanel()
         local cur, range = tab:GetVerticalScroll() or 0, tab:GetVerticalScrollRange() or 0
         tab:SetVerticalScroll(math.max(0, math.min(range, cur - delta * 48)))
     end
-    for _, sc in ipairs({ panel.abilScroll, panel.lootScroll }) do
-        sc:SetScript("OnMouseWheel", function(_, delta) wheelTo(panel.bossTab, delta) end)
+    panel.lootScroll:SetScript("OnMouseWheel", function(_, delta) wheelTo(panel.bossTab, delta) end)
+    -- the boss list and the abilities list (which is capped in height, D-104) scroll themselves while they can, then the page
+    for _, sc in ipairs({ panel.bossScroll, panel.abilScroll }) do
+        sc:SetScript("OnMouseWheel", function(self, delta)
+            local cur, range = self:GetVerticalScroll() or 0, self:GetVerticalScrollRange() or 0
+            if (delta > 0 and cur > 0) or (delta < 0 and cur < range) then self:SetVerticalScroll(math.max(0, math.min(range, cur - delta * 48)))
+            else wheelTo(panel.bossTab, delta) end
+        end)
     end
-    panel.bossScroll:SetScript("OnMouseWheel", function(self, delta) -- the boss list scrolls itself while it can, then the page
-        local cur, range = self:GetVerticalScroll() or 0, self:GetVerticalScrollRange() or 0
-        if (delta > 0 and cur > 0) or (delta < 0 and cur < range) then self:SetVerticalScroll(math.max(0, math.min(range, cur - delta * 48)))
-        else wheelTo(panel.bossTab, delta) end
-    end)
 
     panel.footer = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     panel.footer:SetPoint("BOTTOMLEFT", 16, 14)
@@ -2882,6 +2883,28 @@ local function restoreQuestLog()
     if WorldMapFrame.HandleUserActionOpenSidePanel then ns.Secure(WorldMapFrame.HandleUserActionOpenSidePanel, WorldMapFrame) end
 end
 ns.RestoreQuestLog = restoreQuestLog
+
+-- Pick a boss of the open dungeon by name (the list does it with a click). Returns true when there is such a boss.
+function ns.SelectBossByName(instanceID, bossName)
+    local d = ns.Dungeons[instanceID]
+    for _, b in ipairs(d and d.bosses or {}) do
+        if b.name == bossName then
+            state.selected = b.id
+            if view and view:IsShown() then ns.RefreshMap() end
+            return true
+        end
+    end
+    return false
+end
+
+-- The creature titles shown above the abilities right now (a fight with several creatures), in order.
+function ns.AbilityTitles()
+    local out = {}
+    for _, h in ipairs(abilOrder) do
+        if h.isHead and h:IsShown() then out[#out + 1] = h.text:GetText() end
+    end
+    return out
+end
 
 function ns.ShowInstance(instanceID, difficultyID, browsing, wing)
     if not instanceID or not ns.Dungeons[instanceID] or not WorldMapFrame then return end

@@ -138,26 +138,26 @@ instanceMapID,boss,spellID,note,group
 2981,Gharalis the Abyssal,1298627,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a description (the others have less),
 2981,Gharalis the Abyssal,1263129,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
 2981,Gharalis the Abyssal,1287664,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Time-Lost Battalion,1291152,maintainer's list 2026-12-17; one spell per name; PROBABLE: 7 spells share this name; this one has a description (the others have less),
-2981,Time-Lost Battalion,1290729,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less),
-2981,Time-Lost Battalion,1290791,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has a description (the others have less),
-2981,Time-Lost Battalion,1290793,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less),
-2981,Time-Lost Battalion,1291019,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Time-Lost Battalion,1294592,maintainer's list 2026-12-17; one spell per name; PROBABLE: 4 spells share this name; this one has a description (the others have less),
-2981,Time-Lost Battalion,1291080,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a cast time (the others have less),
-2981,Time-Lost Battalion,1291102,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Time-Lost Battalion,1291107,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 has a cast time and a description; the one the BigWigs_Forever module uses (cross-check),
-2981,Time-Lost Battalion,1313153,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less),
-2981,Time-Lost Battalion,1291383,maintainer's list 2026-12-17; one spell per name; 11 spells share this name; this one has a description (the others have less),
-2981,Time-Lost Battalion,1294943,maintainer's list 2026-12-17; one spell per name; PROBABLE: 7 spells share this name; this one has a description (the others have less),
-2981,Time-Lost Battalion,1294944,"maintainer's list 2026-12-17; one spell per name; chosen by hand: maintainer 2026-12-17: keep one; the three candidates have no text or cast time, the lowest id",
-2981,Time-Lost Battalion,1294122,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less),
-2981,Time-Lost Battalion,1291146,"maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'slashes through the target's phase, dealing Arcane damage and building unstable energy'",
-2981,Time-Lost Battalion,1313148,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Time-Lost Battalion,1289449,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",
-2981,Time-Lost Battalion,1294189,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Time-Lost Battalion,1294208,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,Time-Lost Battalion,1289546,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",
+2981,Time-Lost Battalion,1290729,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less),Vaelorian
+2981,Time-Lost Battalion,1290791,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has a description (the others have less),Vaelorian
+2981,Time-Lost Battalion,1290793,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less),Vaelorian
+2981,Time-Lost Battalion,1291019,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Vaelorian
+2981,Time-Lost Battalion,1294592,maintainer's list 2026-12-17; one spell per name; PROBABLE: 4 spells share this name; this one has a description (the others have less),Vaelorian
+2981,Time-Lost Battalion,1313148,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Vaelorian
+2981,Time-Lost Battalion,1291080,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a cast time (the others have less),Basaltus
+2981,Time-Lost Battalion,1291102,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Basaltus
+2981,Time-Lost Battalion,1291107,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 has a cast time and a description; the one the BigWigs_Forever module uses (cross-check),Basaltus
+2981,Time-Lost Battalion,1313153,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less),Basaltus
+2981,Time-Lost Battalion,1291152,maintainer's list 2026-12-17; one spell per name; PROBABLE: 7 spells share this name; this one has a description (the others have less),Astraea
+2981,Time-Lost Battalion,1291383,maintainer's list 2026-12-17; one spell per name; 11 spells share this name; this one has a description (the others have less),Astraea
+2981,Time-Lost Battalion,1291146,"maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'slashes through the target's phase, dealing Arcane damage and building unstable energy'",Astraea
+2981,Time-Lost Battalion,1294943,maintainer's list 2026-12-17; one spell per name; PROBABLE: 7 spells share this name; this one has a description (the others have less),Troops
+2981,Time-Lost Battalion,1294944,"maintainer's list 2026-12-17; one spell per name; chosen by hand: maintainer 2026-12-17: keep one; the three candidates have no text or cast time, the lowest id",Troops
+2981,Time-Lost Battalion,1294122,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less),Troops
+2981,Time-Lost Battalion,1289449,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",Troops
+2981,Time-Lost Battalion,1294189,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Troops
+2981,Time-Lost Battalion,1294208,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Troops
+2981,Time-Lost Battalion,1289546,"maintainer's list 2026-12-17; one spell per name; 2 spells share this name; 2 of them look exactly the same (same icon, text and cast time): this one",Troops
 2981,Ancient of Decay,1258041,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one",
 2981,Ancient of Decay,1258131,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less),
 2981,Ancient of Decay,1258277,maintainer's list 2026-12-17; one spell per name; the only spell with this name,

@@ -1020,6 +1020,16 @@ do
     assert(not (ns.AbilityGroups[3052]["Sonya Darkhallow"]), "a boss with one list has no groups")
     ns.ShowInstance(3052, nil, true)  -- the page builds with the group titles and the capped box
     ns.RefreshMap()
+    local function titles(boss) assert(ns.SelectBossByName(3052, boss), boss .. " is a boss of the dungeon"); ns.RefreshMap(); return table.concat(ns.AbilityTitles(), "|") end
+    assert(titles("Ravus and Darlissa") == "Both|Ravus|Darlissa", "the demons' abilities sit under their titles: " .. titles("Ravus and Darlissa"))
+    assert(titles("Khalith the Dreadspinner") == "Khalith|Arrax", "Khalith's under Khalith and Arrax")
+    assert(titles("Sonya Darkhallow") == "", "a single-creature boss shows no titles")
+    ns.ShowInstance(2981, nil, true)
+    ns.RefreshMap()
+    assert(ns.SelectBossByName(2981, "Time-Lost Battalion")); ns.RefreshMap()
+    assert(table.concat(ns.AbilityTitles(), "|") == "Vaelorian|Basaltus|Astraea|Troops", "Time-Lost Battalion: one title per creature")
+    ns.ShowInstance(3052, nil, true)
+    assert(not ns.SelectBossByName(3052, "Nobody"), "an unknown boss is refused")
   end)
   try("  raids that are not out yet: the helper, the greying of a texture, and the list still builds", function()
     assert(ns.NotOutYet({ status = "classic" }) and not ns.NotOutYet({ status = nil }) and not ns.NotOutYet(nil), "only 'classic' status means not out yet")
