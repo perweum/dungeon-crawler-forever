@@ -99,6 +99,7 @@ instanceMapID,boss,spellID,note
 3052,Elder Tangleclaw,1317272,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
 3052,Elder Tangleclaw,1298801,maintainer's list 2026-12-17; one spell per name; the only spell with this name
 3052,Elder Tangleclaw,1302496,maintainer's list 2026-12-17; one spell per name; PROBABLE: 2 spells share this name; this one has a description (the others have less)
+3052,Well of Sorrow,1335469,maintainer's list 2026-12-17; one spell per name; chosen by hand: maintainer 2026-12-17: 'for 5 min' is the right one
 3052,Well of Sorrow,1293599,maintainer's list 2026-12-17; one spell per name; the only spell with this name
 3052,Well of Sorrow,1293569,maintainer's list 2026-12-17; one spell per name; the only spell with this name
 3052,Well of Sorrow,1311134,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time and a description (the others have less)
@@ -107,6 +108,7 @@ instanceMapID,boss,spellID,note
 3052,Umbrinoth,1295984,"maintainer's list 2026-12-17; one spell per name; 6 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one"
 3052,Umbrinoth,1296016,maintainer's list 2026-12-17; one spell per name; the only spell with this name
 3052,Umbrinoth,1295704,maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 has a description; the one the BigWigs_Forever module uses (cross-check)
+3052,Umbrinoth,1295767,maintainer's list 2026-12-17; one spell per name; chosen by hand: maintainer 2026-12-17: the id of the spell he points to (icy-veins.com/wow-forever/spells/1295767)
 3052,Umbrinoth,1295719,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
 3052,Umbrinoth,1295903,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less)
 2981,Bandalar,1250381,maintainer's list 2026-12-17; one spell per name; 8 spells share this name; this one has a cast time (the others have less)
@@ -148,6 +150,7 @@ instanceMapID,boss,spellID,note
 2981,Time-Lost Battalion,1313153,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less)
 2981,Time-Lost Battalion,1291383,maintainer's list 2026-12-17; one spell per name; 11 spells share this name; this one has a description (the others have less)
 2981,Time-Lost Battalion,1294943,maintainer's list 2026-12-17; one spell per name; PROBABLE: 7 spells share this name; this one has a description (the others have less)
+2981,Time-Lost Battalion,1294944,"maintainer's list 2026-12-17; one spell per name; chosen by hand: maintainer 2026-12-17: keep one; the three candidates have no text or cast time, the lowest id"
 2981,Time-Lost Battalion,1294122,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less)
 2981,Time-Lost Battalion,1291146,"maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'slashes through the target's phase, dealing Arcane damage and building unstable energy'"
 2981,Time-Lost Battalion,1313148,maintainer's list 2026-12-17; one spell per name; the only spell with this name
@@ -159,6 +162,7 @@ instanceMapID,boss,spellID,note
 2981,Ancient of Decay,1258131,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time (the others have less)
 2981,Ancient of Decay,1258277,maintainer's list 2026-12-17; one spell per name; the only spell with this name
 2981,Ancient of Decay,1258572,maintainer's list 2026-12-17; one spell per name; the only spell with this name
+2981,Ancient of Decay,1258747,"maintainer's list 2026-12-17; one spell per name; PROBABLE: chosen by hand: a disease damage-over-time spell with no in-game description (maintainer 2026-12-17: nothing is added by hand); 1258747 is the ability the BigWigs_Forever module times, 1258971 is the debuff"
 2981,Ancient of Decay,1258753,maintainer's list 2026-12-17; one spell per name; the only spell with this name
 2981,Ancient of Decay,1258973,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; this one has a cast time (the others have less)
 2981,Ancient of Decay,1259826,maintainer's list 2026-12-17; one spell per name; the only spell with this name

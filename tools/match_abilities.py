@@ -163,6 +163,9 @@ def choose_one():
         for name, (cands, pool, unchanged) in res.items():
             if (k[0], k[1], name) in picked:
                 r = picked[(k[0], k[1], name)]
+                if (r["confidence"] or "").strip() == "ignore" or not (r["spellID"] or "").strip():  # the maintainer does not want this ability listed
+                    rows.append((name, 0, "skip", r["note"]))
+                    continue
                 sure = (r["confidence"] or "sure") == "sure"
                 rows.append((name, int(r["spellID"]), "sure" if sure else "probable", ("" if sure else "PROBABLE: ") + "chosen by hand: " + r["note"]))
                 continue
@@ -215,7 +218,7 @@ def write_verified(picks):
     names = {}
     for (inst, boss), rows in picks.items():
         for name, sid, how, note in rows:
-            if how in ("ask", "none") or not sid:
+            if how in ("ask", "none", "skip") or not sid:
                 continue
             body.append([str(inst), boss, str(sid), f"maintainer's list 2026-12-17; one spell per name; {note}"])
             names[sid] = name
