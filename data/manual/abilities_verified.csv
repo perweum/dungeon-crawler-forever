@@ -257,27 +257,27 @@ instanceMapID,boss,spellID,note,group
 2981,Nythus the Dreambound,1315237,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
 2981,Nythus the Dreambound,1271091,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
 2981,Nythus the Dreambound,1334278,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a description (the others have less),
-2981,The Wild King,1269910,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time (the others have less),
-2981,The Wild King,1269150,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1269532,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; 4 has a description; the one the BigWigs_Forever module uses (cross-check),
-2981,The Wild King,1269585,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1269603,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1294510,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1298874,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1268774,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1268815,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1268826,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1327341,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 has a description; the one the BigWigs_Forever module uses (cross-check),
-2981,The Wild King,1269508,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has a description (the others have less),
-2981,The Wild King,1269632,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time (the others have less),
-2981,The Wild King,1269864,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one",
-2981,The Wild King,1269868,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less),
-2981,The Wild King,1270201,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'arcs to another nearby enemy' (the other id is Elder Tangleclaw's bolt),
-2981,The Wild King,1270178,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1269934,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1299171,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1269624,maintainer's list 2026-12-17; one spell per name; the only spell with this name,
-2981,The Wild King,1327369,maintainer's list 2026-12-17; one spell per name; 9 spells share this name; this one has a cast time (the others have less),
+2981,The Wild King,1269910,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time (the others have less),Wild King
+2981,The Wild King,1294510,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Wild King
+2981,The Wild King,1298874,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Wild King
+2981,The Wild King,1327341,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; 3 has a description; the one the BigWigs_Forever module uses (cross-check),Wild King
+2981,The Wild King,1269508,maintainer's list 2026-12-17; one spell per name; PROBABLE: 3 spells share this name; this one has a description (the others have less),Wild King
+2981,The Wild King,1269934,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Wild King
+2981,The Wild King,1299171,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Wild King
+2981,The Wild King,1327369,maintainer's list 2026-12-17; one spell per name; 9 spells share this name; this one has a cast time (the others have less),Wild King
+2981,The Wild King,1268815,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Spider Form
+2981,The Wild King,1269632,maintainer's list 2026-12-17; one spell per name; 4 spells share this name; this one has a cast time (the others have less),Spider Form
+2981,The Wild King,1269624,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Spider Form
+2981,The Wild King,1269585,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Dread Raven Form
+2981,The Wild King,1269603,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Dread Raven Form
+2981,The Wild King,1268774,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Dread Raven Form
+2981,The Wild King,1268826,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Thunder Lizard Form
+2981,The Wild King,1269864,"maintainer's list 2026-12-17; one spell per name; 3 spells share this name; 3 of them look exactly the same (same icon, text and cast time): this one",Thunder Lizard Form
+2981,The Wild King,1269868,maintainer's list 2026-12-17; one spell per name; 2 spells share this name; this one has a cast time and a description (the others have less),Thunder Lizard Form
+2981,The Wild King,1270201,maintainer's list 2026-12-17; one spell per name; chosen by hand: matched by the description the maintainer pasted: 'arcs to another nearby enemy' (the other id is Elder Tangleclaw's bolt),Thunder Lizard Form
+2981,The Wild King,1270178,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Thunder Lizard Form
+2981,The Wild King,1269150,maintainer's list 2026-12-17; one spell per name; the only spell with this name,Wild Form
+2981,The Wild King,1269532,maintainer's list 2026-12-17; one spell per name; 6 spells share this name; 4 has a description; the one the BigWigs_Forever module uses (cross-check),Wild Form
 249,Onyxia,22686,"maintainer's list 2026-12-17; one spell per name; chosen by hand: the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)",
 249,Onyxia,1297517,"maintainer's list 2026-12-17; one spell per name; chosen by hand: the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)",
 249,Onyxia,1297589,"maintainer's list 2026-12-17; one spell per name; chosen by hand: the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)",
