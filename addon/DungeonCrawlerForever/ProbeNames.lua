@@ -59,4 +59,8 @@ ns.ProbeNames = {
     "Multi-Shot",
     "Pierce Armor",
     "Serrated Barb",
+    "Beseech the Mists",
+    "Gruesome Wail",
+    "Mournful Blow",
+    "Renewing Fog",
 }
