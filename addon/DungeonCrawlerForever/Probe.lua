@@ -535,3 +535,62 @@ function ns.ProbeSpells(arg)
     ns.Print(format("spells: looking for %d name(s) in ids %d-%d ...", count, from, to))
     step()
 end
+
+-- /dm probe items [instanceID] [boss name]: what does the running game say about the loot rows we list? For every item id of the instance (default 249,
+-- Onyxia's Lair) it asks the game to load the item, the way the loot rows do (Item:CreateFromItemID(id):ContinueOnItemLoad), waits a few seconds and logs
+-- boss | id | LOADED or MISSING | name | quality | item level | required level | type / subtype | slot | binding | icon to chat (a summary) and to
+-- DungeonMapDB.probe.items (/reload saves it). A row that is MISSING is the one the journal shows as "Item 12345" with a question mark.
+function ns.ProbeItems(arg)
+    arg = arg or ""
+    local inst = tonumber(arg:match("^(%d+)")) or 249
+    local only = strtrim(arg:gsub("^%d+%s*", "")):lower()
+    local data = ns.Loot and ns.Loot[inst]
+    if type(data) ~= "table" then ns.Print("items: no loot data for instance " .. inst); return end
+    if not (Item and Item.CreateFromItemID) then ns.Print("items: Item.CreateFromItemID is missing on this client"); return end
+    local bosses = {}
+    for boss in pairs(data) do if only == "" or boss:lower() == only then bosses[#bosses + 1] = boss end end
+    table.sort(bosses)
+    local rows, byId = {}, {}
+    for _, boss in ipairs(bosses) do
+        for _, e in ipairs(data[boss]) do
+            local id = e[1]
+            if not byId[boss .. id] then
+                byId[boss .. id] = true
+                local r = { boss = boss, id = id, loaded = false }
+                rows[#rows + 1] = r
+                local ok, item = pcall(Item.CreateFromItemID, Item, id)
+                if ok and item then
+                    pcall(item.ContinueOnItemLoad, item, function() r.loaded = true end)
+                end
+                if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+            end
+        end
+    end
+    ns.Print(format("items: asking the game for %d item rows of instance %d, a moment ...", #rows, inst))
+    C_Timer.After(4, function()
+        DungeonMapDB.probe = DungeonMapDB.probe or {}
+        local out = { format("--- build %s, instance %d, %d rows", show(select(4, GetBuildInfo())), inst, #rows) }
+        DungeonMapDB.probe.items = out
+        local missing = 0
+        for _, r in ipairs(rows) do
+            local name, quality, ilvl, minLvl, itype, subtype, equip, icon, bind
+            if C_Item and C_Item.GetItemInfo then
+                local ok, a, b, c, d2, e, f, g, h, i, j, k, l, m, n = pcall(C_Item.GetItemInfo, r.id)
+                if ok then
+                    if type(a) == "table" then
+                        name, quality, ilvl, minLvl = a.itemName or a.name, a.itemQuality or a.quality, a.itemLevel, a.itemMinLevel or a.minLevel
+                        itype, subtype, equip, icon, bind = a.itemType, a.itemSubType, a.itemEquipLoc, a.itemTexture or a.icon, a.bindType
+                    else
+                        name, quality, ilvl, minLvl, itype, subtype, equip, icon, bind = a, c, d2, e, f, g, i, j, n
+                    end
+                end
+            end
+            if type(name) == "string" and issecretvalue and issecretvalue(name) then name = "secret" end
+            if not r.loaded and not name then missing = missing + 1 end
+            out[#out + 1] = format("%s | %d | %s | %s | q%s | ilvl %s | req %s | %s / %s | %s | bind %s | icon %s", r.boss, r.id, (r.loaded or name) and "LOADED" or "MISSING",
+                show(name), show(quality), show(ilvl), show(minLvl), show(itype), show(subtype), show(equip), show(bind), show(icon))
+        end
+        out[#out + 1] = format("--- done: %d of %d rows did not load", missing, #rows)
+        ns.Print(format("items: done, %d of %d rows did not load. /reload saves the list to DungeonMapDB.probe.items in the SavedVariables file.", missing, #rows))
+    end)
+end

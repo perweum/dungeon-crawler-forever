@@ -1079,6 +1079,14 @@ do
     assert(#ns.GetLinks(33) == 1, "only the stairs link is left")
     DungeonMapDB.markers, DungeonMapDB.markerLinks, DungeonMapDB.linkRemovals, ns.MarkerLinks, ns.linkFrom = savedM, savedL, savedR, savedS, savedFrom
   end)
+  try("  item probe: logs a row per loot item and copes with unknown instances", function()
+    ns.ProbeItems("99999")  -- no loot data: a line, not an error
+    DungeonMapDB.probe = nil
+    ns.ProbeItems("36")
+    local log = DungeonMapDB.probe and DungeonMapDB.probe.items
+    assert(type(log) == "table" and #log >= 3 and log[#log]:find("--- done", 1, true), "the probe logs its rows and a closing line")
+    assert(log[2]:find(" | ", 1, true) and log[2]:find("LOADED") or log[2]:find("MISSING"), "every row says LOADED or MISSING")
+  end)
   try("  spell probe: finds the ids whose names are asked for, stops, and copes with a client without C_Spell", function()
     DungeonMapDB.probe = nil
     ns.ProbeSpells("")  -- usage
