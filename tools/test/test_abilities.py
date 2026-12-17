@@ -123,7 +123,7 @@ class GeneratedData(unittest.TestCase):
 
     @unittest.skipUnless(os.path.exists(SPELLNAME), "data/raw/<build>/SpellName.csv not present (git-ignored)")
     def test_every_boss_alphabetical_and_no_internal_names(self):
-        names = {int(r["ID"]): r["Name_lang"] for r in csv.DictReader(open(SPELLNAME, encoding="utf-8"))}
+        names = ga.forever_spell_names()  # the static client table plus data/manual/spell_names_hotfix.csv (spells the running game knows, the table does not)
         extra = set()
         for path in (ga.EXTRA_CSV, ga.VERIFIED_CSV):  # manual and verified spells are never name-filtered
             with open(path, encoding="utf-8") as f:
