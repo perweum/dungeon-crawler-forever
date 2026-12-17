@@ -17,6 +17,9 @@
   const scene = new THREE.Scene();
   const root = new THREE.Group();
   scene.add(root);
+  const clipTop = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), clipBottom = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e9);
+  renderer.clippingPlanes = [clipTop, clipBottom];
+  let zLo = 0, zHi = 1; // model height range (for the cut sliders)
 
   const FOV = 40; // vertical, degrees
   const persp = new THREE.PerspectiveCamera(FOV, 1, 0.3, 400000);
@@ -348,10 +351,28 @@
       row.append(cb, txt, solo);
       list.appendChild(row);
     });
+    setupCutRange();
     updateLook();
     msg.style.display = 'none';
     resetView();
     document.title = (m.label || name) + ' - local model viewer';
+  }
+
+  function updateCut() {
+    const hi = parseFloat($('zmax').value), lo = parseFloat($('zmin').value);
+    $('zmaxv').textContent = hi >= zHi ? 'no cut' : Math.round(hi);
+    $('zminv').textContent = lo <= zLo ? 'no cut' : Math.round(lo);
+    clipTop.constant = hi >= zHi ? 1e9 : hi;      // keeps y <= hi
+    clipBottom.constant = lo <= zLo ? 1e9 : -lo;  // keeps y >= lo
+    dirty = true;
+  }
+  function setupCutRange() {
+    let lo = Infinity, hi = -Infinity;
+    groupObjs.forEach((go) => { lo = Math.min(lo, go.box.min.y); hi = Math.max(hi, go.box.max.y); });
+    zLo = Math.floor(lo); zHi = Math.ceil(hi);
+    ['zmax', 'zmin'].forEach((id) => { $(id).min = zLo; $(id).max = zHi; });
+    $('zmax').value = zHi; $('zmin').value = zLo;
+    updateCut();
   }
 
   function updateLook() {
@@ -361,6 +382,8 @@
       if (m.vertexColors !== vc) { m.vertexColors = vc; m.needsUpdate = true; }
       const s = br * (mode === 2 ? 2 : 1);
       m.color.setRGB(s, s, s);
+      const side = $('faces').value === 'front' ? THREE.FrontSide : THREE.DoubleSide;
+      if (m.side !== side) { m.side = side; m.needsUpdate = true; }
     });
     groupObjs.forEach((go) => go.meshes.forEach((me) => { me.visible = tr || !(me.material.userData.blend >= 2); }));
     dirty = true;
@@ -419,6 +442,7 @@
         camera: { projection: orthoOn ? 'orthographic' : 'perspective', yawDeg: view.yaw * 180 / Math.PI, pitchDeg: view.pitch * 180 / Math.PI, dist: view.dist,
                   fovDeg: orthoOn ? null : 2 * Math.atan(th) * 180 / Math.PI, centerLocal: { x: t.x, y: -t.z, z: t.y } },
         visibleGroups: groupObjs.filter((o) => o.obj.visible).map((o) => o.g.i),
+        faces: $('faces').value, cutAboveZ: parseFloat($('zmax').value) >= zHi ? null : parseFloat($('zmax').value), cutBelowZ: parseFloat($('zmin').value) <= zLo ? null : parseFloat($('zmin').value),
       };
       if (orthoOn && Math.abs(view.pitch - HALF_PI) < 0.01 && Math.abs(view.yaw) < 0.01) { // an exact top view: pixel <-> model coordinates
         const hh = view.dist * th, hw = hh * ex.w / ex.h;
@@ -448,7 +472,9 @@
   $('save').addEventListener('click', savePng);
   $('all').addEventListener('click', () => { groupObjs.forEach((o, k) => { o.obj.visible = true; $('groups').children[k].querySelector('input').checked = true; }); dirty = true; });
   $('none').addEventListener('click', () => { groupObjs.forEach((o, k) => { o.obj.visible = false; $('groups').children[k].querySelector('input').checked = false; }); dirty = true; });
-  ['vcol', 'bright', 'transp'].forEach((id) => $(id).addEventListener('input', updateLook));
+  ['vcol', 'bright', 'transp', 'faces'].forEach((id) => $(id).addEventListener('input', updateLook));
+  ['zmax', 'zmin'].forEach((id) => $(id).addEventListener('input', updateCut));
+  $('nocut').addEventListener('click', () => { $('zmax').value = zHi; $('zmin').value = zLo; updateCut(); });
   $('bg').addEventListener('change', () => { stage.className = 'bg-' + $('bg').value; });
   $('size').addEventListener('change', updateGuide);
   $('model').addEventListener('change', () => loadModel($('model').value));
@@ -466,6 +492,10 @@
     const start = idx.find((m) => m.name === q.get('model')) || idx[0];
     $('model').value = start.name;
     await loadModel(start.name);
+    if (q.get('faces')) $('faces').value = q.get('faces');
+    if (q.get('zmax')) $('zmax').value = q.get('zmax');
+    if (q.get('zmin')) $('zmin').value = q.get('zmin');
+    updateCut();
     if (q.get('vcol')) $('vcol').value = q.get('vcol');
     if (q.get('bright')) $('bright').value = q.get('bright');
     updateLook();

@@ -22,6 +22,11 @@ Already extracted here (re-run to refresh): `barrow_deeps` (7556031), `hyjal_und
 (for an exact top view) the model coordinates of the picture's edges, so pixels can be turned into model x / y. Turn parts off in the list first (for the
 Undergrove: the plateau-level group `ritual` is not even extracted). Cut the picture into floor tiles with `tools/jpg2blp.py` as usual.
 
+## Roofs and levels
+- **Faces: front only** (panel, under Look): roofs and ceilings face downward, so from above they disappear and you see into the rooms. Both sides is the default.
+- **Cut by height (z)**: "Hide above" and "Hide below" sliders slice out one level (Barrow Deeps: the arena and brick halls lie below z -12, the caves above 0). "No cut" resets them. The saved .json records the cut.
+- URL: `?faces=front&zmax=-20&zmin=-80`.
+
 ## Look
 "Flat" is the default: the baked vertex light of these models is almost black. Frames: x right, y up on screen in a top view with yaw 0 (the model's own frame).
 Deep links for scripting: `?model=<name>&groups=0,1,3&view=top&vcol=0|1|2&bright=1.2&bg=black`.

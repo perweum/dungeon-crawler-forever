@@ -60,7 +60,7 @@
     <b>Wheel</b> zoom to the cursor, and on through walls &middot; <b>double-click</b> orbit around that point<br>
     <b>W A S D</b> fly, <b>Q E</b> down/up, <b>Shift</b> faster<br>
     <b>R</b> reset &middot; <b>T</b> top &middot; <b>P</b> projection &middot; <b>F</b> frame what is visible<br>
-    The camera is never stopped by geometry; faces show from both sides.
+    The camera is never stopped by geometry. See Look below for front-only faces (no roofs) and the height cut.
   </div>
 
   <h2>Parts</h2>
@@ -74,7 +74,17 @@
     <option value="1">Vertex colours x1</option>
   </select></label>
   <label>Brightness <input id="bright" type="range" min="0.4" max="2.5" step="0.05" value="1" style="width:130px;vertical-align:middle"></label>
+  <label><select id="faces">
+    <option value="double">Faces: both sides</option>
+    <option value="front">Faces: front only (roofs vanish from above)</option>
+  </select></label>
   <label><input id="transp" type="checkbox" checked> Transparent / additive materials</label>
+
+  <h2>Cut by height (z)</h2>
+  <label>Hide above <span id="zmaxv" style="float:right;color:#9db0cf">-</span><input id="zmax" type="range" min="0" max="1" step="1" value="1" style="width:100%"></label>
+  <label>Hide below <span id="zminv" style="float:right;color:#9db0cf">-</span><input id="zmin" type="range" min="0" max="1" step="1" value="0" style="width:100%"></label>
+  <div class="row"><button id="nocut">No cut</button></div>
+
   <label>Background <select id="bg" style="width:auto">
     <option value="dark">dark blue</option><option value="black">black</option><option value="grey">grey</option><option value="light">light</option><option value="checker">checker</option>
   </select></label>
