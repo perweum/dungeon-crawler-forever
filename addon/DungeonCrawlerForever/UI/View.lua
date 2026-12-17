@@ -282,12 +282,12 @@ local function createMarker(parent)
         local multi = kind and kind.multiLink
         if multi then -- a flight path: where it goes (any number of places)
             if #targets > 0 then
-                GameTooltip:AddLine(#targets == 1 and "Flies to:" or format("Flies to (%d):", #targets), 1, 1, 1)
+                GameTooltip:AddLine(#targets == 1 and "Takes you to:" or format("Takes you to (%d):", #targets), 1, 1, 1)
                 for _, d in ipairs(ns.FlightDestinations(self.mk)) do GameTooltip:AddLine("  " .. d.text, 0.85, 0.93, 1, true) end
                 if ns.RouteTool() then
                     GameTooltip:AddLine("Click to add a step to the route", 1, 0.82, 0)
                 elseif not ns.editing then
-                    GameTooltip:AddLine(#targets == 1 and "Click to fly there" or "Click to choose where to fly", 0.7, 0.9, 0.7)
+                    GameTooltip:AddLine(#targets == 1 and "Click to go there" or "Click to choose where to go", 0.7, 0.9, 0.7)
                 end
             elseif ns.editing then
                 GameTooltip:AddLine("Not connected to another flight path yet", 0.7, 0.7, 0.7)
@@ -414,7 +414,7 @@ end
 
 -- Open the floor a link leads to and highlight the marker you arrive at for a few seconds.
 -- Where a flight path goes: one entry per link, { text, floor, x, y }. The text is the label of the marker at the other end if it has one ("Entrance"), with the
--- floor name, else just the floor name.
+-- floor name, else just the floor name. Destinations that would read the same get a number (#1, #2) in the order the links were made.
 function ns.FlightDestinations(mk)
     local out = {}
     for _, t in ipairs(ns.GetLinkTargets(mk.instance, mk.floor, mk.x, mk.y)) do
@@ -424,6 +424,11 @@ function ns.FlightDestinations(mk)
         end
         local fname = ns.FloorName(mk.instance, t.floor)
         out[#out + 1] = { text = label and (label .. " (" .. fname .. ")") or fname, floor = t.floor, x = t.x, y = t.y }
+    end
+    local count, seen = {}, {}
+    for _, d in ipairs(out) do count[d.text] = (count[d.text] or 0) + 1 end
+    for _, d in ipairs(out) do
+        if count[d.text] > 1 then seen[d.text] = (seen[d.text] or 0) + 1; d.text = d.text .. " #" .. seen[d.text] end
     end
     return out
 end
@@ -449,7 +454,7 @@ function ns.ShowFlightMenu(owner, dests)
         end
         f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         f.title:SetPoint("TOPLEFT", 10, -8)
-        f.title:SetText("Fly to")
+        f.title:SetText("Go to")
         f.buttons = {}
         local catcher = CreateFrame("Button", nil, view) -- a click on the map anywhere else closes the list
         catcher:SetAllPoints(view)

@@ -1039,6 +1039,18 @@ do
     local d2 = ns.FlightDestinations(C)
     assert(#d2 == 1 and d2[1].text:find("Entrance", 1, true), "back to the entrance")
     ns.ShowFlightMenu(UIParent, d); ns.HideFlightMenu() -- the list opens and closes
+    -- identical destinations are numbered, in the order of their links
+    do
+      local mkts = DungeonMapDB.markers[33][fl]
+      mkts[#mkts + 1] = { kind = "flight", x = 0.3, y = 0.3, label = "Wing 2" }
+      local D = mk("flight", 0.3, 0.3)
+      ns.EditLinkClick(A); ns.EditLinkClick(D)  -- A - D: a second flight called "Wing 2" on the same floor
+      local dd = ns.FlightDestinations(A)
+      assert(#dd == 3 and dd[2].text:find("Wing 2", 1, true) and dd[2].text:find("#1", 1, true) and dd[3].text:find("#2", 1, true) and not dd[1].text:find("#", 1, true),
+        "two destinations that read the same are numbered, the other is not")
+      ns.EditLinkClick(A, true) -- (the most recent link, to D, goes again)
+      table.remove(mkts)
+    end
     -- shift-click removes one link: the most recent, or the one to the marker picked first
     ns.EditLinkClick(A, true)
     assert(#ns.GetLinkTargets(33, fl, A.x, A.y) == 1 and #ns.GetLinkTargets(33, fl, C.x, C.y) == 0, "the most recent link (to C) is gone")
