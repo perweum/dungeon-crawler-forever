@@ -28,5 +28,9 @@ Undergrove: the plateau-level group `ritual` is not even extracted). Cut the pic
 - URL: `?faces=front&zmax=-20&zmin=-80`.
 
 ## Look
-"Flat" is the default: the baked vertex light of these models is almost black. Frames: x right, y up on screen in a top view with yaw 0 (the model's own frame).
-Deep links for scripting: `?model=<name>&groups=0,1,3&view=top&vcol=0|1|2&bright=1.2&bg=black`.
+Three lighting modes (panel, under Look):
+- **Flat** (default): the texture only, no light. Best for floor pictures where you want the true colours.
+- **Shaded**: a light that follows the camera, from the upper left, using the models' surface normals; shows the relief (rims, slopes, stairs). Needs a model extracted with normals (the current extractor does it; re-run it for older models).
+- **The game's baked vertex light**: what the client stores. Mostly black in these models (median 0, maximum 0.5), so use the **Ambient** slider to lift it.
+**Brightness** scales everything. Frames: x right, y up on screen in a top view with yaw 0 (the model's own frame).
+Deep links for scripting: `?model=<name>&groups=0,1,3&view=top&vcol=flat|shaded|baked&lift=0.4&bright=1.2&faces=front&zmax=-20&bg=black`.

@@ -69,10 +69,11 @@
 
   <h2>Look</h2>
   <label><select id="vcol">
-    <option value="0" selected>Flat, no baked light</option>
-    <option value="2">Vertex colours x2 (the game's baked light)</option>
-    <option value="1">Vertex colours x1</option>
+    <option value="flat" selected>Lighting: flat (texture only)</option>
+    <option value="shaded">Lighting: shaded (light from the camera)</option>
+    <option value="baked">Lighting: the game's baked vertex light</option>
   </select></label>
+  <label>Ambient <span style="color:#9db0cf">(lifts the dark parts)</span> <input id="lift" type="range" min="0" max="1" step="0.05" value="0.4" style="width:100%"></label>
   <label>Brightness <input id="bright" type="range" min="0.4" max="2.5" step="0.05" value="1" style="width:130px;vertical-align:middle"></label>
   <label><select id="faces">
     <option value="double">Faces: both sides</option>

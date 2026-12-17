@@ -17,6 +17,8 @@
   const scene = new THREE.Scene();
   const root = new THREE.Group();
   scene.add(root);
+  const ambientL = new THREE.AmbientLight(0xffffff, 0.6), sunL = new THREE.DirectionalLight(0xffffff, 1.0);
+  scene.add(ambientL, sunL, sunL.target); // used in the shaded mode only; the sun follows the camera
   const clipTop = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), clipBottom = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e9);
   renderer.clippingPlanes = [clipTop, clipBottom];
   let zLo = 0, zHi = 1; // model height range (for the cut sliders)
@@ -62,6 +64,10 @@
       persp.updateProjectionMatrix();
     }
     cam.updateMatrixWorld(true);
+    const rt = new THREE.Vector3(1, 0, 0).applyEuler(e), up = new THREE.Vector3(0, 1, 0).applyEuler(e); // light from the upper left of the view
+    sunL.position.copy(view.target).addScaledVector(dir, -1).addScaledVector(rt, -0.45).addScaledVector(up, 0.6).multiplyScalar(1);
+    sunL.position.sub(view.target).normalize().multiplyScalar(1000).add(view.target);
+    sunL.target.position.copy(view.target); sunL.target.updateMatrixWorld();
     dirty = true;
   }
 
@@ -279,10 +285,12 @@
     return t;
   }
 
-  function getMaterial(idx) {
-    if (matCache.has(idx)) return matCache.get(idx);
+  function getMaterial(idx, kind) {
+    const key = idx + ':' + kind;
+    if (matCache.has(key)) return matCache.get(key);
     const d = model.materials[idx];
-    const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: true });
+    const opts = { side: THREE.DoubleSide };
+    const m = kind === 'lambert' ? new THREE.MeshLambertMaterial(opts) : new THREE.MeshBasicMaterial(opts);
     if (d.tex) m.map = getTex(d.tex, d.flags);
     if (d.blend === 1) m.alphaTest = 0.5;
     else if (d.blend >= 2 && d.blend <= 7) {
@@ -290,7 +298,7 @@
       if (d.blend === 3 || d.blend === 7) m.blending = THREE.AdditiveBlending;
     }
     m.userData.blend = d.blend;
-    matCache.set(idx, m);
+    matCache.set(key, m);
     return m;
   }
 
@@ -322,19 +330,24 @@
       const uvA = g.uv ? new THREE.BufferAttribute(new Float32Array(b64(g.uv)), 2) : new THREE.BufferAttribute(new Float32Array(g.n * 2), 2);
       const col = new Float32Array(g.n * 3).fill(1);
       if (g.col) { const u = new Uint8Array(b64(g.col)); for (let i = 0; i < g.n; i++) { col[i * 3] = u[i * 4] / 255; col[i * 3 + 1] = u[i * 4 + 1] / 255; col[i * 3 + 2] = u[i * 4 + 2] / 255; } }
+      const colOrig = col.slice();
       const colA = new THREE.BufferAttribute(col, 3);
+      let nrmA = null;
+      if (g.nrm) { const nn = new Float32Array(b64(g.nrm)); for (let i = 0; i < nn.length; i += 3) { const y = nn[i + 1], z = nn[i + 2]; nn[i + 1] = z; nn[i + 2] = -y; } nrmA = new THREE.BufferAttribute(nn, 3); }
       const obj = new THREE.Group(); obj.name = 'g' + g.i;
       const meshes = [];
       g.batches.forEach((b) => {
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', posA); geo.setAttribute('uv', uvA); geo.setAttribute('color', colA);
+        if (nrmA) geo.setAttribute('normal', nrmA);
         geo.setIndex(new THREE.BufferAttribute(new Uint16Array(b64(b.i)), 1));
-        const mesh = new THREE.Mesh(geo, getMaterial(b.m));
+        const mesh = new THREE.Mesh(geo, getMaterial(b.m, 'basic'));
+        mesh.userData.mat = b.m;
         meshes.push(mesh); obj.add(mesh);
       });
       root.add(obj);
       const box = new THREE.Box3().setFromBufferAttribute(posA);
-      groupObjs.push({ g, obj, box, meshes });
+      groupObjs.push({ g, obj, box, meshes, colA, colOrig, hasNormals: !!nrmA });
 
       const row = document.createElement('label');
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
@@ -376,16 +389,30 @@
   }
 
   function updateLook() {
-    const mode = parseInt($('vcol').value, 10), br = parseFloat($('bright').value), tr = $('transp').checked;
-    matCache.forEach((m) => {
-      const vc = mode > 0;
-      if (m.vertexColors !== vc) { m.vertexColors = vc; m.needsUpdate = true; }
-      const s = br * (mode === 2 ? 2 : 1);
-      m.color.setRGB(s, s, s);
-      const side = $('faces').value === 'front' ? THREE.FrontSide : THREE.DoubleSide;
-      if (m.side !== side) { m.side = side; m.needsUpdate = true; }
+    let mode = $('vcol').value;
+    if (mode === '0') mode = 'flat'; else if (mode === '1' || mode === '2') mode = 'baked'; // old URLs
+    const br = parseFloat($('bright').value), lift = parseFloat($('lift').value), tr = $('transp').checked;
+    const side = $('faces').value === 'front' ? THREE.FrontSide : THREE.DoubleSide;
+    const shaded = mode === 'shaded' && groupObjs.every((g) => g.hasNormals);
+    ambientL.visible = sunL.visible = shaded;
+    ambientL.intensity = lift;                       // flat floors come out at about 1.0 in total: ambient + sun * cos(angle)
+    sunL.intensity = 0.8 * (1 - lift * 0.5);
+    groupObjs.forEach((go) => {
+      if (mode === 'baked') { // the game's vertex colours (x2), lifted by the ambient slider
+        const a = go.colA.array, o = go.colOrig;
+        for (let i = 0; i < a.length; i++) a[i] = Math.min(1, lift * 0.8 + o[i] * 2);
+        go.colA.needsUpdate = true;
+      }
+      go.meshes.forEach((me) => {
+        const m = getMaterial(me.userData.mat, shaded ? 'lambert' : 'basic');
+        if (me.material !== m) me.material = m;
+        const vc = mode === 'baked' && !shaded;
+        if (m.vertexColors !== vc) { m.vertexColors = vc; m.needsUpdate = true; }
+        if (m.side !== side) { m.side = side; m.needsUpdate = true; }
+        m.color.setRGB(br, br, br);
+        me.visible = tr || !(m.userData.blend >= 2);
+      });
     });
-    groupObjs.forEach((go) => go.meshes.forEach((me) => { me.visible = tr || !(me.material.userData.blend >= 2); }));
     dirty = true;
   }
 
@@ -472,7 +499,7 @@
   $('save').addEventListener('click', savePng);
   $('all').addEventListener('click', () => { groupObjs.forEach((o, k) => { o.obj.visible = true; $('groups').children[k].querySelector('input').checked = true; }); dirty = true; });
   $('none').addEventListener('click', () => { groupObjs.forEach((o, k) => { o.obj.visible = false; $('groups').children[k].querySelector('input').checked = false; }); dirty = true; });
-  ['vcol', 'bright', 'transp', 'faces'].forEach((id) => $(id).addEventListener('input', updateLook));
+  ['vcol', 'bright', 'lift', 'transp', 'faces'].forEach((id) => $(id).addEventListener('input', updateLook));
   ['zmax', 'zmin'].forEach((id) => $(id).addEventListener('input', updateCut));
   $('nocut').addEventListener('click', () => { $('zmax').value = zHi; $('zmin').value = zLo; updateCut(); });
   $('bg').addEventListener('change', () => { stage.className = 'bg-' + $('bg').value; });
@@ -496,8 +523,9 @@
     if (q.get('zmax')) $('zmax').value = q.get('zmax');
     if (q.get('zmin')) $('zmin').value = q.get('zmin');
     updateCut();
-    if (q.get('vcol')) $('vcol').value = q.get('vcol');
+    if (q.get('vcol')) $('vcol').value = ({ '0': 'flat', '1': 'baked', '2': 'baked' })[q.get('vcol')] || q.get('vcol');
     if (q.get('bright')) $('bright').value = q.get('bright');
+    if (q.get('lift')) $('lift').value = q.get('lift');
     updateLook();
     if (q.get('bg')) { $('bg').value = q.get('bg'); stage.className = 'bg-' + q.get('bg'); }
     if (q.get('groups') !== null) {

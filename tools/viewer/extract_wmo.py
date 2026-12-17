@@ -127,6 +127,9 @@ def main():
         idx = sub.get("MOVI", b"")
         uv = sub.get("MOTV")
         col = sub.get("MOCV")
+        nrm = sub.get("MONR")
+        if nrm is not None and len(nrm) != nv * 12:
+            nrm = None
         if uv is not None and len(uv) != nv * 8:
             uv = None
         if col is not None and len(col) != nv * 4:
@@ -149,6 +152,8 @@ def main():
              "tris": sum(len(base64.b64decode(b["i"])) // 6 for b in batches)}
         if uv is not None:
             g["uv"] = b64(uv)
+        if nrm is not None:
+            g["nrm"] = b64(nrm)
         if col is not None:  # BGRA in the file -> RGBA
             rgba = bytearray(col)
             for q in range(0, len(rgba), 4):
