@@ -25,6 +25,8 @@ class Parse(unittest.TestCase):
     def test_page_with_icons_repeats_each_name(self):
         rows = al.parse_page("Ancient of Decay Abilities\nMycosis Icon Mycosis\nInfected by parasitic spores. Suffering Nature damage every sec.\nPutrid Strike Icon Putrid Strike\nComing soon.")
         self.assertEqual([r["name"] for r in rows], ["Mycosis", "Putrid Strike"])
+        rows = al.parse_page("Prismatic Aegis Icon Prismatic Aegis\nA barrage of missiles.\nFel Kindling\nVaelorian engulfs enemies in flame.\nImmolation Aura Icon Immolation Aura\nVaelorian engulfs enemies in flame.")
+        self.assertEqual([r["name"] for r in rows], ["Prismatic Aegis", "Fel Kindling", "Immolation Aura"], "a name without an icon line is kept, in order")
 
     def test_a_row_without_a_school_is_refused(self):
         with self.assertRaises(SystemExit):

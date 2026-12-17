@@ -61,19 +61,17 @@ def parse(text):
     return rows
 
 def parse_page(text):
-    """A boss page pasted as text: an ability name on a line of its own, its description after it. Names are the short lines without a full stop;
-    the descriptions (somebody else's prose) are skipped, the game supplies those. School and change are not on such a page."""
-    lines = [l.strip() for l in text.replace("\r", "").split("\n") if l.strip()]
-    icons = []  # a page that shows icons pastes each name twice: "Mycosis Icon Mycosis" (the icon's alt text, then the name)
-    for line in lines:
+    """A boss page pasted as text: an ability name, then its description. A name is either "Mycosis Icon Mycosis" (a page that shows icons pastes the icon's
+    alt text and then the name) or a short line without a full stop (a name that has no icon). The descriptions (somebody else's prose) are skipped, the game
+    supplies those. School and change are not on such a page."""
+    rows = []
+    for line in (l.strip() for l in text.replace("\r", "").split("\n")):
+        if not line or line in CHANGES or line.endswith(" Abilities"):
+            continue
         m = re.match(r"^(.+?) Icon (.+)$", line)
         if m and m.group(1).strip() == m.group(2).strip():
-            icons.append({"name": m.group(2).strip(), "school": "", "change": ""})
-    if icons:
-        return icons
-    rows = []
-    for line in lines:
-        if not line.endswith((".", ":", "!", "?")) and len(line.split()) <= 6 and line not in CHANGES and not line.endswith(" Abilities"):
+            rows.append({"name": m.group(2).strip(), "school": "", "change": ""})
+        elif " Icon " not in line and not line.endswith((".", ":", "!", "?")) and len(line.split()) <= 6:
             rows.append({"name": line, "school": "", "change": ""})
     return rows
 
