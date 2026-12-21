@@ -68,6 +68,7 @@ local DEFAULTS = {
     hideWhatsNew = false, -- "Don't show me this again" in the What's new window (UI/WhatsNew.lua); seenVersion = the version whose changes were shown
     showClassicRaids = true, -- raids whose Forever status is unconfirmed ("classic data")
     greyDefeated = true,
+    lootReminder = true,  -- remind to loot a dead boss in a high level dungeon (LootReminder.lua)
     announceKills = true, -- print the fight time in chat when a boss is defeated
     routesDefault = true, -- show the dungeon route when the map opens (off in the options: tick "Show route" on the map when you want it)
     showClearTimes = true, -- the usual clear time under the dungeon's level and on its entrance
@@ -223,6 +224,13 @@ function ns.BossNameFor(encounterID, name)
     if d and type(encounterID) == "number" then
         for _, b in ipairs(d.bosses or {}) do
             if b.id == encounterID and b.name then return b.name end
+        end
+        -- no id match (the raids' bosses have made-up ids): the client's own name for the encounter, as listed in the data
+        if type(name) == "string" then
+            local want = normName(name)
+            for _, b in ipairs(d.bosses or {}) do
+                if b.client and normName(b.client) == want then return b.name end
+            end
         end
     end
     return name
@@ -458,6 +466,13 @@ function ns.HandleEvent(event, a, b, c, d, e)
         -- Forever fires ENCOUNTER_END (not BOSS_KILL) for dungeon bosses. Values may be secret: only accept real ones.
         local okId = type(a) == "number" and not (issecretvalue and issecretvalue(a))
         local okName = isReadable(b)
+        -- what the client calls this encounter (kept per dungeon, so a kill or lockout that does not match our boss names can be traced and an alias added)
+        if event == "ENCOUNTER_END" and okName and ns.GetCurrentInstance() then
+            DungeonMapDB.seenEncounters = DungeonMapDB.seenEncounters or {}
+            local seen = DungeonMapDB.seenEncounters[ns.GetCurrentInstance()] or {}
+            DungeonMapDB.seenEncounters[ns.GetCurrentInstance()] = seen
+            seen[b] = okId and a or true
+        end
         local success = (event == "BOSS_KILL") or e == 1 or e == true
         local timed = false
         if event == "ENCOUNTER_END" and fight then
@@ -470,6 +485,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         if timed then pcall(ns.AnnounceKill, shown or "Boss", GetTime() - fight.start) end
         if event == "ENCOUNTER_END" and ns.SplitsPullEnd then pcall(ns.SplitsPullEnd, shown, success) end
         if success and event == "ENCOUNTER_END" and ns.SplitsKill then pcall(ns.SplitsKill, shown) end
+        if success and event == "ENCOUNTER_END" and ns.LootReminderKill then pcall(ns.LootReminderKill, shown) end
         if event == "ENCOUNTER_END" then fight = nil end
     elseif event == "PLAYER_REGEN_DISABLED" then
         if ns.SplitsPull then pcall(ns.SplitsPull, "combat") end -- first combat in the dungeon starts the run clock (D-063)

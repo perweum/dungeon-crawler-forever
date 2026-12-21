@@ -411,7 +411,15 @@ function ns.IsKilled(boss, instanceID)
     local rec = ns.GetRunKills and ns.GetRunKills(instanceID)
     if rec and (rec.ids[boss.id] or (ns.NormName and rec.names[ns.NormName(boss.name)])) then return true end
     local lock = ns.GetLockout(instanceID)
-    return lock and lock.bosses[boss.name] or false
+    if not lock then return false end
+    if lock.bosses[boss.name] or (boss.client and lock.bosses[boss.client]) then return true end
+    -- the client's name may differ in case or punctuation from ours ("Sylvestris Dusksong" / "Sylvestris and Stormwraith" still needs an alias: boss.client)
+    local want, alt = ns.NormName(boss.name), boss.client and ns.NormName(boss.client)
+    for n in pairs(lock.bosses) do
+        local k = ns.NormName(n)
+        if k == want or (alt and k == alt) then return true end
+    end
+    return false
 end
 
 -- Faction-only boss drops: only the player's own faction's version is shown (both are kept in Data/Loot.lua).

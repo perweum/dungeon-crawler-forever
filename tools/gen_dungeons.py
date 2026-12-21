@@ -100,10 +100,12 @@ def main():
 
     # Display-name fixes where the client's encounter name differs from what players see: data/manual/boss_names.csv
     renames = {}
+    client_of = {}  # (instanceMapID, our display name) -> the client's name for the encounter (the saved lockout and ENCOUNTER_END use it)
     rp = os.path.join(ROOT, "data/manual/boss_names.csv")  # instanceMapID,clientName,displayName
     if os.path.exists(rp):
         for r in csv.DictReader(open(rp, encoding="utf-8")):
             renames[(r["instanceMapID"], norm(r["clientName"]))] = r["displayName"]
+            client_of[(r["instanceMapID"], r["displayName"])] = r["clientName"]
 
     # Encounters the client lists that players don't treat as bosses: data/manual/boss_hide.csv (instanceMapID,name,reason)
     hidden = set()
@@ -155,6 +157,8 @@ def main():
             continue
         display = renames.get((d["MapID"], norm(d["Name_lang"])), d["Name_lang"])
         b = {"id": d["ID"], "name": display, "diff": d["DifficultyID"], "order": d["OrderIndex"]}
+        if display != d["Name_lang"]:
+            b["client"] = d["Name_lang"]  # what the client calls the encounter: the saved lockout lists this name, not ours
         if cands:
             e = cands[0]
             if e["UiMapID"] in all_floors:
@@ -243,6 +247,8 @@ def main():
             disp = displays.get((r["instanceMapID"], norm(r["name"])))
             if disp:
                 b["display"] = disp
+            if (r["instanceMapID"], r["name"]) in client_of:
+                b["client"] = client_of[(r["instanceMapID"], r["name"])]
             inst["bosses"].append(b)
 
     # Bosses that need something special (data/manual/boss_summoned.csv: instanceMapID,name,kind,displayID,how,note). `how` is a one-line hint shown in
@@ -370,6 +376,8 @@ def main():
                 f += f', floor = {b["floor"]}'
             if b.get("sub"):
                 f += f', sub = true, parent = {b["parent"]}'
+            if b.get("client"):
+                f += f', client = {lua(b["client"])}'
             if b.get("trash"):
                 f += ", trash = true"
             if b.get("summoned"):

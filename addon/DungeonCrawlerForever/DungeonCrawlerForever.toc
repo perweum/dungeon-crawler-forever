@@ -2,7 +2,7 @@
 ## Title: Dungeon Crawler Forever
 ## Notes: Dungeon and raid maps with clickable bosses, loot and abilities for WoW Forever. Opens from the world map or with the map key inside a dungeon.
 ## Author: Per
-## Version: 0.4.13
+## Version: 0.4.14
 ## Category: Map
 ## X-License: GPL-3.0-or-later
 ## X-Curse-Project-ID: 1738470
@@ -41,6 +41,7 @@ Model.lua
 Meter.lua
 RouteAliases.lua
 Runs.lua
+LootReminder.lua
 Comms.lua
 Quests.lua
 Journey.lua

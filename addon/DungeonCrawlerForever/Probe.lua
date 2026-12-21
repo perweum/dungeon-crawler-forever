@@ -106,6 +106,15 @@ function ns.ProbeLockouts()
             local vals = {}
             for k = 2, #r do vals[#vals + 1] = show(r[k]) end
             say(format("#%d: %s", i, table.concat(vals, " | ")))
+            -- the encounters of this lockout, as the client names them (our boss names are matched against these)
+            -- (the count itself may be a secret value, so it is not used: ask for encounters until the game has no more)
+            if _G.GetSavedInstanceEncounterInfo then
+                for e = 1, 30 do
+                    local okE, bossName, _, isKilled = pcall(_G.GetSavedInstanceEncounterInfo, i, e)
+                    if not okE or bossName == nil then break end
+                    say(format("   encounter %d: %s, killed=%s", e, show(bossName), show(isKilled)))
+                end
+            end
         end
         local id = ns.GetState and ns.GetState().instanceID
         if id then
@@ -161,7 +170,7 @@ end
 local LOOT_EVENTS = {
     "START_LOOT_ROLL", "CONFIRM_LOOT_ROLL", "LOOT_HISTORY_FULL_UPDATE", "LOOT_HISTORY_ROLL_CHANGED", "LOOT_OPENED", "LOOT_CLOSED",
     "ENCOUNTER_END", "CHAT_MSG_LOOT", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
-    "CHAT_MSG_RAID_WARNING", "CHAT_MSG_WHISPER",
+    "CHAT_MSG_RAID_WARNING", "CHAT_MSG_WHISPER", "CURRENCY_DISPLAY_UPDATE", "BOSS_KILL", "ENCOUNTER_START",
 }
 local lootFrame, lootOn, tooltipHits
 local LOOT_LOG_MAX = 400
@@ -226,6 +235,10 @@ local function onLootEvent(_, event, ...)
                 lootLog(format("  slot %d id=%s", i, itemIdOf(link)))
             end
         end
+    elseif event == "CURRENCY_DISPLAY_UPDATE" then
+        local info = type(a1) == "number" and not (issecretvalue and issecretvalue(a1)) and C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo and select(2, pcall(C_CurrencyInfo.GetCurrencyInfo, a1))
+        lootLog(format("CURRENCY_DISPLAY_UPDATE id=%s qty=%s change=%s name=%s info.quantity=%s", show(a1), show(a2), show(select(3, ...)),
+            type(info) == "table" and show(info.name) or "n/a", type(info) == "table" and show(info.quantity) or "n/a"))
     elseif event == "ENCOUNTER_END" then
         lootLog(format("ENCOUNTER_END id=%s name=%s difficulty=%s success=%s", show(a1), show(a2), show(select(3, ...)), show(select(5, ...))))
     elseif event:find("^CHAT_MSG_") then
@@ -274,6 +287,53 @@ function ns.ProbeLoot(arg)
         local log = DungeonMapDB.probe and DungeonMapDB.probe.loot
         ns.Print(format("loot probe is %s, %d log lines. Use '/dm probe loot on' or 'off'.", lootOn and "ON" or "off", type(log) == "table" and #log or 0))
         for _, l in ipairs(lootSnapshot()) do ns.Print("  " .. l) end
+    end
+end
+
+-- /dm probe currency (OQ-052): finds the Tarnished Undermine Real in the currency list (id and amount) and checks that the amount is readable (not secret).
+function ns.ProbeCurrency(quiet)
+    local api = _G.C_CurrencyInfo
+    if not api then ns.Print("currency: no C_CurrencyInfo") return end
+    local out = {}
+    local function say(s) out[#out + 1] = s; if not quiet then ns.Print("currency: " .. s) end end
+    local size = api.GetCurrencyListSize and select(2, pcall(api.GetCurrencyListSize))
+    say("list size " .. show(size))
+    if type(size) == "number" then
+        for i = size, 1, -1 do -- expand collapsed headers from the bottom so the indexes stay valid
+            local ok, li = pcall(api.GetCurrencyListInfo, i)
+            if ok and type(li) == "table" and li.isHeader and not li.isHeaderExpanded and api.ExpandCurrencyList then pcall(api.ExpandCurrencyList, i, true) end
+        end
+        local hits = 0
+        for i = 1, api.GetCurrencyListSize() do
+            local ok, li = pcall(api.GetCurrencyListInfo, i)
+            if ok and type(li) == "table" and not li.isHeader and tostring(show(li.name)):find("Undermine") then
+                local link = api.GetCurrencyListLink and select(2, pcall(api.GetCurrencyListLink, i))
+                local cid = api.GetCurrencyIDFromLink and select(2, pcall(api.GetCurrencyIDFromLink, link))
+                say(format("%s: id=%s quantity=%s link=%s", show(li.name), show(cid), show(li.quantity), show(link)))
+                hits = hits + 1
+            end
+        end
+        say("hits for 'Undermine': " .. hits)
+    end
+    -- the item id (226404) tried as a currency id, and the item's own data
+    local ok, info = pcall(api.GetCurrencyInfo, 226404)
+    say("GetCurrencyInfo(226404): " .. (ok and type(info) == "table" and (show(info.name) .. " quantity=" .. show(info.quantity)) or "nothing"))
+    local name = C_Item and C_Item.GetItemInfo and select(2, pcall(C_Item.GetItemInfo, 226404))
+    say("item 226404: " .. show(name) .. ", in bags/bank: " .. show(C_Item and C_Item.GetItemCount and select(2, pcall(C_Item.GetItemCount, 226404, true))))
+    DungeonMapDB.probe = DungeonMapDB.probe or {}
+    DungeonMapDB.probe.currency = out
+end
+
+-- /dm probe real: the whole Tarnished Undermine Real probe in one command (OQ-052). First call: scans the currency and starts the loot/currency log.
+-- Second call: stops it. Then /reload and send DungeonMapDB.probe.currency and DungeonMapDB.probe.loot.
+function ns.ProbeReal()
+    if lootOn then
+        ns.ProbeLoot("off")
+        ns.Print("real probe stopped. Now /reload, then send DungeonMapDB.probe.currency and DungeonMapDB.probe.loot from the SavedVariables file.")
+    else
+        ns.ProbeLoot("on")
+        ns.ProbeCurrency()
+        ns.Print("real probe running: kill and loot a boss, leave another one for a minute and then loot it. Type /dm probe real again when done.")
     end
 end
 

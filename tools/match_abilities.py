@@ -242,6 +242,8 @@ def groups_for(inst, boss, names):
         out[name] = shared if len(on) == len(lists) else (on[0] if on else "")
     return out, [shared] + list(lists)
 
+LIST_DATE = {i: "2026-12-20" for i in (3065, 2999, 2998, 2959, 2970, 3039, 2994, 2974, 3001)}  # the nine small dungeons: the list of 2026-12-20
+
 def write_verified(picks):
     path = os.path.join(ROOT, "data/manual/abilities_verified.csv")
     with open(path, newline="", encoding="utf-8") as f:
@@ -260,7 +262,7 @@ def write_verified(picks):
         for name, sid, how, note in rows:
             if how in ("ask", "none", "skip") or not sid:
                 continue
-            body.append([str(inst), boss, str(sid), f"maintainer's list 2026-12-17; one spell per name; {note}", grp.get(name, "")])
+            body.append([str(inst), boss, str(sid), f"maintainer's list {LIST_DATE.get(inst, '2026-12-17')}; one spell per name; {note}", grp.get(name, "")])
             names[sid] = name
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -278,12 +280,16 @@ def write_verified(picks):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boss")
+    ap.add_argument("--inst", help="comma separated instanceMapIDs: only these dungeons (always use it with --write when the scan holds only some of the names: bosses missing from the scan would lose their rows)")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--all", action="store_true", help="include bosses that already have verified rows (to redo them)")
     ap.add_argument("--picks", action="store_true", help="print the final pick of every ability")
     a = ap.parse_args()
     if a.write or a.picks:
         picks = choose_one()
+        if a.inst:
+            only = {int(x) for x in a.inst.split(",")}
+            picks = {k: v for k, v in picks.items() if k[0] in only}
         tally = collections.Counter()
         for (inst, boss), rows in picks.items():
             if a.boss and a.boss.lower() != boss.lower():

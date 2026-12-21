@@ -131,6 +131,12 @@ SlashCmdList.DUNGEONMAP = function(msg)
         end
     elseif msg == "questtest" then
         if ns.ToggleQuestTest then ns.ToggleQuestTest() end
+    elseif msg == "lootreminder test" then
+        if ns.LootReminderTest then ns.LootReminderTest() end
+    elseif msg == "probe real" then
+        if ns.ProbeReal then ns.ProbeReal() end
+    elseif msg == "probe currency" then
+        if ns.ProbeCurrency then ns.ProbeCurrency() end
     elseif msg == "probe lockouts" then
         if ns.ProbeLockouts then ns.ProbeLockouts() end
     elseif msg == "probe lfg" then

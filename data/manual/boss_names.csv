@@ -8,3 +8,7 @@ instanceMapID,clientName,displayName,source
 3039,Overseer Mugg,Overlord Mugg,"user (2026-11-11: in-game name is Overlord Mugg; client data has Overseer; AtlasLoot agrees)"
 3039,Handler Ashka,War Handler Ashka,"user (2026-11-11: in-game name is War Handler Ashka; client data has Handler Ashka)"
 2994,Blazeroar,Zarla Ober,"user (2026-11-13: Zarla Ober is Blazeroar, she transforms into a dragon mid fight; AtlasLoot and the dungeon guides call the boss Zarla Ober)"
+2981,"Bandalar, Summit Guardian",Bandalar,"maintainer's /dm probe lockouts 2026-12-20: the saved Hyjal Summit lockout lists the encounter under this name"
+2981,Sylvestris and Stormwraith,Sylvestris Dusksong,"maintainer's /dm probe lockouts 2026-12-20 (the encounter has two creatures; the BigWigs module is named the same way)"
+2981,Priestess of the Eclipse,Anara Chillwind,"maintainer's /dm probe lockouts 2026-12-20: encounter name; PAIRING NOT CONFIRMED (matched through the ability lists: the BigWigs module PriestessOfTheEclipse carries Anara's spells)"
+2981,The Restoration of Ala'ro,Elder Minderel,"maintainer's /dm probe lockouts 2026-12-20: encounter name; PAIRING NOT CONFIRMED (matched through the ability lists: the BigWigs module Alaro carries Elder Minderel's spells)"

@@ -4,6 +4,15 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.14] - 2026-12-21
+
+### Added
+- **Loot reminder.** In Sunken Temple, Blackrock Depths and the other high level dungeons (recommended level 50 and up, no raids), a message tells you to loot a boss that has died and not been opened, so you do not leave the Tarnished Undermine Real behind. It shows 15 seconds after the kill, repeats a couple of times and goes away when you loot. Turn it off under Options > Runs and highscore > Loot ("Remind me to loot bosses"). `/dm lootreminder test` shows the message.
+- **Boss abilities for nine more dungeons:** The Hall of Thanes, Ruins of Lordaeron, Excavation Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold and The Shaper's Terrace. Basic melee mechanics (cleave, strike, enrage) are not listed, only the abilities you play around. A few bosses still have no list.
+
+### Fixed
+- **Hyjal Summit showed killed bosses as not killed** (Bandalar, Sylvestris Dusksong and others). The game names some encounters differently from the bosses, and the saved raid lockout and your kills are now matched through those names. The same fix covers renamed bosses in the dungeons (Magmatus, The Baron, Overlord Mugg ...).
+
 ## [0.4.13] - 2026-12-17
 
 ### Added

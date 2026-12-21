@@ -1,19 +1,19 @@
 instanceMapID,boss,name,spellID,confidence,note
 3052,Ravus and Darlissa,Moonfire,8924,sure,"Wowhead says Rank 2 (updated, values changed): the classic rank-2 Moonfire"
 3052,Ravus and Darlissa,Frost Trap,13810,probable,"Wowhead says renamed: the classic spell 13810 was Frost Trap Aura and is now named Frost Trap (alternative 13809, the hunter spell)"
-2981,Sylvestris Dusksong,Elune's Grace,1272794,sure,"matched by the description the maintainer pasted from Wowhead: 'Elune blesses Sylvestris' (the other id is the Stormwraith's)"
+2981,Sylvestris Dusksong,Elune's Grace,1272794,sure,matched by the description the maintainer pasted from Wowhead: 'Elune blesses Sylvestris' (the other id is the Stormwraith's)
 2981,Time-Lost Battalion,Phasic Rend,1291146,sure,"matched by the description the maintainer pasted: 'slashes through the target's phase, dealing Arcane damage and building unstable energy'"
-2981,Elder Minderel,Faerie Fire,1288561,sure,"matched by the description the maintainer pasted: 'armor and resistances ... for 25 sec'"
-2981,Council of Thorns,Berserk,1289125,sure,"matched by the description the maintainer pasted: 'until canceled' (the other id lasts 5 min)"
-2981,The Wild King,Chain Lightning,1270201,sure,"matched by the description the maintainer pasted: 'arcs to another nearby enemy' (the other id is Elder Tangleclaw's bolt)"
-3052,Del'lynar Songwood,Inexorable Advance,1296945,probable,"two spells with the same text (icons differ); the first of them"
+2981,Elder Minderel,Faerie Fire,1288561,sure,matched by the description the maintainer pasted: 'armor and resistances ... for 25 sec'
+2981,Council of Thorns,Berserk,1289125,sure,matched by the description the maintainer pasted: 'until canceled' (the other id lasts 5 min)
+2981,The Wild King,Chain Lightning,1270201,sure,matched by the description the maintainer pasted: 'arcs to another nearby enemy' (the other id is Elder Tangleclaw's bolt)
+3052,Del'lynar Songwood,Inexorable Advance,1296945,probable,two spells with the same text (icons differ); the first of them
 3052,Ravus and Darlissa,Love Crazed,1309016,probable,"the icon matches the screenshot (orange spiral); 1309016 (+50% attack speed, +318 damage) looks boss-tuned, 1328906 (+18%, +18) does not; the cluster id 1292383 has another icon"
-2981,Bandalar,Summon Player,,ignore,"maintainer 2026-12-17: ignore it (an existing spell with many old candidates)"
+2981,Bandalar,Summon Player,,ignore,maintainer 2026-12-17: ignore it (an existing spell with many old candidates)
 2981,Time-Lost Battalion,Summon Troops,1294944,sure,"maintainer 2026-12-17: keep one; the three candidates have no text or cast time, the lowest id"
 2981,Ancient of Decay,Mycosis,1258747,probable,"a disease damage-over-time spell with no in-game description (maintainer 2026-12-17: nothing is added by hand); 1258747 is the ability the BigWigs_Forever module times, 1258971 is the debuff"
-2981,Sylvestris Dusksong,Everlasting Bond,,ignore,"maintainer 2026-12-17: ignore it"
-3052,Umbrinoth,Mark of Chaos,1295767,sure,"maintainer 2026-12-17: the id of the spell he points to (icy-veins.com/wow-forever/spells/1295767)"
-3052,Well of Sorrow,Berserk,1335469,sure,"maintainer 2026-12-17: 'for 5 min' is the right one"
+2981,Sylvestris Dusksong,Everlasting Bond,,ignore,maintainer 2026-12-17: ignore it
+3052,Umbrinoth,Mark of Chaos,1295767,sure,maintainer 2026-12-17: the id of the spell he points to (icy-veins.com/wow-forever/spells/1295767)
+3052,Well of Sorrow,Berserk,1335469,sure,maintainer 2026-12-17: 'for 5 min' is the right one
 249,Onyxia,Bellowing Roar,22686,sure,"the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)"
 249,Onyxia,Breath,1297517,sure,"the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)"
 249,Onyxia,Engulfing Flames,1297589,sure,"the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)"
@@ -22,3 +22,42 @@ instanceMapID,boss,name,spellID,confidence,note
 249,Onyxia,Heated Ground,22191,sure,"the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)"
 249,Onyxia,Wing Buffet,18500,sure,"the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)"
 249,Onyxia,Tail Sweep,15847,sure,"the spell id the maintainer found for Onyxia, 2026-12-17 (checked in the client table: same name)"
+2999,The Baron,Cleave,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+2970,Var'Taka,Cleave,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+3039,Twilight Commander Zarmok,Strike,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+3039,War Handler Ashka,Strike,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+2998,Shadetooth,Enrage,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+3039,Twilight Commander Zarmok,Enrage,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+3001,Izha'Rel and Tor'Rel,Berserk,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+3065,Durgen Dirgehammer,Rend,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+2959,Atrexis the Grave Knight,Disarm,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+2974,Withermaw,Maul,,ignore,"maintainer 2026-12-20: a basic melee mechanic (cleave, strike, enrage ...), not a boss ability"
+3065,Magmatus,Combustion,1293228,sure,maintainer 2026-12-20: id looked up on Wowhead
+2999,The Abandoned,Life Drain,1266011,sure,maintainer 2026-12-20: id looked up on Wowhead
+2999,Rath'mael,Flamestrike,18399,sure,maintainer 2026-12-20: id looked up on Wowhead
+2998,Saltspine,Dust Storm,1316382,sure,maintainer 2026-12-20: id looked up on Wowhead
+2998,Saltspine,Tendon Rip,3604,sure,maintainer 2026-12-20: id looked up on Wowhead
+2998,Relic Guardian,Thunder Clap,8078,sure,maintainer 2026-12-20: id looked up on Wowhead
+2959,Lyn the Ignored,Shadow Bolt Volley,17228,sure,maintainer 2026-12-20: id looked up on Wowhead
+2959,Fel Ancient,Fel Timbers,1240694,sure,maintainer 2026-12-20: id looked up on Wowhead
+2959,Fel Ancient,Entangle,1240688,sure,maintainer 2026-12-20: id looked up on Wowhead
+2959,Shade of the Archmage,Arcane Bolt,1241506,sure,maintainer 2026-12-20: id looked up on Wowhead
+2959,Shade of the Archmage,Arcane Explosion,1304398,sure,maintainer 2026-12-20: id looked up on Wowhead
+2970,Primeval Elemental,Freeze Water,1290983,sure,maintainer 2026-12-20: id looked up on Wowhead
+2970,Primeval Elemental,Waterbolt,1290978,sure,maintainer 2026-12-20: id looked up on Wowhead
+2970,Deathless Marrow,Bloodbolts,1283034,sure,maintainer 2026-12-20: id looked up on Wowhead
+2970,Deathless Marrow,Poisoned Blood,1283027,sure,maintainer 2026-12-20: id looked up on Wowhead
+2970,Min'loth the Serpent,Deluge,1283239,sure,maintainer 2026-12-20: id looked up on Wowhead
+2970,Gill,Throw Dynamite,1291692,sure,maintainer 2026-12-20: id looked up on Wowhead
+3039,Bossman Toof,Mortal Strike,16856,sure,maintainer 2026-12-20: id looked up on Wowhead
+3039,Bossman Toof,Thunder Clap,15548,sure,maintainer 2026-12-20: id looked up on Wowhead
+2994,The Questioner,Drain Life,17620,sure,maintainer 2026-12-20: id looked up on Wowhead
+2994,Tidemistress Ca'zass,Blizzard,1271375,sure,maintainer 2026-12-20: id looked up on Wowhead
+2974,Elder Shaman Bloodmane,Chain Lightning,1245324,sure,maintainer 2026-12-20: id looked up on Wowhead
+2974,Unbound Spirit,Devour,1247169,sure,maintainer 2026-12-20: id looked up on Wowhead
+2974,Varrox Bleakhoof,Fear,1247087,sure,maintainer 2026-12-20: id looked up on Wowhead
+2974,Varrox Bleakhoof,Nightmare Detonation,1246362,sure,maintainer 2026-12-20: id looked up on Wowhead
+3001,Izha'Rel and Tor'Rel,Chilled,6136,sure,maintainer 2026-12-20: id looked up on Wowhead
+2974,Bonesnout the Unbroken,Stomp,,ignore,"maintainer 2026-12-20: could not find it on Wowhead; dropped"
+2974,Impaan the Imprisoner,Imps!!,1243312,sure,maintainer 2026-12-20 (Wowhead): id looked up on Wowhead
+2974,Impaan the Imprisoner,Shadowbolt,1243081,sure,"maintainer 2026-12-20 (Wowhead): id looked up on Wowhead; one of several variations, the only one with cast time and damage"
