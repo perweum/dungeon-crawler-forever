@@ -352,6 +352,8 @@ local function onDeathMessage(event, msg)
     for _, b in ipairs(ns.GetBosses(id)) do
         if not b.trash and lower:find(b.name:lower(), 1, true) then
             ns.MarkKilled(b.id, b.name)
+            -- (this path catches the bosses the game gives no ENCOUNTER_END for: the loot reminder needs it too)
+            if ns.LootReminderKill then pcall(ns.LootReminderKill, b.name) end
         end
     end
 end

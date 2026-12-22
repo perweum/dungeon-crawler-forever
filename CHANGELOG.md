@@ -4,6 +4,12 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+### Changed
+- **Loot reminder is quicker and silent.** It now shows 5 seconds after the kill, as soon as the fight is over (it waits while you are still in combat), and no longer plays a sound.
+
+### Fixed
+- **Loot reminder did not show for some bosses** (the ones the game gives no encounter end for). It now follows every boss kill the addon notices.
+
 ## [0.4.14] - 2026-12-21
 
 ### Added

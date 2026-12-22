@@ -1,11 +1,11 @@
--- Loot reminder (D-105): after a boss falls in a high level dungeon (Blackrock Depths and up, no raids) a message reminds you to loot it, because the
+-- Loot reminder (D-105): after a boss falls in a high level dungeon (Blackrock Depths and up, no raids) a message (no sound) reminds you to loot it, because the
 -- Tarnished Undermine Real is only given when you open the corpse. Nothing here reads combat data: the kill comes from Core.lua (ENCOUNTER_END), "looted" from
 -- LOOT_OPENED or a rise of the currency. Every game call is guarded; values may be secret (issecretvalue) and are never compared then.
 -- Unverified in game (OQ-052): which loot/currency signals Forever really gives. /dm probe loot and /dm probe currency find out.
 local _, ns = ...
 
 local MIN_LEVEL = 50          -- recMin of Sunken Temple (known to drop the Real); Blackrock Depths is 54. The lowest dungeon that counts
-local FIRST_DELAY = 15        -- seconds after the kill before the first reminder (time to loot by yourself)
+local FIRST_DELAY = 5         -- seconds after the kill before the first reminder (and only once combat is over)
 local REPEAT_EVERY = 40       -- seconds between reminders
 local MAX_REMINDERS = 3
 local REAL_NAME = "Tarnished Undermine Real" -- the currency is found by name: its id is not known (OQ-052)
@@ -39,7 +39,6 @@ local function showBanner(boss)
     b.text:SetText(format("|cffffd100Loot %s|r  -  Tarnished Undermine Real", boss or "the boss"))
     b:SetAlpha(1)
     b:Show()
-    if _G.SOUNDKIT and SOUNDKIT.RAID_WARNING then pcall(PlaySound, SOUNDKIT.RAID_WARNING) end
     local mine = token
     C_Timer.After(8, function() if token == mine and frame then frame:Hide() end end)
 end
@@ -50,8 +49,14 @@ local function clear()
     hideBanner()
 end
 
-local function remind(mine)
+local remind
+function remind(mine)
     if not pending or pending.token ~= mine or not DungeonMapDB or DungeonMapDB.lootReminder == false then return end
+    -- still fighting (the rest of the pack, an add): wait for the fight to end, the message would only be in the way
+    if InCombatLockdown and InCombatLockdown() then
+        C_Timer.After(1, function() remind(mine) end)
+        return
+    end
     pending.count = pending.count + 1
     showBanner(pending.boss)
     if pending.count < MAX_REMINDERS then
@@ -93,6 +98,8 @@ function ns.LootReminderKill(bossName)
     if not DungeonMapDB then return end
     updateScope()
     if not scope then return end
+    -- the kill can be reported twice (ENCOUNTER_END and the death message in the combat text): the second report must not start a new reminder
+    if lastKill and lastKill.boss == bossName and lastKill.instance == scope and GetTime() - lastKill.at < 90 then return end
     rec("kill: " .. show(bossName))
     lastKill = { boss = bossName, at = GetTime(), instance = scope }
     if DungeonMapDB.lootReminder == false then return end
@@ -155,6 +162,14 @@ f:SetScript("OnEvent", function(_, event, ...)
     if event == "PLAYER_ENTERING_WORLD" then
         clear() -- a new zone, a reload or leaving the dungeon: nothing to remind of
         updateScope()
+        if not scope and IsInInstance() then
+            -- say in the log why a dungeon does not count (name, id, recommended level), so "no reminder" can be traced
+            local name, _, _, _, _, _, _, iid = GetInstanceInfo()
+            local d = type(iid) == "number" and ns.Dungeons and ns.Dungeons[iid]
+            scopeName = name
+            rec(format("entered, not counted: id=%s known=%s raid=%s recMin=%s", show(iid), tostring(d and true or false), tostring(d and d.raid), tostring(d and d.recMin)))
+            scopeName = nil
+        end
         if scope then
             rec("entered")
             if not scanned and ns.ProbeCurrency then
