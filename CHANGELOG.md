@@ -4,6 +4,8 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.4.15] - 2026-12-22
+
 ### Changed
 - **Loot reminder is quicker and silent.** It now shows 5 seconds after the kill, as soon as the fight is over (it waits while you are still in combat), and no longer plays a sound.
 
