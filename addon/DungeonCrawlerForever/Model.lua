@@ -194,7 +194,73 @@ local function tileSwap(instanceID, list)
     return out
 end
 
+-- Second map style (D-108): a dungeon with a painted map can also have a stitched map made from the game's own minimap tiles (Data/ArtStitched.lua).
+-- DungeonMapDB.mapStyle = "painted" (default) or "stitched". Boss positions are kept per style: the painted ones as always, the stitched ones in
+-- DungeonMapDB.manualAlt / ns.BossesStitched; where none is recorded yet the painted position is carried over (approximate, see paintedToStitched).
+local styleIgnored = false
+-- The floors of the second style: Data/ArtStitched.lua, or for the new Forever dungeons (which have a community painted map AND a map made from the game's
+-- own tiles, Data/ArtForever.lua) those tile floors. nil where there is only one style. A dungeon whose painted list already holds a tile floor (Blackmaw Hold,
+-- the Shaper's Terrace: art_tile_first.csv) keeps its mixed list.
+function ns.StitchedFloors(instanceID)
+    if ns.ArtStitched and ns.ArtStitched[instanceID] then return ns.ArtStitched[instanceID] end
+    local painted = (ns.ArtCustom and ns.ArtCustom[instanceID]) or ns.ArtData[instanceID]
+    local tiles = ns.ArtForever and ns.ArtForever[instanceID]
+    if not (painted and tiles) then return nil end
+    for _, p in ipairs(painted) do
+        for _, t in ipairs(tiles) do if p.uiMapID == t.uiMapID then return nil end end
+    end
+    for _, t in ipairs(tiles) do t.stitched = true end -- (positions recorded on them go to the stitched set)
+    return tiles
+end
+function ns.HasStitched(instanceID)
+    return ns.StitchedFloors(instanceID) ~= nil
+end
+function ns.StitchedActive(instanceID)
+    return not styleIgnored and DungeonMapDB ~= nil and DungeonMapDB.mapStyle == "stitched" and ns.HasStitched(instanceID)
+end
+function ns.SetMapStyle(style)
+    DungeonMapDB.mapStyle = (style == "stitched") and "stitched" or "painted"
+    if ns.RefreshMap then ns.RefreshMap() end
+end
+
+-- the painted floor a stitched floor is made from
+local function paintedFloorOf(instanceID, id)
+    for _, src in ipairs({ ns.ArtCustom and ns.ArtCustom[instanceID] or {}, ns.ArtData[instanceID] or {} }) do
+        for _, fl in ipairs(src) do
+            if fl.uiMapID == id then return fl end
+        end
+    end
+end
+
+ns.PaintedFloorOf = paintedFloorOf
+
+-- A point of a painted floor (x, y fractions of its picture) on the stitched floor `sf` (fractions of that picture), or nil. The painted floor's bounds give the
+-- world position; the stitched picture is the building's own frame, turned by the placement heading `phi` against the north-up painted map (Razorfen Kraul:
+-- docs/RESEARCH.md). A painted map is stylised, so this is approximate by nature: the maintainer re-places what is off (D-108).
+function ns.PaintedToStitched(sf, pf, x, y)
+    local b, f = pf and pf.bounds, sf and sf.from
+    if not (b and f and x and y) then return nil end
+    local wx = b[3] - y * (b[3] - b[1])
+    local wy = b[4] - x * (b[4] - b[2])
+    local pr, pd = -(wy - f.oy), -(wx - f.ox) -- yards right / down of the placement, picture north-up
+    local phi = math.rad(f.phi)
+    local c, s = math.cos(phi), math.sin(phi)
+    local fx = (f.x0 + c * pr + s * pd) / sf.w
+    local fy = (f.y0 - s * pr + c * pd) / sf.h
+    if fx < -0.04 or fx > 1.04 or fy < -0.04 or fy > 1.04 then return nil end -- a little outside is the stylised map's error: pinned to the edge
+    return math.min(1, math.max(0, fx)), math.min(1, math.max(0, fy))
+end
+
 function ns.GetArtFloors(instanceID, wing)
+    if ns.StitchedActive(instanceID) then
+        local all = ns.StitchedFloors(instanceID)
+        if wing and all[1] and all[1].wing then -- floors that belong to wings (Scarlet Monastery): a wing shows its own
+            local mine = {}
+            for _, fl in ipairs(all) do if fl.wing == wing then mine[#mine + 1] = fl end end
+            if #mine > 0 then return mine end
+        end
+        return all
+    end
     local all = (ns.ArtCustom and ns.ArtCustom[instanceID]) or ns.ArtData[instanceID] or (ns.ArtForever and ns.ArtForever[instanceID])
     all = tileSwap(instanceID, all)
     local w = wing and ns.WingInfo(instanceID, wing)
@@ -224,7 +290,7 @@ end
 -- Preference: exact match, else the normal list (0+1), else the lowest id present.
 local NORMAL = { [0] = true, [1] = true }
 
-function ns.GetBosses(instanceID, difficultyID, wing)
+local function baseBosses(instanceID, difficultyID, wing)
     local d = ns.Dungeons[instanceID]
     if not d then return {} end
     local present = {}
@@ -288,6 +354,37 @@ function ns.GetBosses(instanceID, difficultyID, wing)
             end
         end
         return mine
+    end
+    return out
+end
+
+-- Boss list with the positions of the map style in use: the stitched floor takes the positions recorded on it (this session's DungeonMapDB.manualAlt, then the
+-- shipped ns.BossesStitched), else the painted position carried over and flagged approximate (the tooltip says so).
+function ns.GetBosses(instanceID, difficultyID, wing)
+    local list = baseBosses(instanceID, difficultyID, wing)
+    if not ns.StitchedActive(instanceID) then return list end
+    local sfs = ns.StitchedFloors(instanceID)
+    local sf = sfs[1]
+    local onStitched = {}
+    for _, f in ipairs(sfs) do onStitched[f.uiMapID] = true end
+    local mine = DungeonMapDB.manualAlt and DungeonMapDB.manualAlt[instanceID]
+    local shipped = ns.BossesStitched and ns.BossesStitched[instanceID]
+    local out = {}
+    for i, b in ipairs(list) do
+        local c = {}
+        for k, v in pairs(b) do c[k] = v end
+        local r = (mine and mine[b.name]) or (shipped and shipped[b.name])
+        if r then
+            c.floor, c.x, c.y, c.recorded, c.approx = r.floor, r.x, r.y, true, nil
+        elseif b.x and onStitched[tonumber(b.floor)] then
+            c.recorded = true -- (recorded on a tile floor as the dungeon's own position: it stays)
+        elseif b.x and sf.from and paintedFloorOf(instanceID, tonumber(b.floor)) then -- a position on any painted floor of the dungeon (all share the world frame)
+            local fx, fy = ns.PaintedToStitched(sf, paintedFloorOf(instanceID, tonumber(b.floor)), b.x, b.y)
+            c.floor, c.x, c.y, c.recorded, c.approx = sf.uiMapID, fx, fy, nil, fx ~= nil or nil
+        else
+            c.floor, c.x, c.y, c.recorded = nil, nil, nil, nil
+        end
+        out[i] = c
     end
     return out
 end
@@ -556,7 +653,7 @@ function ns.HasQuestMarkers(instanceID)
     return any(ns.Markers and ns.Markers[instanceID]) or any(DungeonMapDB and DungeonMapDB.markers and DungeonMapDB.markers[instanceID]) or false
 end
 
-function ns.GetMarkers(instanceID, floorUiMapID)
+local function baseMarkers(instanceID, floorUiMapID)
     local out = {}
     local gen = ns.Markers and ns.Markers[instanceID] and ns.Markers[instanceID][floorUiMapID]
     local db = DungeonMapDB and DungeonMapDB.markers and DungeonMapDB.markers[instanceID] and DungeonMapDB.markers[instanceID][floorUiMapID]
@@ -582,6 +679,103 @@ function ns.GetMarkers(instanceID, floorUiMapID)
     return out
 end
 
+-- Markers of a stitched floor: the ones recorded on it; while there are none, the painted floor's markers carried over (read only, approximate).
+-- Where a point of a painted floor (x, y fractions) lies on the stitched floor `sf`, as a function (nil when there is no way to tell):
+--   * the painted floor has a world frame and the stitched one a placement: the exact transform (PaintedToStitched);
+--   * else, with at least three bosses that have a position on both maps: a least-squares affine fit through them (community art has no world frame);
+--   * else (first painted floor only) the same fractions: a starting point the maintainer moves, flagged approximate.
+local function solve3(rows, ys)
+    local m = {}
+    for i = 1, 3 do
+        m[i] = {}
+        for j = 1, 3 do local t = 0; for _, r in ipairs(rows) do t = t + r[i] * r[j] end; m[i][j] = t end
+        local t = 0; for k, r in ipairs(rows) do t = t + r[i] * ys[k] end; m[i][4] = t
+    end
+    for i = 1, 3 do
+        local piv = i
+        for k = i + 1, 3 do if math.abs(m[k][i]) > math.abs(m[piv][i]) then piv = k end end
+        m[i], m[piv] = m[piv], m[i]
+        if math.abs(m[i][i]) < 1e-9 then return nil end
+        for k = i + 1, 3 do
+            local f = m[k][i] / m[i][i]
+            for j = i, 4 do m[k][j] = m[k][j] - f * m[i][j] end
+        end
+    end
+    local x = {}
+    for i = 3, 1, -1 do
+        local t = m[i][4]
+        for j = i + 1, 3 do t = t - m[i][j] * x[j] end
+        x[i] = t / m[i][i]
+    end
+    return x
+end
+local function stitchedMapper(instanceID, sf, pf, first)
+    if pf.bounds and sf.from then return function(x, y) return ns.PaintedToStitched(sf, pf, x, y) end end
+    local rows, xs, ys = {}, {}, {}
+    local mine = DungeonMapDB and DungeonMapDB.manualAlt and DungeonMapDB.manualAlt[instanceID]
+    local shipped = ns.BossesStitched and ns.BossesStitched[instanceID]
+    for _, b in ipairs(baseBosses(instanceID, nil, nil)) do
+        local r = (mine and mine[b.name]) or (shipped and shipped[b.name])
+        if r and r.floor == sf.uiMapID and b.x and tonumber(b.floor) == pf.uiMapID then
+            rows[#rows + 1] = { b.x, b.y, 1 }; xs[#xs + 1] = r.x; ys[#ys + 1] = r.y
+        end
+    end
+    if #rows >= 3 then
+        local ax, ay = solve3(rows, xs), solve3(rows, ys)
+        if ax and ay then
+            return function(x, y)
+                local fx, fy = ax[1] * x + ax[2] * y + ax[3], ay[1] * x + ay[2] * y + ay[3]
+                if fx < -0.05 or fx > 1.05 or fy < -0.05 or fy > 1.05 then return nil end
+                return math.min(1, math.max(0, fx)), math.min(1, math.max(0, fy))
+            end
+        end
+    end
+    if first then return function(x, y) return x, y end end
+end
+
+function ns.GetMarkers(instanceID, floorUiMapID)
+    local out = baseMarkers(instanceID, floorUiMapID)
+    local sf = ns.StitchedActive(instanceID) and ns.StitchedFloors(instanceID)[1]
+    local adopted = DungeonMapDB and DungeonMapDB.markersAdopted and DungeonMapDB.markersAdopted[instanceID] and DungeonMapDB.markersAdopted[instanceID][floorUiMapID]
+    if not sf or sf.uiMapID ~= floorUiMapID or adopted then return out end
+    if #out > 0 and sf.from then return out end -- (a floor with a world frame that has markers of its own keeps just those, as before)
+    local carried, firstPainted = {}, true
+    local have = {}
+    for _, m in ipairs(out) do have[m.kind .. "/" .. tostring(m.quest)] = true end
+    for _, src in ipairs({ ns.ArtCustom and ns.ArtCustom[instanceID] or {}, ns.ArtData[instanceID] or {} }) do
+        for _, pf in ipairs(src) do
+            local map = stitchedMapper(instanceID, sf, pf, firstPainted)
+            firstPainted = false
+            if map then
+                for _, m in ipairs(baseMarkers(instanceID, pf.uiMapID)) do
+                    local fx, fy = map(m.x, m.y)
+                    if fx and not (m.kind == "entrance" and have["entrance/nil"]) then
+                        local c = {}
+                        for k, v in pairs(m) do c[k] = v end
+                        c.x, c.y, c.floor, c.db, c.idx, c.approx = fx, fy, sf.uiMapID, nil, nil, true
+                        carried[#carried + 1] = c
+                    end
+                end
+            end
+        end
+    end
+    if ns.editing and #carried > 0 then
+        -- in edit mode the carried-over markers become the floor's own recorded markers: they can be moved and removed like any other (otherwise a door the painted map
+        -- has, and the stitched map does not need, stayed on it for good); from then on the floor keeps its own set
+        DungeonMapDB.markers = DungeonMapDB.markers or {}
+        DungeonMapDB.markers[instanceID] = DungeonMapDB.markers[instanceID] or {}
+        local list = DungeonMapDB.markers[instanceID][floorUiMapID] or {}
+        DungeonMapDB.markers[instanceID][floorUiMapID] = list
+        for _, c in ipairs(carried) do list[#list + 1] = { kind = c.kind, x = c.x, y = c.y, boss = c.boss, label = c.label, quest = c.quest } end
+        DungeonMapDB.markersAdopted = DungeonMapDB.markersAdopted or {}
+        DungeonMapDB.markersAdopted[instanceID] = DungeonMapDB.markersAdopted[instanceID] or {}
+        DungeonMapDB.markersAdopted[instanceID][floorUiMapID] = true
+        return baseMarkers(instanceID, floorUiMapID)
+    end
+    for _, c in ipairs(carried) do out[#out + 1] = c end
+    return out
+end
+
 -- Floor links: two markers (any icon) on different floors that lead to each other. Shipped in Data/Markers.lua (ns.MarkerLinks),
 -- plus links recorded in game (DungeonMapDB.markerLinks) and removals (DungeonMapDB.linkRemovals) until the next import.
 local LINK_TOL = 0.006
@@ -597,11 +791,12 @@ end
 -- the floors of an instance that the addon shows (all wings): links on other floors (a dungeon that now has an overview map) do not count
 local function shownFloorSet(instanceID)
     local set = {}
-    noTileSwap = true -- the floors that count are the community ones, whatever the check tool shows
+    noTileSwap, styleIgnored = true, true -- the floors that count are the community ones, whatever the check tool shows
     for _, w in ipairs(ns.GetWings(instanceID) or { { wing = nil } }) do
         for _, fl in ipairs(ns.GetFloors(instanceID, w.wing) or {}) do set[fl.uiMapID] = true end
     end
-    noTileSwap = false
+    noTileSwap, styleIgnored = false, false
+    for _, fl in ipairs(ns.StitchedFloors(instanceID) or {}) do set[fl.uiMapID] = true end -- both styles' floors count
     return set
 end
 
@@ -645,7 +840,7 @@ end
 
 -- Letters for the links of an instance: A for the first link made, B for the next ... (the order they were recorded in; shipped links first, in
 -- the order of data/manual/marker_links.csv, then the ones recorded in game). Both ends of a link carry the same letter.
--- Each wing counts on its own (Upper Blackrock Spire starts at A again). Returns a list of { letter, link }.
+-- Each wing counts on its own (Upper Blackrock Spire starts at A again), and so does each map style (the stitched map starts at A). Returns a list of { letter, link }.
 -- the spots of the flight paths of an instance (shipped and recorded); empty when it has none
 local function flightSpots(instanceID)
     local spots = {}
@@ -673,10 +868,12 @@ function ns.LinkLetters(instanceID)
     for _, w in ipairs(ns.GetWings(instanceID) or { { wing = nil } }) do
         for _, fl in ipairs(ns.GetFloors(instanceID, w.wing) or {}) do wingOf[fl.uiMapID] = w.wing or 0 end
     end
+    local stitchedFloor = {} -- the links on a stitched map count on their own: they start at A again, and the letters of the painted map's links stay as they were
+    for _, fl in ipairs(ns.StitchedFloors(instanceID) or {}) do stitchedFloor[fl.uiMapID] = true end
     local count, list = {}, {}
     for _, l in ipairs(ns.GetLinks(instanceID)) do
         if not (#spots > 0 and isFlight(l)) then
-            local key = wingOf[l.fa] or 0
+            local key = (wingOf[l.fa] or 0) .. (stitchedFloor[l.fa] and "s" or "")
             count[key] = (count[key] or 0) + 1
             list[#list + 1] = { link = l, letter = string.char(65 + (count[key] - 1) % 26) }
         end
@@ -689,5 +886,83 @@ function ns.LinkLetter(instanceID, floor, x, y)
     for _, e in ipairs(ns.LinkLetters(instanceID)) do
         local l = e.link
         if near(l.fa, l.xa, l.ya, floor, x, y) or near(l.fb, l.xb, l.yb, floor, x, y) then return e.letter end
+    end
+end
+
+
+-- A stitched floor's picture was cropped to its dungeon (tools/gen_forever_art.py `cropYd`): positions recorded on the older, larger picture are fractions of that one,
+-- so they are converted once, in the saved variables: x' = (x * W - x0) / w, y' = (y * H - y0) / h. FRAME_FIXES[floorUiMapID] = { instance, W, H, x0, y0, w, h }.
+local FRAME_FIXES = {
+    [900331] = { 33, 323.6, 342.0, -19.05, -16.55, 348.4, 364.0 }, -- Shadowfang Keep: first the empty courtyard rectangle went, then four floors with Odo's room moved (2026-12-26)
+    [903291] = { 329, 963.5, 879.7, -23.0, 0, 986.5, 904.0 }, -- Stratholme: the picture grew by the rendered streets (the city moved 23 yd right) (2026-12-26)
+    [900361] = { 36, 348.1, 371.8, -117.4, -426.2, 940, 900 }, -- Deadmines: the mine-only picture -> the picture with the lagoon terrain (same scale, the mine moved by (117.4, 426.2) yd) (2026-12-25)
+    [929991] = { 2999, 1600, 1600, 540, 740, 560, 640 }, -- Ruins of Lordaeron: the 3x3 tiles -> the walled city (2026-12-25)
+}
+function ns.MigrateFrames()
+    local db = DungeonMapDB
+    if not db then return end
+    db.frameFixed = db.frameFixed or {}
+    -- Stratholme was converted once to an in-between picture (streets drawn over the whole building, 1114.5 x 1032): those saves go on to the final one
+    if db.frameFixed[903291] and not db.frameFixed["903291v2"] then
+        local W, H, x0, y0, w, h = 1114.5, 1032.0, 128.0, 0, 986.5, 904.0
+        local fid = 903291
+        local function fx(x) return (x * W - x0) / w end
+        local function fy(y) return (y * H - y0) / h end
+        local inst = 329
+        for _, r in pairs(db.manualAlt and db.manualAlt[inst] or {}) do if r.floor == fid then r.x, r.y = fx(r.x), fy(r.y) end end
+        for _, m in ipairs(db.markers and db.markers[inst] and db.markers[inst][fid] or {}) do m.x, m.y = fx(m.x), fy(m.y) end
+        for _, list in pairs(db.routes and db.routes[inst] or {}) do for _, p in ipairs(list) do if p.f == fid then p.x, p.y = fx(p.x), fy(p.y) end end end
+        for _, arr in pairs(db.routesNamed and db.routesNamed[inst] or {}) do
+            for _, e in ipairs(arr) do for _, p in ipairs(e.pts or {}) do if p.f == fid then p.x, p.y = fx(p.x), fy(p.y) end end end
+        end
+        for _, l in ipairs(db.markerLinks and db.markerLinks[inst] or {}) do
+            if l.fa == fid then l.xa, l.ya = fx(l.xa), fy(l.ya) end
+            if l.fb == fid then l.xb, l.yb = fx(l.xb), fy(l.yb) end
+        end
+        db.frameFixed["903291v2"] = true
+    elseif not db.frameFixed[903291] then
+        db.frameFixed["903291v2"] = true -- (the normal conversion below goes straight to the final picture)
+    end
+    -- Shadowfang Keep: saves already converted to the in-between picture (323.6 x 280) go on to the four-floor one
+    if db.frameFixed[900331] and not db.frameFixed["900331v2"] then
+        local fid, inst, W, H, x0, y0, w, h = 900331, 33, 323.6, 280.0, -19.05, -16.55, 348.4, 364.0
+        local function fx(x) return (x * W - x0) / w end
+        local function fy(y) return (y * H - y0) / h end
+        for _, r in pairs(db.manualAlt and db.manualAlt[inst] or {}) do if r.floor == fid then r.x, r.y = fx(r.x), fy(r.y) end end
+        for _, m in ipairs(db.markers and db.markers[inst] and db.markers[inst][fid] or {}) do m.x, m.y = fx(m.x), fy(m.y) end
+        for _, list in pairs(db.routes and db.routes[inst] or {}) do for _, p in ipairs(list) do if p.f == fid then p.x, p.y = fx(p.x), fy(p.y) end end end
+        for _, arr in pairs(db.routesNamed and db.routesNamed[inst] or {}) do
+            for _, e in ipairs(arr) do for _, p in ipairs(e.pts or {}) do if p.f == fid then p.x, p.y = fx(p.x), fy(p.y) end end end
+        end
+        for _, l in ipairs(db.markerLinks and db.markerLinks[inst] or {}) do
+            if l.fa == fid then l.xa, l.ya = fx(l.xa), fy(l.ya) end
+            if l.fb == fid then l.xb, l.yb = fx(l.xb), fy(l.yb) end
+        end
+        db.frameFixed["900331v2"] = true
+    elseif not db.frameFixed[900331] then
+        db.frameFixed["900331v2"] = true
+    end
+    for fid, f in pairs(FRAME_FIXES) do
+        if not db.frameFixed[fid] then
+            local inst, W, H, x0, y0, w, h = unpack(f)
+            local function fx(x) return (x * W - x0) / w end
+            local function fy(y) return (y * H - y0) / h end
+            local function pt(p, fk, xk, yk)
+                if p and p[fk] == fid and type(p[xk]) == "number" then p[xk], p[yk] = fx(p[xk]), fy(p[yk]) end
+            end
+            for _, r in pairs(db.manualAlt and db.manualAlt[inst] or {}) do pt(r, "floor", "x", "y") end
+            for _, list in pairs(db.markers and db.markers[inst] and db.markers[inst][fid] and { db.markers[inst][fid] } or {}) do
+                for _, m in ipairs(list) do m.x, m.y = fx(m.x), fy(m.y) end
+            end
+            for _, list in pairs(db.routes and db.routes[inst] or {}) do for _, p in ipairs(list) do pt(p, "f", "x", "y") end end
+            for _, arr in pairs(db.routesNamed and db.routesNamed[inst] or {}) do
+                for _, e in ipairs(arr) do for _, p in ipairs(e.pts or {}) do pt(p, "f", "x", "y") end end
+            end
+            for _, l in ipairs(db.markerLinks and db.markerLinks[inst] or {}) do
+                if l.fa == fid then l.xa, l.ya = fx(l.xa), fy(l.ya) end
+                if l.fb == fid then l.xb, l.yb = fx(l.xb), fy(l.yb) end
+            end
+            db.frameFixed[fid] = true
+        end
     end
 end

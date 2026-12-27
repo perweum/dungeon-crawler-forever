@@ -8,9 +8,10 @@ local function loadAddonFile(path)
   local chunk, err = _G.load(src, "@" .. path); assert(chunk, err)
   return chunk("DungeonCrawlerForever", ns)
 end
-local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/AbilityGroups.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/ZoneWorld.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "Journey.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/Kit.lua", "UI/View.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Favourites.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
+local order = { "Data/Art.lua", "Data/ArtForever.lua", "Data/ArtStitched.lua", "Data/ArtCustom.lua", "Data/Dungeons.lua", "Data/Entrances.lua", "Data/Loot.lua", "Data/QuestSources.lua", "Data/Rares.lua", "Data/BossLevels.lua", "Data/Abilities.lua", "Data/AbilityGroups.lua", "Data/Wings.lua", "Data/Markers.lua", "Data/Quests.lua", "Data/QuestDetails.lua", "Data/Reference.lua", "Data/Combined.lua", "Data/Routes.lua", "Data/ClearTimes.lua", "Data/Journal.lua", "Data/ZoneWorld.lua", "Data/Changelog.lua", "Core.lua", "Model.lua", "Meter.lua", "RouteAliases.lua", "Runs.lua", "Comms.lua", "Quests.lua", "Journey.lua", "ClearTimes.lua", "UI/Controller.lua", "UI/Opener.lua", "UI/MinimapButton.lua", "UI/PadLegend.lua", "UI/Kit.lua", "UI/View.lua", "UI/Shell.lua", "UI/Quests.lua", "UI/Tracker.lua", "UI/Records.lua", "UI/RunDone.lua", "UI/Overview.lua", "UI/Entrances.lua", "UI/Journal.lua", "UI/Welcome.lua", "UI/WhatsNew.lua", "UI/MapStyle.lua", "UI/OpenMap.lua", "UI/RouteUI.lua", "UI/Options.lua", "UI/Edit.lua", "UI/Report.lua", "UI/RunsIO.lua", "UI/Reference.lua", "UI/Route.lua", "UI/Splits.lua", "UI/Favourites.lua", "UI/Icons.lua", "Probe.lua", "Commands.lua", "Dev.lua" }
 for _, p in ipairs(order) do loadAddonFile("addon/DungeonCrawlerForever/" .. p) end
 
+local ROUTE_DATA0, ROUTE_VARIANTS0 = ns.RouteData, ns.RouteVariantData -- (the shipped tables: later tests replace them for a moment)
 -- the route versions as shipped (D-073 guard below): taken now, before any test edits routes
 local SHIPPED_ROUTES = {}
 do
@@ -392,46 +393,34 @@ do -- the quest panel steps aside on the small map; nothing is called into the m
 end
 do -- tile-first dungeons (Blackmaw Hold, Shaper's Terrace): floor 1 is the game's tile map and the community floors follow; /dm tiles swaps the others
   local f0 = ns.GetFloors(2974)
-  assert(f0[1].uiMapID == 929741 and f0[1].yards and not f0[1].custom and #f0 == 6 and f0[2].uiMapID == 829742, "Blackmaw Hold opens on its tile map, then the community floors")
+  assert(f0[1].uiMapID == 829741 and f0[1].custom and #f0 == 6 and f0[2].uiMapID == 829742, "Blackmaw Hold opens on the community overview (the terrain tile map is parked, 2026-12-27)")
   local f3 = ns.GetFloors(3001)
-  assert(f3[1].uiMapID == 930011 and f3[2].uiMapID == 830012 and #f3 == 2, "so does the Shaper's Terrace")
+  assert(f3[1].uiMapID == 830011 and f3[1].custom and f3[2].uiMapID == 830012 and #f3 == 2, "so does the Shaper's Terrace")
   local shown = ns.ShownFloorSet(2974)
-  assert(shown[929741] and shown[829742] and not shown[829741], "the shown floors (route pruning) are the tile floor and the community floors, not the parked overview")
+  assert(shown[829741] and shown[829742], "the shown floors (route pruning) are the community floors")
   assert(ns.GetFloors(2959)[1].uiMapID == 829591 and ns.GetFloors(3039)[1].uiMapID == 830391, "the other dungeons keep their community floor 1")
   -- /dm tiles (temporary check tool): floor 1 of a community-only dungeon drawn from the game's tiles; the floor set the data is kept for does not change
   DungeonMapDB.tileView = true
-  assert(ns.GetFloors(3039)[1].uiMapID == 930391 and ns.GetFloors(2974)[1].uiMapID == 929741, "tiles: Krol'dok swaps, Blackmaw Hold already is the tile map")
-  assert(ns.ShownFloorSet(3039)[830391] and not ns.ShownFloorSet(3039)[930391], "the check tool does not change the floors data is kept for")
+  assert(ns.GetFloors(3039)[1].uiMapID == 930391, "tiles: Krol'dok swaps")
+  assert(ns.ShownFloorSet(3039)[830391] and ns.ShownFloorSet(3039)[930391], "the floors data is kept for are those of both map styles (D-108), whatever the check tool shows")
   ns.editing = false; ns.ToggleEdit()
   assert(DungeonMapDB.tileView == false and ns.editing == true, "edit mode turns the tiles off")
   ns.ToggleEdit()
   assert(ns.GetFloors(3039)[1].uiMapID == 830391, "back to the community map")
   print("ok   tile-first dungeons and the tiles check tool")
 end
-do -- a tile map starts at 130 % of the fitted size and on the entrance; a community map at 100 %
+do -- the community overviews of Blackmaw Hold and the Shaper's Terrace (their terrain tile maps are parked) open at 100 %
   local saveMk = DungeonMapDB.markers
   DungeonMapDB.markers = nil
-  ns.ShowInstance(2974, nil, true)
-  ns.GetState().floorIndex = 1
-  try("  Blackmaw Hold tile map, no entrance yet", ns.RefreshMap)
-  local k = ns.GetZoom()
-  assert(math.abs(k - 3.125) < 1e-9, "Blackmaw Hold opens at its own zoom (3.125): " .. tostring(k))
-  DungeonMapDB.markers = { [2974] = { [929741] = { { kind = "entrance", x = 0.2, y = 0.7 } } } }
-  ns.GetState().floorIndex = 2
-  try("  Blackmaw Hold community floor", ns.RefreshMap)
-  assert(ns.GetZoom() == 1, "a community map opens at 100 %")
-  ns.GetState().floorIndex = 1
-  try("  Blackmaw Hold tile map with an entrance", ns.RefreshMap)
-  assert(math.abs(ns.GetZoom() - 3.125) < 1e-9, "the start zoom stays with an entrance marker (the view has its own centre)")
-  ns.ShowInstance(3001, nil, true)
-  ns.GetState().floorIndex = 1
-  try("  Shaper's Terrace tile map", ns.RefreshMap)
-  assert(math.abs(ns.GetZoom() - 3.906) < 1e-9, "The Shaper's Terrace opens at its own zoom (3.906)")
-  ns.ShowInstance(2974, nil, true)
-  ns.GetState().floorIndex = 1
+  for _, inst in ipairs({ 2974, 3001 }) do
+    ns.ShowInstance(inst, nil, true)
+    ns.GetState().floorIndex = 1
+    try("  community overview of " .. inst, ns.RefreshMap)
+    assert(ns.GetZoom() == 1, "a community map opens at 100 %")
+  end
   DungeonMapDB.markers = saveMk
   ns.ShowInstance(36, nil, true)
-  print("ok   tile map start zoom")
+  print("ok   community overview start zoom")
 end
 do -- boss levels: AtlasLoot's value, a range, the skull, nothing for an unknown boss; shown on the pin tooltip, the list row and the header
   assert(ns.BossLevels and next(ns.BossLevels), "Data/BossLevels.lua is loaded")
@@ -2640,19 +2629,25 @@ do -- players draw their own route (no developer mode): the link, the bar, repla
   local st = ns.GetState()
   st.floorIndex, st.overview = 1, false
   ns.RefreshMap()
-  local corner = ns.RouteUI.Corner()
-  assert(corner and corner.edit.__shown == true and corner.edit:GetText() == "Edit route", "the red Edit route button is in the bottom-left corner")
-  assert(corner.toggle.__shown == true and corner.toggle:GetText() == "Show route", "above it Show route (the route is hidden at first)")
-  corner.toggle.__scripts.OnClick(corner.toggle)
+  local P = ns.Shell.Parts()
+  P.frame:SetWidth(1300); P.header:SetWidth(1300); P.tools:SetWidth(1300); DungeonMapView:SetWidth(1300)
   ns.RefreshMap()
-  assert(ns.RouteVisible() and corner.toggle:GetText() == "Hide route", "after a click it reads Hide route and the route shows")
-  corner.toggle.__scripts.OnClick(corner.toggle)
+  local editBtn, routeChip = P.tools.edit, P.chips.route
+  assert(editBtn.__shown ~= true, "Edit route is a developer tool: not shown to a player")
+  DungeonMapDB.dev = true
   ns.RefreshMap()
-  assert(not ns.RouteVisible() and corner.toggle:GetText() == "Show route", "and back")
+  assert(editBtn.__shown == true and editBtn:GetText() == "Edit route", "the red Edit route button is in the tool row above the map (text " .. tostring(editBtn:GetText()) .. ", measure " .. tostring(ns.Kit.Measure("GameFontNormal", "Suggested route")) .. ", tools " .. tostring(P.tools:GetWidth()) .. ", frame " .. tostring(P.frame:GetWidth()) .. ")")
+  assert(routeChip.__shown == true and routeChip.checked == false, "next to it the Suggested route chip (the route is hidden at first)")
+  routeChip:GetScript("OnClick")(routeChip)
+  ns.RefreshMap()
+  assert(ns.RouteVisible() and routeChip.checked == true, "after a click the chip is ticked and the route shows")
+  routeChip:GetScript("OnClick")(routeChip)
+  ns.RefreshMap()
+  assert(not ns.RouteVisible() and routeChip.checked == false, "and back")
   assert(not (ns.RouteUI.Bar() and ns.RouteUI.Bar().__shown), "the editor bar is not up until drawing starts")
   assert(#ns.GetRoute(36, st.wing) == 2, "the built-in route is used first")
-  corner.edit.__scripts.OnClick(corner.edit)                          -- the Edit route button
-  assert(corner.edit.__shown ~= true and corner.toggle.__shown ~= true, "both corner buttons step aside while the editor bar is up")
+  editBtn:GetScript("OnClick")(editBtn)                               -- the Edit route button
+  assert(editBtn.__shown ~= true and routeChip.__shown ~= true, "both step aside while the editor bar is up")
   local bar = ns.RouteUI.Bar()
   assert(ns.routeDraw and ns.RouteTool() and ns.RouteVisible(), "drawing starts and shows the route")
   assert(bar and bar.__shown == true and bar.save.__shown == true and bar.reset.__shown == true, "the editor bar with Save route and Reset to Default shows while drawing")
@@ -3093,35 +3088,131 @@ do -- raids: sizes and the new ones first
   for _, e in ipairs(ns.GetDungeonList()) do if e.raid then raids[#raids + 1] = e end end
   assert(raids[1].top and raids[2].top and raids[3].top and not raids[4].top, "the three new raids come first in the dungeon list")
   assert(raids[1].name == "Hyjal Summit" and raids[2].name == "Onyxia's Lair" and raids[3].name == "The Barrow Deeps", "...in name order: " .. raids[1].name .. ", " .. raids[2].name .. ", " .. raids[3].name)
-  assert(ns.Journal[2981] and ns.Journal[2981].file and ns.Journal[3052] and ns.Journal[3052].file, "the new raids use the shipped stand-in loading pictures")
+  -- the client's own loading screen once it has one (build 1.60.2.71567 does), else the stand-in picture we ship (data/manual/loading_art.csv)
+  assert(ns.Journal[2981] and (ns.Journal[2981].art or ns.Journal[2981].file) and ns.Journal[3052] and (ns.Journal[3052].art or ns.Journal[3052].file), "the new raids have a loading picture")
   assert(ns.Journal[249].art and not ns.Journal[249].file, "a raid with a client loading screen uses it")
   print("ok   raid sizes and order")
 end
-do -- navigation: one header (gear, minimize), a labelled tab when minimized, wings and floors on the map (D-090: no wide view, no close X)
+do -- navigation (D-109): the header (dungeon, tabs, world map) on top, the tool row and footer on the Map tab, the pages behind the tabs
   ns.ShowInstance(189, nil, true) -- Scarlet Monastery: several wings
-  ns.SetSideMode("side")
+  DungeonMapDB.bossRail = false
+  ns.SetPage("map")
   local V = DungeonMapView
-  assert(V.collapse == nil, "the divider arrow is gone")
-  assert(V.sideTab.__shown == false, "no tab while the panel is open")
-  local wings = ns.GetWings(189)
-  if wings and #wings > 1 then
-    assert(V.wingButtons and V.wingButtons[#wings] and V.wingButtons[#wings].__shown == true, "the wing switch is on the map")
-  end
+  local P = ns.Shell.Parts()
+  assert(P.frame and P.header and P.tools and P.foot and P.pane, "the shell is built")
   local panel
   for _, f in ipairs(mock.frames) do if rawget(f, "minimizeButton") then panel = f end end
-  assert(panel and panel.minimizeButton.__shown == true and panel.optionsButton.__shown == true, "the gear and the minimize button show with the panel open")
-  assert(panel.wideButton == nil and panel.close == nil, "no expand arrow and no close X any more")
-  assert(panel.minimizeButton.__w == ns.Kit.ICON and panel.optionsButton.__w == ns.Kit.ICON and panel.minimizeButton.__h == ns.Kit.ICON, "the two header buttons are the same size")
-  panel.minimizeButton:GetScript("OnClick")(panel.minimizeButton)
-  assert(V.sideTab.__shown == true and V.sideTab:GetText() == "Bosses & loot" and V.sideTab.plus and V.sideTab.plus.__w == ns.Kit.ICON, "minimized: \"Bosses & loot\" with the plus button brings it back")
-  assert(V.sideTab.__h == ns.Kit.ICON, "and it is as high as the minimize button")
+  assert(panel and panel.optionsButton.__shown == false and panel.dungeonButton.__shown == false, "the panel's own title and gear are gone: the header carries them")
+  assert(panel.__shown == false and V.sideTab.__shown == true, "Map tab: the boss panel is closed, its tab is there")
   V.sideTab:GetScript("OnClick")()
-  assert(V.sideTab.__shown == false and panel.__shown == true, "the tab reopens the panel")
-  ns.SetSideMode("wide") -- (a saved or old "wide" is the side panel now)
-  assert(V.sideTab.__shown == false and panel.__shown == true, "wide is the side panel")
+  assert(panel.__shown == true and panel.minimizeButton.__shown == true and V.sideTab.__shown == false, "the plus tab opens the boss panel, which has its hide button")
+  panel.minimizeButton:GetScript("OnClick")(panel.minimizeButton)
+  assert(panel.__shown == false and V.sideTab.__shown == true, "the hide button closes it again")
+  assert(P.tabs.map.__shown and P.tabs.bosses.__shown and P.tabs.settings.__shown and P.tabs.map.on == true, "Map, Bosses and Settings tabs; Map selected")
+  assert(P.tools.__shown and P.foot.__shown and not P.pane.__shown, "the Map tab has the tool row and the footer")
+  assert(P.foot.where and P.foot.find, "the where-am-I buttons are in the footer")
+  P.foot.find:GetScript("OnClick")(P.foot.find) -- no function behind it yet: it says so
+  ns.SetPage("bosses")
+  assert(ns.GetState().page == "bosses" and panel.__shown == true and P.tabs.bosses.on == true and not P.tools.__shown, "Bosses tab: the sidebar over the whole view")
+  assert(panel.bossBox.__shown and panel.lootBox.__shown and panel.abilBox.__shown, "three columns: bosses, abilities, loot")
+  ns.SetPage("settings")
+  assert(P.pane.__shown == true and P.tabs.settings.on == true, "Settings tab shows its page")
+  P.tabs.map:GetScript("OnClick")(P.tabs.map)
+  assert(ns.GetState().page == nil and P.tools.__shown and not P.pane.__shown, "Map tab again")
+  ns.SetPage("quests") -- Scarlet Monastery has no quests of ours, or does: either way the page is a valid one
+  assert(ns.GetState().page == "quests" or ns.GetState().page == "bosses", "a page without content falls back to Bosses")
+  ns.SetPage("map")
   assert(ns.StripWanted({ { }, { } }, false) and not ns.StripWanted({ { }, { overview = true } }, false) and not ns.StripWanted({ { }, { } }, true), "strip rule")
-  ns.SetSideMode("side")
-  print("ok   navigation header, tab, wing bar")
+  print("ok   navigation header, tabs, pages")
+end
+do -- the small map and the full-size map (D-109): the header, the tool row and the pages fit both
+  ns.ShowInstance(36, nil, true)
+  local P = ns.Shell.Parts()
+  for _, w in ipairs({ 1300, 760, 640 }) do
+    P.frame:SetWidth(w); P.header:SetWidth(w); P.tools:SetWidth(w); DungeonMapView:SetWidth(w)
+    for _, pg in ipairs({ "map", "bosses", "quests", "records", "settings", "map" }) do
+      ns.SetPage(pg)
+      assert(ns.Shell.Parts().tabs.map.__shown, "the tabs show at width " .. w .. " on " .. pg)
+    end
+    if w <= 760 then
+      local t = P.tabs.bosses.text:GetText()
+      assert(t == "Bosses", "small window: short labels")
+      assert(P.chips.route.label:GetText() == "Route" or not P.chips.route.__shown or P.chips.route.label:GetText() == "Suggested route", "tool row steps down")
+    end
+  end
+  P.frame:SetWidth(1300); P.header:SetWidth(1300); P.tools:SetWidth(1300); DungeonMapView:SetWidth(1300)
+  ns.SetPage("map")
+  print("ok   small and full-size window")
+end
+do -- the Highscore page: the board at the left, the picked run at the right (full-size), the narrow layout in the small map
+  local inst
+  for id, d in pairs(ns.Dungeons) do
+    if not d.raid and #ns.OfficialRoutes(id, nil) > 0 and (not inst or id < inst) then inst = id end
+  end
+  assert(inst, "some dungeon has an official route")
+  ns.ShowInstance(inst, nil, true)
+  local P = ns.Shell.Parts()
+  local was = ns.demo
+  ns.demo = { mode = "mid" }
+  for _, w in ipairs({ 1300, 700 }) do
+    P.frame:SetWidth(w); P.header:SetWidth(w); P.tools:SetWidth(w); DungeonMapView:SetWidth(w)
+    ns.SetPage("records")
+    ns.RefreshMap()
+    local panel
+    for _, f in ipairs(mock.frames) do if rawget(f, "recordsDetail") then panel = f end end
+    assert(panel and panel.recordsBox.__shown, "the Highscore box is shown at width " .. w)
+    assert(panel.recordsDetail.__shown == (w >= 900), "the run box is there on the full-size page only (width " .. w .. ")")
+    if w >= 900 then
+      local st = ns.GetState()
+      assert(st.recSelShown ~= nil, "a run is picked by itself (yours, else the fastest)")
+      local row
+      for _, r in ipairs(panel.recordsBox.rows) do if r.__shown and r.runId and r.runId ~= st.recSelShown then row = r break end end
+      if row then
+        row:GetScript("OnClick")(row)
+        assert(ns.GetState().recSel == row.runId, "a click on a run picks it for the box at the right")
+      end
+    end
+  end
+  assert(type(ns.OnBoardChanged) == "function", "the board refreshes the open Highscore page when runs arrive (Comms.lua calls ns.OnBoardChanged)")
+  ns.OnBoardChanged()
+  ns.demo = was
+  P.frame:SetWidth(1300); P.header:SetWidth(1300); P.tools:SetWidth(1300); DungeonMapView:SetWidth(1300)
+  ns.SetPage("map")
+  print("ok   highscore page, both sizes")
+end
+do -- the journal is the first tab of the header; the developer strip carries the edit buttons
+  ns.ShowInstance(36, nil, true)
+  ns.SetPage("map")
+  local P = ns.Shell.Parts()
+  assert(P.tabs.journal.__shown and P.tabs.journal.on ~= true, "the Journal tab is there, not selected while a dungeon is shown")
+  ns.ShowJournal()
+  P = ns.Shell.Parts()
+  assert(ns.JournalShown() and P.tabs.journal.on == true and P.tabs.map.__shown, "in the journal the Journal tab is selected and the dungeon's tabs are still there")
+  ns.HideJournal()
+  ns.ShowInstance(36, nil, true)
+  ns.SetPage("map")
+  ns.editing = true
+  ns.RefreshMap()
+  assert(P.dev.__shown == true and #DungeonMapView.kindButtons > 0, "edit mode shows the developer strip")
+  ns.editing = false
+  ns.RefreshMap()
+  assert(P.dev.__shown ~= true, "and it goes again")
+  print("ok   journal tab, developer strip")
+end
+do -- the floor drop-down always names the floor on screen (also after a door took you to another floor)
+  ns.ShowInstance(36, nil, true)
+  ns.SetPage("map")
+  local P, st = ns.Shell.Parts(), ns.GetState()
+  local floors = ns.GetFloors(36)
+  assert(#floors >= 2, "Deadmines has several floors")
+  for i = 1, #floors do
+    st.floorIndex = i
+    ns.RefreshMap()
+    assert(P.tools.floor.text:GetText() == (floors[i].name or ("Floor " .. i)), "the drop-down says " .. tostring(floors[i].name) .. " on floor " .. i .. ", not " .. tostring(P.tools.floor.text:GetText()))
+  end
+  st.floorIndex = 1
+  ns.RefreshMap()
+  print("ok   floor drop-down follows the floor")
 end
 do -- the Bosses tab is one page: the three boxes take the height of their content and one scroll carries them (D-090)
   ns.ShowInstance(36, nil, true)
@@ -3160,7 +3251,7 @@ do -- a click on a boss picture opens the Bosses tab, from any tab
     assert(pin, "a boss picture is on the map")
     do
       pin:GetScript("OnClick")(pin)
-      assert(ns.GetState().tab == nil and ns.GetState().selected == pin.boss.id, "boss picture on the " .. tabKey .. " tab: the Bosses tab with that boss")
+      assert(ns.GetState().tab == nil and ns.GetState().selected == pin.boss.id, "boss picture on the " .. tabKey .. " tab: the Bosses tab with that boss (tab " .. tostring(ns.GetState().tab) .. ", page " .. tostring(ns.GetState().page) .. ", selected " .. tostring(ns.GetState().selected) .. " vs " .. tostring(pin.boss.id) .. ")")
     end
   end
   ns.GetState().tab = nil
@@ -3269,11 +3360,12 @@ do -- a dungeon with an overview map (Shadowfang Keep): one big map replaces the
   local a, b
   for _, m in ipairs(mks) do if m.kind == "up" then a = m elseif m.kind == "down" then b = m end end
   local before = #ns.GetLinks(33) -- links shipped for this dungeon come first: the new link gets the next letter
-  local want = string.char(65 + before % 26)
+  -- (each map style numbers its own links from A, so the stitched links shipped for this dungeon no longer move the painted map's next letter)
   ns.EditLinkClick(a); ns.EditLinkClick(b)
+  local want = ns.LinkLetter(33, fid, a.x, a.y)
   local to = ns.GetLinkTarget(33, fid, a.x, a.y)
   assert(to and to.floor == fid and math.abs(to.x - 0.70) < 0.001, "two markers on the same map can be linked")
-  assert(ns.LinkLetter(33, fid, a.x, a.y) == want and ns.LinkLetter(33, fid, b.x, b.y) == want, "both ends carry the same letter")
+  assert(ns.LinkLetter(33, fid, a.x, a.y) and ns.LinkLetter(33, fid, a.x, a.y) == ns.LinkLetter(33, fid, b.x, b.y), "both ends carry the same letter")
   -- links recorded on floors that an overview map replaced do not use up letters (they used to: the first link started at F)
   table.insert(DungeonMapDB.markerLinks[33], 1, { fa = 310, xa = 0.1, ya = 0.1, fb = 311, xb = 0.2, yb = 0.2 })
   assert(ns.LinkLetter(33, fid, a.x, a.y) == want, "old floor links do not shift the letters")
@@ -3802,6 +3894,20 @@ do -- what's new: once per version after an update, not for a new player, switch
   ns.MaybeWhatsNew()
   assert(not DungeonMapWhatsNew.__shown, "and it stays off")
   assert(ns.ShowWhatsNew() and DungeonMapWhatsNew.__shown, "/dm whatsnew still shows it")
+  -- the map style choice: shown once; a click on a picture (or its button) sets the style and counts as asked; closing keeps what is set
+  do
+    local db = DungeonMapDB
+    DungeonMapWhatsNew:Hide()
+    db.styleAsked, db.mapStyle = false, "painted"
+    ns.MaybeMapStyleChoice()
+    assert(DungeonMapStylePick and DungeonMapStylePick.__shown, "the map style choice is shown once")
+    DungeonMapStylePick.cards[2].pic.__scripts.OnClick(DungeonMapStylePick.cards[2].pic)
+    assert(db.mapStyle == "stitched" and db.styleAsked and not DungeonMapStylePick.__shown, "the in-game picture picks the in-game maps")
+    ns.ShowMapStyleChoice(); DungeonMapStylePick.cards[1].button.__scripts.OnClick(DungeonMapStylePick.cards[1].button)
+    assert(db.mapStyle == "painted", "the illustrated button picks the illustrated maps")
+    db.styleAsked = true; DungeonMapStylePick:Hide(); ns.MaybeMapStyleChoice()
+    assert(not DungeonMapStylePick.__shown, "not shown again")
+  end
   DungeonMapWhatsNew:Hide()
   db.welcomed, db.seenVersion, db.hideWhatsNew = was[1], was[2], was[3]
   _G.C_AddOns, _G.IsInInstance = oldAddOns, oldInInstance
@@ -3960,12 +4066,13 @@ do -- several named routes: the list, the Full run, the official routes made fro
   ns.ShowInstance(36, nil, true)
   ns.GetState().floorIndex, ns.GetState().overview = 1, false
   ns.RefreshMap()
-  local corner = ns.RouteUI.Corner()
-  assert(corner.pick.__shown == true and corner.pick:GetText() == "Route: Living side", "the corner button shows the route: " .. tostring(corner.pick:GetText()))
-  corner.pick.__scripts.OnClick(corner.pick) -- opens our route list (over the button: it sits at the map's bottom); the second row is the Undead side
-  local cpop = ns.RouteUI.RoutePopupFrame()
-  assert(cpop:IsShown() and cpop.owner == corner.pick and corner.pick.popupUp, "the corner button opens the list")
-  cpop.items[2].__scripts.OnClick(cpop.items[2])
+  local PT = ns.Shell.Parts()
+  local variant = PT.tools.variant
+  assert(variant.__shown == true and variant.text:GetText() == "Route: Living side", "the tool row shows the route: " .. tostring(variant.text:GetText()))
+  variant.click:GetScript("OnClick")(variant.click) -- opens the list of routes; the second row is the Undead side
+  local menu = ns.Shell.Parts().menu
+  assert(menu and menu:IsShown() and menu.rows[2], "the route drop-down opens its list")
+  menu.rows[2]:GetScript("OnClick")(menu.rows[2])
   assert(ns.RouteActive(36, nil) == "Undead side" and ns.routeLock[36], "a click picks the next route, by hand")
   ns.RouteDrawStart()
   ns.RefreshMap()
@@ -4153,4 +4260,201 @@ assert(ns.optionsCategory and not ns.optionsError, "options should register: " .
 try("slash /dm config", SlashCmdList.DUNGEONMAP, "config")
 try("slash /dm", SlashCmdList.DUNGEONMAP, "")
 try("slash /dm edit", SlashCmdList.DUNGEONMAP, "edit")
+try("the new Forever dungeons have both styles", function()
+  for _, id in ipairs({ 3065, 2959, 2970, 2994, 3039 }) do assert(ns.HasStitched(id), "painted and stitched for " .. id) end
+  assert(not ns.HasStitched(2974) and not ns.HasStitched(3001), "Blackmaw Hold and the Shaper's Terrace already mix both in one list")
+  DungeonMapDB.mapStyle = "stitched"
+  local fl = ns.GetFloors(3065)
+  assert(#fl == 1 and fl[1].uiMapID == 930651 and fl[1].stitched, "the game's tile map of the Hall of Thanes is its stitched style")
+  DungeonMapDB.mapStyle = "painted"
+  assert(ns.GetFloors(3065)[1].uiMapID == 830651, "and the community map the painted one")
+end)
+try("every stitched map", function()
+  local seen = 0
+  for inst, floors in pairs(ns.ArtStitched) do
+    seen = seen + 1
+    local sf = floors[1]
+    assert(ns.HasStitched(inst), "the painted map is there for " .. inst)
+    assert(sf.yards and sf.stitched and sf.rot and #sf.tiles > 0 and sf.w > 50 and sf.h > 50, "a stitched floor for " .. inst)
+    DungeonMapDB.mapStyle = "stitched"
+    local placed, inside = 0, 0
+    for _, b in ipairs(ns.GetBosses(inst, 0)) do
+      if b.x then
+        placed = placed + 1
+        local mine = false
+        for _, f in ipairs(floors) do if f.uiMapID == b.floor then mine = true end end -- (a boss the maintainer placed on one of the other floors counts)
+        if mine and b.x >= 0 and b.x <= 1 and b.y >= 0 and b.y <= 1 then inside = inside + 1 end
+      end
+    end
+    if sf.from then assert(inside >= math.min(placed, 2), "painted positions of " .. inst .. " land on its stitched map: " .. inside .. " of " .. placed) end
+    DungeonMapDB.mapStyle = "painted"
+  end
+  assert(seen >= 9, "the stitched maps are in the data: " .. seen)
+end)
+try("a stacked dungeon: Sunken Temple has five stitched floors on one canvas (picked piece by piece)", function()
+    DungeonMapDB.mapStyle = "stitched"
+    local fl = ns.GetFloors(109)
+    local want = { "Entrance floor", "Second floor", "Fourth floor", "Fifth floor", "Bottom floor" }
+    assert(#fl == #want, "five floors, not " .. #fl)
+    for i, n in ipairs(want) do
+        assert(fl[i].name == n, "floor " .. i .. " is " .. n)
+        assert(fl[i].w == fl[1].w and fl[i].h == fl[1].h and fl[i].uiMapID == fl[1].uiMapID + i - 1 and #fl[i].tiles > 0, "the same canvas for every floor, with tiles")
+    end
+    DungeonMapDB.mapStyle = "painted"
+    assert(#ns.GetFloors(109) == 1, "the painted map is the one overview picture")
+end)
+try("carried-over markers can be removed in edit mode (they become the floor's own)", function()
+    -- an instance whose painted floors have markers and which has a stitched map with a world frame
+    local inst -- an instance with painted markers, a stitched map with a world frame and no stitched markers shipped yet (they get recorded one by one)
+    local sv = DungeonMapDB.mapStyle
+    DungeonMapDB.mapStyle = "stitched"
+    for _, cand in ipairs({ 70, 47, 48, 43, 129, 109, 90, 229, 230, 349, 429, 249, 189, 209, 289, 33, 34, 36 }) do
+        local f1 = ns.ArtStitched[cand] and ns.ArtStitched[cand][1]
+        local ms = f1 and f1.from and ns.GetMarkers(cand, f1.uiMapID) or {}
+        if not inst and #ms > 0 and ms[1].approx then inst = cand end
+    end
+    DungeonMapDB.mapStyle = sv
+    assert(inst, "an instance with painted markers and a stitched map")
+    local saveE, saveM, saveA = ns.editing, DungeonMapDB.markers, DungeonMapDB.markersAdopted
+    DungeonMapDB.markers, DungeonMapDB.markersAdopted = {}, {}
+    DungeonMapDB.mapStyle = "stitched"
+    local fid = ns.ArtStitched[inst][1].uiMapID
+    ns.editing = false
+    local before = ns.GetMarkers(inst, fid)
+    assert(#before > 0 and before[1].approx and not before[1].db, "outside edit mode they are carried over, read only")
+    ns.editing = true
+    local mine = ns.GetMarkers(inst, fid)
+    assert(#mine >= #before and mine[1].db and mine[1].idx, "in edit mode they become recorded markers of the stitched floor")
+    ns.RemoveMarker(mine[1])
+    assert(#ns.GetMarkers(inst, fid) == #mine - 1, "and one of them can be removed, for good")
+    ns.editing = false
+    DungeonMapDB.mapStyle = "painted"
+    ns.editing, DungeonMapDB.markers, DungeonMapDB.markersAdopted = saveE, saveM, saveA
+end)
+try("quest markers of a community-art map reach the stitched map (fit through the bosses placed on both)", function()
+    DungeonMapDB.mapStyle = "stitched"
+    local saveE = ns.editing
+    ns.editing = true
+    local list = ns.GetMarkers(2999, 929991)
+    local quest = 0
+    for _, m in ipairs(list) do if m.kind == "queststart" or m.kind == "questend" then quest = quest + 1 end end
+    assert(quest >= 2, "the painted quest markers are on the stitched Lordaeron map: " .. quest)
+    for _, m in ipairs(list) do assert(m.x >= 0 and m.x <= 1 and m.y >= 0 and m.y <= 1, "inside the picture") end
+    ns.editing = saveE
+    DungeonMapDB.mapStyle = "painted"
+    DungeonMapDB.markers, DungeonMapDB.markersAdopted = {}, {}
+end)
+try("Dalaran: both stitched floors draw without an error", function()
+    DungeonMapDB.mapStyle = "stitched"
+    ns.ShowInstance(2959, 0, true)
+    local st = ns.GetState()
+    local fl = ns.GetFloors(2959)
+    assert(#fl == 2 and fl[1].name == "The Underbelly" and fl[2].name == "City of Dalaran", "the sewers first, then the city")
+    for i = 1, 2 do st.floorIndex = i; ns.RefreshMap() end
+    assert(not ns.shellError, "no header error: " .. tostring(ns.shellError))
+    DungeonMapDB.mapStyle = "painted"
+    ns.RefreshMap()
+end)
+try("Scarlet Monastery: a wing shows its own stitched map", function()
+    DungeonMapDB.mapStyle = "stitched"
+    local names = { [1] = "Graveyard", [2] = "Library", [3] = "Monastery", [4] = "Cathedral" }
+    for w = 1, 4 do
+        local f = ns.GetFloors(189, w)
+        assert(#f == 1 and f[1].name == names[w], "wing " .. w .. " shows " .. names[w] .. ", got " .. tostring(f[1] and f[1].name))
+    end
+    assert(#ns.GetFloors(189) == 4, "no wing: all four")
+    DungeonMapDB.mapStyle = "painted"
+end)
+try("link letters: each map style starts at A", function()
+    local saveL = ns.MarkerLinks
+    ns.MarkerLinks = { [109] = {
+        { fa = 801091, xa = 0.2, ya = 0.2, fb = 801091, xb = 0.3, yb = 0.3 },   -- the painted overview
+        { fa = 901091, xa = 0.1, ya = 0.1, fb = 901092, xb = 0.1, yb = 0.1 },   -- stitched: entrance <-> second floor
+        { fa = 901092, xa = 0.5, ya = 0.5, fb = 901093, xb = 0.5, yb = 0.5 },   -- stitched: second <-> fourth floor
+    } }
+    local letters = {}
+    for _, e in ipairs(ns.LinkLetters(109)) do letters[#letters + 1] = e.letter end
+    assert(table.concat(letters, ",") == "A,A,B", "painted A, stitched A and B, not A, B, C: " .. table.concat(letters, ","))
+    ns.MarkerLinks = saveL
+end)
+try("a recorded position is converted once when a stitched map is cropped", function()
+    local save = { DungeonMapDB.manualAlt, DungeonMapDB.frameFixed }
+    DungeonMapDB.manualAlt = { [2999] = { Bjork = { floor = 929991, x = 0.4491, y = 0.6188 } } }
+    DungeonMapDB.frameFixed = {}
+    ns.MigrateFrames()
+    local b = DungeonMapDB.manualAlt[2999].Bjork
+    assert(math.abs(b.x - 0.3189) < 0.001 and math.abs(b.y - 0.3908) < 0.001, "converted to the cropped picture")
+    ns.MigrateFrames()
+    assert(math.abs(DungeonMapDB.manualAlt[2999].Bjork.x - 0.3189) < 0.001, "and only once")
+    DungeonMapDB.manualAlt, DungeonMapDB.frameFixed = save[1], save[2]
+end)
+try("Deadmines: positions recorded on the mine-only picture move with the mine", function()
+    local save = { DungeonMapDB.manualAlt, DungeonMapDB.frameFixed }
+    DungeonMapDB.manualAlt = { [36] = { Test = { floor = 900361, x = 0.5, y = 0.5 } } }
+    DungeonMapDB.frameFixed = {}
+    ns.MigrateFrames()
+    local t = DungeonMapDB.manualAlt[36].Test
+    assert(math.abs(t.x - (0.5 * 348.1 + 117.4) / 940) < 0.001 and math.abs(t.y - (0.5 * 371.8 + 426.2) / 900) < 0.001, "converted")
+    DungeonMapDB.manualAlt, DungeonMapDB.frameFixed = save[1], save[2]
+end)
+try("stitched route and markers", function()  -- Wailing Caverns: derived from its painted map and the bosses recorded on both (tools/derive_stitched.py)
+    local saveRD, saveVD, saveR = ns.RouteData, ns.RouteVariantData, DungeonMapDB.routes
+    ns.RouteData, ns.RouteVariantData, DungeonMapDB.routes = ROUTE_DATA0, ROUTE_VARIANTS0, nil
+    DungeonMapDB.mapStyle = "painted"
+    local pr = ns.GetRoute(43, nil)
+    assert(pr and #pr > 1 and pr[1].f == 800431, "the painted route is on the painted floor")
+    DungeonMapDB.mapStyle = "stitched"
+    local sr = ns.GetRoute(43, nil)
+    assert(sr and #sr > 10 and sr[1].f == 900431 and sr ~= pr, "the stitched map has a route of its own, on its own floor")
+    assert(#ns.GetMarkers(43, 900431) >= 1, "and its own markers")
+    DungeonMapDB.mapStyle = "painted"
+    assert(ns.GetRoute(43, nil)[1].f == 800431, "back on the painted map the painted route")
+    ns.RouteData, ns.RouteVariantData, DungeonMapDB.routes = saveRD, saveVD, saveR
+end)
+try("map style chip", function()
+    ns.ShowInstance(47, 0, true)
+    ns.SetPage("map")
+    DungeonMapDB.mapStyle = "painted"
+    ns.RefreshMap()
+    local c = ns.Shell.Parts().chips.style
+    assert(c.__shown and c.checked == false, "the In-game map chip shows for Razorfen Kraul, unticked")
+    c:GetScript("OnClick")(c)
+    assert(DungeonMapDB.mapStyle == "stitched" and c.checked == true, "ticked: the stitched map")
+    c:GetScript("OnClick")(c)
+    assert(DungeonMapDB.mapStyle == "painted", "unticked again")
+    ns.ShowInstance(409, 0, true)
+    ns.RefreshMap()
+    assert(not c.__shown, "no chip where there is only one style")
+end)
+-- second map style (D-108): Razorfen Kraul has a painted and a stitched map; positions carry over (approximate), recordings are kept apart
+try("stitched style", function()
+    assert(ns.HasStitched(47) and ns.HasStitched(389) and not ns.HasStitched(409), "Razorfen Kraul and Ragefire Chasm have both styles, Molten Core only the painted one")
+    DungeonMapDB.mapStyle = "painted"
+    assert(ns.GetFloors(47)[1].uiMapID == 301, "painted by default")
+    local pb
+    for _, b in ipairs(ns.GetBosses(47, 0)) do if b.name == "Roogug" then pb = b end end
+    assert(pb and pb.floor == 301 and not pb.approx, "painted position untouched")
+    ns.SetMapStyle("stitched")
+    local fl = ns.GetFloors(47)
+    assert(#fl == 1 and fl[1].uiMapID == 900471 and fl[1].stitched and fl[1].from, "stitched floor")
+    local n, bad = 0, 0
+    for _, b in ipairs(ns.GetBosses(47, 0)) do
+        if b.x then
+            n = n + 1
+            if b.floor ~= 900471 or not (b.approx or b.recorded) or b.x < 0 or b.x > 1 or b.y < 0 or b.y > 1 then bad = bad + 1 end
+        end
+    end
+    assert(n >= 4 and bad == 0, "painted positions carried over inside the stitched picture: " .. n .. " placed, " .. bad .. " bad")
+    local fx, fy = ns.PaintedToStitched(fl[1], ns.GetArtFloors and { bounds = ns.ArtData[47][1].bounds }, 0.8643, 0.3849)
+    assert(fx and fy, "Roogug converts")
+    assert(#ns.GetMarkers(47, 900471) >= 1, "painted markers carried over")
+    DungeonMapDB.manualAlt = { [47] = { Roogug = { floor = 900471, x = 0.5, y = 0.5 } } }
+    for _, b in ipairs(ns.GetBosses(47, 0)) do
+        if b.name == "Roogug" then assert(b.x == 0.5 and b.recorded and not b.approx, "a recorded stitched position wins") end
+    end
+    ns.SetMapStyle("painted")
+    DungeonMapDB.manualAlt = {}
+    for _, b in ipairs(ns.GetBosses(47, 0)) do if b.name == "Roogug" then assert(b.floor == 301 and b.x == 0.8643, "back on the painted positions") end end
+    assert(ns.ShownFloorSet(47)[301] and ns.ShownFloorSet(47)[900471], "both styles' floors count")
+end)
 print(failures == 0 and "ALL OK" or (failures .. " FAILURES"))

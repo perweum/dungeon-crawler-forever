@@ -47,13 +47,18 @@ instanceMapID,uiMapID,name,x,y
 189,303,Houndmaster Loksey,0.2949,0.8447
 189,302,Interrogator Vishas,0.7240,0.5916
 189,305,Scarlet Commander Mograine,0.4929,0.1699
+209,219,Antu'sul,0.6461,0.2767
 209,219,Chief Ukorz Sandscalp,0.4201,0.3457
 209,219,Dustwraith,0.2928,0.3849
 209,219,Gahz'rilla,0.3118,0.4124
+209,219,Hydromancer Velratha,0.3249,0.3819
+209,219,Nekrum Gutchewer,0.2973,0.1735
 209,219,Ruuzlu,0.4354,0.3172
 209,219,Sandarr Dunereaver,0.4470,0.5389
 209,219,Sergeant Bly,0.2860,0.1824
 209,219,Shadowpriest Sezz'ziz,0.3163,0.1732
+209,219,Theka the Martyr,0.5312,0.2625
+209,219,Witch Doctor Zum'rah,0.4427,0.1763
 209,219,Zerillis,0.5261,0.4129
 229,802295,General Drakkisath,0.2490,0.8729
 229,802294,Gizrul the Slavener,0.1871,0.8920
@@ -110,7 +115,7 @@ instanceMapID,uiMapID,name,x,y
 349,280,Veng,0.4746,0.1884
 389,213,Bazzalan,0.4224,0.8598
 389,213,Jergosh the Invoker,0.3243,0.8458
-389,213,Oggleflint,0.5652,0.3816
+389,213,Oggleflint,0.5644,0.3793
 389,213,Taragaman the Hungerer,0.4075,0.5753
 429,240,Alzzin the Wildshaper,0.5713,0.2903
 429,240,Isalien,0.5437,0.2914
@@ -134,9 +139,7 @@ instanceMapID,uiMapID,name,x,y
 2970,829701,Zin'aka,0.4692,0.4949
 2970,829701,Zul'Alai,0.6969,0.5651
 2974,829744,Blackmaw Behemoth,0.5859,0.3485
-2974,929741,Bonesnout the Unbroken,0.4148,0.5202
 2974,829743,Elder Shaman Bloodmane,0.4436,0.3164
-2974,929741,Impaan the Imprisoner,0.3029,0.5487
 2974,829742,Unbound Spirit,0.6019,0.3594
 2974,829745,Varrox Bleakhoof,0.6422,0.5998
 2974,829746,Withermaw,0.6432,0.2713
@@ -168,17 +171,6 @@ instanceMapID,uiMapID,name,x,y
 2999,829991,The Baron,0.5995,0.7157
 2999,829991,Viktor the Vile,0.3830,0.6678
 2999,829991,Witherfang,0.7053,0.5182
-3001,930011,Bolt,0.5737,0.5220
-3001,930011,Cinder,0.4083,0.5159
-3001,930011,Direhorn Matriarch,0.8136,0.4915
-3001,930011,Izha'Rel and Tor'Rel,0.7136,0.3978
-3001,930011,Nanaya,0.7490,0.4937
-3001,930011,Ravasaur Hunters,0.7109,0.3941
-3001,930011,Snowtalon,0.3779,0.3210
-3001,930011,Thunderhoof,0.6900,0.5380
-3001,930011,Titanosaur,0.3564,0.4126
-3001,930011,Venomridge,0.5666,0.5081
-3001,930011,Vitrix,0.6221,0.3584
 3039,830391,Bossman Toof,0.6181,0.4335
 3039,830391,Handler Ashka,0.6147,0.5418
 3039,830391,Nar'gurk,0.3806,0.5579

@@ -17,7 +17,11 @@ local function newFrame(name, parent)
   return setmetatable(f, FrameMT)
 end
 FrameMT.__index = function(t, k)
-  if numeric[k] then return function() return numeric[k] end end
+  if numeric[k] then return function(self) -- (a size that was set is what a frame reports; the rest are fixed numbers)
+    if k == "GetWidth" and rawget(self, "__w") then return rawget(self, "__w") end
+    if k == "GetHeight" and rawget(self, "__h") then return rawget(self, "__h") end
+    return numeric[k]
+  end end
   if k == "IsShown" or k == "IsVisible" then return function(self) return self.__shown end end
   if k == "Show" then return function(self) self.__shown = true end end
   if k == "Hide" then return function(self) self.__shown = false end end

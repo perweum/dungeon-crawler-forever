@@ -24,6 +24,19 @@ def overview_floors():
         m = re.match(r"\s*\{ uiMapID = (\d+)", line)
         if m and cur:
             out[cur].add(m.group(1))
+    # the floors of the stitched map style (Data/ArtStitched.lua) are shown too, where they exist (D-108)
+    for fname in ("ArtStitched.lua", "ArtForever.lua"):  # (ArtForever: the tile floors of the new Forever dungeons and the terrain maps, their stitched style)
+      q = os.path.join(ROOT, "addon/DungeonCrawlerForever/Data", fname)
+      if os.path.exists(q):
+        cur = None
+        for line in open(q, encoding="utf-8"):
+            m = re.match(r"\s*\[(\d+)\] = \{", line)
+            if m:
+                cur = m.group(1)
+                continue
+            m = re.match(r"\s*\{ uiMapID = (\d+)", line)
+            if m and cur in out:
+                out[cur].add(m.group(1))
     return out
 
 def floor_ok(ov, inst, floor):

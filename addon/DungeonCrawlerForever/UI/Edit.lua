@@ -42,7 +42,9 @@ function ns.EditPlaceAtCursor(canvas, state)
             return
         end
         if b.id == state.selected then
-            local m = DungeonMapDB.manual
+            -- a stitched floor (second map style, D-108) has its own set of positions: they must not overwrite the painted ones
+            DungeonMapDB.manualAlt = DungeonMapDB.manualAlt or {}
+            local m = floor.stitched and DungeonMapDB.manualAlt or DungeonMapDB.manual
             m[state.instanceID] = m[state.instanceID] or {}
             m[state.instanceID][b.name] = { floor = floor.uiMapID, x = x, y = y }
             ns.Print(format("%s placed at %.4f, %.4f (floor %d)", b.name, x, y, floor.uiMapID))
@@ -56,6 +58,7 @@ end
 function ns.ToggleEdit()
     if ns.editing and ns.EndRouteDrawing then ns.EndRouteDrawing() end -- leaving edit mode: a route cut left open is joined up
     ns.editing = not ns.editing
+    if ns.editing then ns.GetState().page = nil end -- edit mode works on the Map tab
     if ns.editing and DungeonMapDB.tileView then -- recording on the tile map would be lost (the importer keeps only the community floors)
         DungeonMapDB.tileView = false
         ns.Print("Game tiles turned off: edit mode records on the community map.")
@@ -72,6 +75,13 @@ function ns.ExportManual()
         end
     end
     table.sort(lines)
+    local alt = {}
+    for instanceID, bosses in pairs(DungeonMapDB.manualAlt or {}) do
+        for name, m in pairs(bosses) do
+            alt[#alt + 1] = format('%d,%d,"%s",%.4f,%.4f', instanceID, m.floor, name, m.x, m.y)
+        end
+    end
+    table.sort(alt)
     local disp = {}
     for instanceID, bosses in pairs(DungeonMapDB.portraits or {}) do
         for name, id in pairs(bosses) do
@@ -88,12 +98,16 @@ function ns.ExportManual()
         end
     end
     table.sort(marks)
-    if #lines == 0 and #disp == 0 and #marks == 0 then ns.Print("Nothing recorded yet.") return end
+    if #lines == 0 and #disp == 0 and #marks == 0 and #alt == 0 then ns.Print("Nothing recorded yet.") return end
     if #marks > 0 then
         for i = #marks, 1, -1 do table.insert(lines, 1, marks[i]) end
         table.insert(lines, 1, "# data/manual/markers.csv: instanceMapID,uiMapID,kind,x,y")
     end
     if #lines > 0 then table.insert(lines, 1, "# data/manual/bosses.csv: instanceMapID,uiMapID,name,x,y") end
+    if #alt > 0 then
+        lines[#lines + 1] = "# data/manual/bosses_stitched.csv: instanceMapID,uiMapID,name,x,y (positions on the stitched maps)"
+        for _, l in ipairs(alt) do lines[#lines + 1] = l end
+    end
     if #disp > 0 then
         table.insert(lines, "# data/manual/boss_display.csv: instanceMapID,name,displayID")
         for _, d in ipairs(disp) do lines[#lines + 1] = d end
@@ -105,6 +119,7 @@ function ns.ExportManual()
         f:SetPoint("CENTER")
         f:SetFrameStrata("FULLSCREEN_DIALOG")
         local sf = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+        ns.Kit.SmoothWheel(sf)
         sf:SetPoint("TOPLEFT", 12, -34)
         sf:SetPoint("BOTTOMRIGHT", -30, 12)
         local eb = CreateFrame("EditBox", nil, sf)

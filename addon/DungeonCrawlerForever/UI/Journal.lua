@@ -6,7 +6,10 @@ local _, ns = ...
 
 local GAP = 14 -- (room for the borders of two rows, which are drawn a little outside the cards)
 ns.JournalWideMin = 760 -- the journal is two columns (dungeons | raids) from this width, else one list with two tabs
-local HEADER_H = 46 -- the title row; a narrow journal has a second row (tabs and search): HEADER2_H
+-- The search box is off for now (D-110): search is to become a tab of its own, over everything (dungeons, bosses, loot, quests ...) with relevant results,
+-- not a filter inside the journal. The code below stays until that tab is built; nothing shows it.
+local SEARCH = false
+local HEADER_H = SEARCH and 46 or 10 -- the title row; a narrow journal has a second row (tabs and search): HEADER2_H
 local HEADER2_H = 36
 local LANE_TITLE_H = 44 -- the big "Dungeons" / "Raids" headings of the two columns
 local BORDER = 20 -- thickness of the tier border (the tooltip border art, drawn so its line is on the card edge)
@@ -119,6 +122,49 @@ local function matches(it, q)
     return false
 end
 
+-- Loot: the item names are in the game's cache (the addon ships ids), so the first searches ask the client for the names it does not have yet; they arrive
+-- as events and the list is searched again. A hit says which item and from which boss.
+local lootIds, lootNorm, lootAsked = nil, {}, {}
+local function lootList()
+    if lootIds then return lootIds end
+    lootIds = {}
+    for inst, bosses in pairs(ns.Loot or {}) do
+        for bossName, list in pairs(bosses) do
+            for _, e in ipairs(list) do lootIds[#lootIds + 1] = { inst = inst, boss = bossName, id = e[1] } end
+        end
+    end
+    return lootIds
+end
+local function itemKey(id)
+    local k = lootNorm[id]
+    if k then return k end
+    local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+    if name and name ~= "" then
+        lootNorm[id] = { ns.NormName(name), name }
+        return lootNorm[id]
+    end
+    if not lootAsked[id] and C_Item and C_Item.RequestLoadItemDataByID and (ns.lootRequests or 0) < 400 then -- (a few hundred per search; the answers bring the next ones)
+        lootAsked[id] = true
+        ns.lootRequests = (ns.lootRequests or 0) + 1
+        pcall(C_Item.RequestLoadItemDataByID, id)
+    end
+end
+local lootByInst
+local function lootHit(it, q)
+    if #q < 3 then return nil end
+    if not lootByInst then
+        lootByInst = {}
+        for _, e in ipairs(lootList()) do
+            lootByInst[e.inst] = lootByInst[e.inst] or {}
+            table.insert(lootByInst[e.inst], e)
+        end
+    end
+    for _, e in ipairs(lootByInst[it.id] or {}) do
+        local k = itemKey(e.id)
+        if k and k[1]:find(q, 1, true) then return k[2] .. " (" .. e.boss .. ")" end
+    end
+end
+
 local function bossNamed(it, key)
     for _, b in ipairs(it.bosses or it.d.bosses or {}) do
         if ns.NormName(b.name) == key then return b.name end
@@ -217,9 +263,10 @@ local function setTab(key)
 end
 
 local function build()
+    if ns.EnsureView then ns.EnsureView() end -- the header (UI/Shell.lua) is built with the dungeon view
     frame = CreateFrame("Frame", "DungeonMapJournal", WorldMapFrame)
     local c = WorldMapFrame.ScrollContainer or WorldMapFrame
-    frame:SetPoint("TOPLEFT", c, "TOPLEFT")
+    frame:SetPoint("TOPLEFT", c, "TOPLEFT", 0, ns.Shell and -ns.Shell.HEAD_H or 0) -- under the header, whose first tab it is (UI/Shell.lua)
     frame:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT")
     frame:SetFrameStrata(WorldMapFrame:GetFrameStrata())
     frame:SetFrameLevel(_G.OpenMapAPI and ns.OPENMAP_LEVEL or (WorldMapFrame:GetFrameLevel() + 3000)) -- (over OpenMap's frames when it is loaded)
@@ -230,8 +277,8 @@ local function build()
     frame.bg:SetColorTexture(0.08, 0.06, 0.04, 1) -- one flat dark brown: tiles of the grainy texture left seams, a stretched one smeared
 
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-    frame.title:SetPoint("TOPLEFT", 56, -12) -- (the world map's own pin button sits in this corner, over the canvas)
-    frame.title:SetText("Dungeons and Raids")
+    frame.title:SetPoint("TOPLEFT", ns.Shell and 16 or 56, -12) -- (without the header the world map's own pin button sits in this corner, over the canvas)
+    frame.title:SetText(ns.Shell and "" or "Dungeons and Raids") -- (the header says it)
     frame.tabs = {}
     for i, def in ipairs({ { "dungeons", "Dungeons" }, { "raids", "Raids" } }) do
         local b = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -249,6 +296,17 @@ local function build()
     box:SetSize(250, 24)
     box:SetPoint("TOPRIGHT", -22, -11)
     box:SetAutoFocus(false)
+    -- readable: our own dark field with a thin edge, white text in the normal font (the template's field was dark text on dark)
+    for _, k in ipairs({ "Left", "Middle", "Right" }) do local t = box[k]; if type(t) == "table" and t.Hide then t:Hide() end end
+    box:SetFontObject("GameFontHighlight")
+    box:SetTextColor(1, 1, 1)
+    box:SetHeight(26)
+    box.back = box:CreateTexture(nil, "BACKGROUND")
+    box.back:SetPoint("TOPLEFT", -2, 0); box.back:SetPoint("BOTTOMRIGHT", 2, 0)
+    box.back:SetColorTexture(0.03, 0.026, 0.02, 1)
+    box.edge = box:CreateTexture(nil, "BORDER")
+    box.edge:SetPoint("TOPLEFT", box.back, "TOPLEFT", -1, 1); box.edge:SetPoint("BOTTOMRIGHT", box.back, "BOTTOMRIGHT", 1, -1)
+    box.edge:SetColorTexture(0.45, 0.34, 0.17, 1)
     box:SetMaxLetters(40)
     box:SetTextInsets(24, 22, 0, 0) -- room for the magnifier on the left and the clear button on the right
     box:SetScript("OnEscapePressed", function(self)
@@ -268,9 +326,11 @@ local function build()
     end
     icon:SetVertexColor(1, 0.82, 0)
     frame.searchIcon = icon
-    frame.hint = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    if not SEARCH then box:Hide(); box:EnableKeyboard(false); icon:Hide() end
+    frame.hint = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    frame.hint:SetTextColor(0.72, 0.66, 0.54)
     frame.hint:SetPoint("LEFT", box, "LEFT", 26, 0)
-    frame.hint:SetText("Search dungeons and bosses")
+    frame.hint:SetText("Search dungeons, bosses and loot")
     local clear = CreateFrame("Button", nil, box)
     clear:SetSize(16, 16)
     clear:SetPoint("RIGHT", box, "RIGHT", -4, 0)
@@ -284,14 +344,17 @@ local function build()
         local has = self:GetText() ~= ""
         clear:SetShown(has)
         frame.hint:SetShown(not has and not self:HasFocus())
+        frame.scrollTop = true -- a new search starts at the top of the list
         if frame:IsShown() then ns.RefreshJournal() end
     end)
+    if not SEARCH then frame.hint:Hide(); clear:Hide() end
     box:SetScript("OnEditFocusGained", function() frame.hint:Hide() end)
     box:SetScript("OnEditFocusLost", function(self) frame.hint:SetShown(self:GetText() == "") end)
 
     for i = 1, 2 do -- two lists: dungeons | raids side by side; on a narrow journal only the first is used (with the tabs)
         local lane = {}
         lane.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+        ns.Kit.ScrollBar(lane.scroll)
         ns.Kit.ScrollFade(lane.scroll, { 0.08, 0.06, 0.04 })
         lane.content = CreateFrame("Frame", nil, lane.scroll)
         lane.content:SetSize(10, 10)
@@ -321,7 +384,20 @@ local function build()
         if frame.keepButtons then frame.keepButtons = nil return end -- (a dungeon view takes over: OpenMap's buttons stay off)
         if not (ns.ViewShown and ns.ViewShown()) and ns.OpenMapRestoreButtons then ns.OpenMapRestoreButtons() end
     end)
+    -- the names of the items arrive from the game a while after they were asked for: search again
+    local ev = CreateFrame("Frame")
+    for _, name in ipairs({ "ITEM_DATA_LOAD_RESULT", "GET_ITEM_INFO_RECEIVED" }) do pcall(ev.RegisterEvent, ev, name) end
+    ev:SetScript("OnEvent", function()
+        if frame and frame:IsShown() and frame.search:GetText() ~= "" and not frame.itemRefresh and C_Timer then
+            frame.itemRefresh = true
+            C_Timer.After(0.5, function()
+                frame.itemRefresh = nil
+                if frame:IsShown() then ns.RefreshJournal() end
+            end)
+        end
+    end)
     frame:Hide()
+    if ns.Shell then ns.Shell.AttachJournal(frame) end
 end
 
 local function head(i, parent)
@@ -336,6 +412,7 @@ end
 
 function ns.RefreshJournal()
     if not frame then return end
+    ns.lootRequests = 0
     local q = ns.NormName(frame.search:GetText())
     local searching = q ~= ""
     local W = frame:GetWidth()
@@ -364,8 +441,9 @@ function ns.RefreshJournal()
     local dun, rai = {}, {}
     for _, it in ipairs(entries) do
         local ok, hit = matches(it, q)
-        if ok then
-            local s = { it = it, hit = hit and bossNamed(it, hit) or nil }
+        local item = searching and not ok and lootHit(it, q) or nil
+        if ok or item then
+            local s = { it = it, hit = hit and bossNamed(it, hit) or nil, item = item }
             if it.raid then rai[#rai + 1] = s else dun[#dun + 1] = s end
         end
     end
@@ -461,6 +539,8 @@ function ns.RefreshJournal()
             if it.raid then bits[#bits + 1] = ns.RaidLabel(it.d) elseif it.label ~= "" then bits[#bits + 1] = "Level " .. it.label end
             if it.bossCount > 0 then bits[#bits + 1] = format("%d boss%s", it.bossCount, it.bossCount == 1 and "" or "es") end
             if off then bits[#bits + 1] = "Not out yet" elseif it.preview then bits[#bits + 1] = "Preview map" end
+            if searching and s.hit then bits[#bits + 1] = "|cff80ccffBoss: " .. s.hit .. "|r" end
+            if searching and s.item then bits[#bits + 1] = "|cff80ccffLoot: " .. s.item .. "|r" end
             card.sub:SetText(table.concat(bits, "  -  "))
             card.badge:SetShown(it.isNew == true)
             card.badgeText:SetShown(it.isNew == true)
@@ -508,6 +588,12 @@ function ns.RefreshJournal()
         local range = math.max(0, (lane.content:GetHeight() or 0) - lane.scroll:GetHeight())
         lane.scroll:SetVerticalScroll(pick and math.min(pick.y, range) or 0)
     end
+    for _, lane in ipairs(lanes) do
+        if frame.scrollTop then lane.scroll:SetVerticalScroll(0) end
+        if lane.scroll.dcBar then lane.scroll.dcBar:Update() end -- the position stays inside the (shorter or longer) list
+    end
+    frame.scrollTop = nil
+    if ns.Shell then ns.Shell.RefreshJournal() end
 end
 
 function ns.JournalShown() return frame and frame:IsShown() or false end

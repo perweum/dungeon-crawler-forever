@@ -1,0 +1,362 @@
+instanceMapID,order,floor,kind,id
+109,1,Entrance floor,group,49
+109,1,Entrance floor,group,66
+109,1,Entrance floor,group,67
+109,1,Entrance floor,group,68
+109,1,Entrance floor,group,73
+109,1,Entrance floor,group,74
+109,1,Entrance floor,group,98
+109,1,Entrance floor,group,99
+109,1,Entrance floor,group,100
+109,1,Entrance floor,group,102
+109,1,Entrance floor,group,111
+109,1,Entrance floor,group,119
+109,1,Entrance floor,group,120
+109,1,Entrance floor,group,121
+109,2,Second floor,group,3
+109,2,Second floor,group,4
+109,2,Second floor,group,5
+109,2,Second floor,group,6
+109,2,Second floor,group,7
+109,2,Second floor,group,8
+109,2,Second floor,group,9
+109,2,Second floor,group,10
+109,2,Second floor,group,11
+109,2,Second floor,group,12
+109,2,Second floor,group,13
+109,2,Second floor,group,14
+109,2,Second floor,group,27
+109,2,Second floor,group,28
+109,2,Second floor,group,29
+109,2,Second floor,group,37
+109,2,Second floor,group,38
+109,2,Second floor,group,39
+109,2,Second floor,group,40
+109,2,Second floor,group,41
+109,2,Second floor,group,42
+109,2,Second floor,group,43
+109,2,Second floor,group,44
+109,2,Second floor,group,45
+109,2,Second floor,group,46
+109,2,Second floor,group,47
+109,2,Second floor,group,66
+109,2,Second floor,group,71
+109,2,Second floor,group,73
+109,2,Second floor,group,78
+109,2,Second floor,group,83
+109,3,Fourth floor,group,0
+109,3,Fourth floor,group,1
+109,3,Fourth floor,group,2
+109,3,Fourth floor,group,91
+109,3,Fourth floor,group,92
+109,3,Fourth floor,group,94
+109,3,Fourth floor,group,95
+109,3,Fourth floor,group,96
+109,3,Fourth floor,group,97
+109,3,Fourth floor,group,103
+109,3,Fourth floor,group,106
+109,3,Fourth floor,group,107
+109,3,Fourth floor,group,108
+109,3,Fourth floor,group,109
+109,3,Fourth floor,group,110
+109,3,Fourth floor,group,115
+109,4,Fifth floor,group,15
+109,4,Fifth floor,group,16
+109,4,Fifth floor,group,17
+109,4,Fifth floor,group,18
+109,4,Fifth floor,group,19
+109,4,Fifth floor,group,20
+109,4,Fifth floor,group,21
+109,4,Fifth floor,group,22
+109,4,Fifth floor,group,23
+109,4,Fifth floor,group,24
+109,4,Fifth floor,group,25
+109,4,Fifth floor,group,26
+109,4,Fifth floor,group,33
+109,4,Fifth floor,group,34
+109,4,Fifth floor,group,35
+109,4,Fifth floor,group,36
+109,4,Fifth floor,group,50
+109,4,Fifth floor,group,52
+109,4,Fifth floor,group,53
+109,4,Fifth floor,group,54
+109,4,Fifth floor,group,57
+109,4,Fifth floor,group,59
+109,4,Fifth floor,group,60
+109,4,Fifth floor,group,63
+109,4,Fifth floor,group,65
+109,4,Fifth floor,group,72
+109,4,Fifth floor,group,82
+109,4,Fifth floor,group,87
+109,4,Fifth floor,group,88
+109,4,Fifth floor,group,89
+109,4,Fifth floor,group,90
+109,5,Bottom floor,group,93
+109,5,Bottom floor,group,101
+109,5,Bottom floor,group,104
+109,5,Bottom floor,group,105
+109,5,Bottom floor,group,116
+109,5,Bottom floor,group,119
+2959,1,The Underbelly,group,61
+2959,1,The Underbelly,group,77
+2959,1,The Underbelly,tile,8112843
+2959,1,The Underbelly,tile,8112851
+2959,1,The Underbelly,tile,8112855
+2959,1,The Underbelly,tile,8112859
+2959,1,The Underbelly,tile,8280014
+2959,1,The Underbelly,tile,8280022
+2959,1,The Underbelly,notile,8112911
+2959,1,The Underbelly,notile,8112915
+289,1,Entrance,group,9
+289,1,Entrance,tile,215361
+289,1,Entrance,tile,215362
+289,1,Entrance,tile,215367
+289,1,Entrance,tile,215374
+289,2,Upper level,group,0
+289,2,Upper level,group,1
+289,2,Upper level,group,2
+289,2,Upper level,group,3
+289,2,Upper level,group,4
+289,2,Upper level,group,5
+289,2,Upper level,group,6
+289,2,Upper level,group,7
+289,2,Upper level,group,8
+289,2,Upper level,group,9
+289,2,Upper level,group,12
+289,2,Upper level,group,13
+289,2,Upper level,group,14
+289,2,Upper level,notile,215361
+289,2,Upper level,notile,215362
+289,2,Upper level,notile,215367
+289,2,Upper level,notile,215368
+289,2,Upper level,notile,215373
+289,2,Upper level,notile,215374
+289,3,Lower level,group,10
+289,3,Lower level,group,11
+289,3,Lower level,group,15
+289,3,Lower level,group,16
+289,3,Lower level,group,17
+289,3,Lower level,group,18
+289,3,Lower level,group,19
+289,3,Lower level,group,20
+289,3,Lower level,group,21
+289,3,Lower level,tile,215366
+289,3,Lower level,tile,215368
+289,3,Lower level,tile,215372
+289,3,Lower level,notile,215379
+289,3,Lower level,notile,215380
+289,3,Lower level,notile,215381
+289,4,Basement,tile,215375
+289,4,Basement,tile,215379
+289,4,Basement,tile,215380
+289,4,Basement,tile,215381
+33,0,Odo's room,section,18
+33,0,sections,shift,18:-14.64:-12.40
+33,0,Odo's room,section,66
+33,0,sections,shift,66:-14.64:-12.40
+33,0,Odo's room,section,67
+33,0,sections,shift,67:-14.64:-12.40
+33,0,Odo's room,section,68
+33,0,sections,shift,68:-14.64:-12.40
+33,0,Odo's room,section,69
+33,0,sections,shift,69:-14.64:-12.40
+33,1,Courtyard and ground floor,tile,213687
+33,1,Courtyard and ground floor,tile,213688
+33,1,Courtyard and ground floor,tile,213697
+33,1,Courtyard and ground floor,tile,213698
+33,1,Courtyard and ground floor,tile,213699
+33,1,Courtyard and ground floor,tile,213700
+33,1,Courtyard and ground floor,tile,213702
+33,1,Courtyard and ground floor,tile,213703
+33,1,Courtyard and ground floor,tile,213705
+33,1,Courtyard and ground floor,tile,213742
+33,1,Courtyard and ground floor,tile,213743
+33,1,Courtyard and ground floor,tile,213744
+33,1,Courtyard and ground floor,tile,213745
+33,2,Lower level,tile,213686
+33,2,Lower level,tile,213689
+33,2,Lower level,tile,213690
+33,2,Lower level,tile,213691
+33,2,Lower level,tile,213692
+33,2,Lower level,tile,213693
+33,2,Lower level,tile,213694
+33,2,Lower level,tile,213695
+33,2,Lower level,tile,213706
+33,2,Lower level,tile,213707
+33,2,Lower level,tile,213708
+33,2,Lower level,tile,213709
+33,2,Lower level,tile,213710
+33,2,Lower level,tile,213711
+33,2,Lower level,tile,213712
+33,2,Lower level,tile,213713
+33,2,Lower level,tile,213714
+33,2,Lower level,tile,213715
+33,2,Lower level,tile,213716
+33,2,Lower level,tile,213717
+33,2,Lower level,tile,213719
+33,2,Lower level,tile,213720
+33,2,Lower level,tile,213721
+33,2,Lower level,tile,213722
+33,2,Lower level,tile,213735
+33,2,Lower level,tile,213746
+33,2,Lower level,tile,213747
+33,2,Lower level,tile,213748
+33,2,Lower level,tile,213749
+33,2,Lower level,tile,213750
+33,2,Lower level,tile,213751
+33,2,Lower level,tile,213752
+33,2,Lower level,tile,213754
+33,3,Middle level,tile,213725
+33,3,Middle level,tile,213726
+33,3,Middle level,tile,213731
+33,3,Middle level,tile,213732
+33,3,Middle level,tile,213733
+33,3,Middle level,tile,213734
+33,3,Middle level,tile,213740
+33,4,Upper level,tile,213737
+33,4,Upper level,tile,213738
+33,4,Upper level,tile,213739
+33,4,Upper level,tile,213741
+33,4,Upper level,tile,460796
+429,1,Top floor,wing,1
+429,1,Top floor,tile,212646
+429,1,Top floor,tile,212647
+429,1,Top floor,tile,212648
+429,1,Top floor,tile,212649
+429,1,Top floor,tile,212650
+429,1,Top floor,tile,212651
+429,1,Top floor,tile,212652
+429,1,Top floor,tile,212653
+429,1,Top floor,tile,212693
+429,1,Top floor,tile,212694
+429,1,Top floor,tile,212702
+429,1,Top floor,tile,212780
+429,1,Top floor,tile,212781
+429,1,Top floor,tile,212803
+429,1,Top floor,tile,212807
+429,1,Top floor,tile,212833
+429,1,Top floor,tile,212837
+429,1,Top floor,tile,212838
+429,1,Top floor,tile,212845
+429,1,Top floor,tile,444716
+429,1,Top floor,tile,444781
+429,1,Top floor,tile,444782
+429,1,Top floor,tile,444783
+429,1,Top floor,tile,444784
+429,1,Top floor,tile,444811
+429,1,Top floor,tile,444812
+429,1,Top floor,tile,444813
+429,1,Top floor,tile,444814
+429,1,Top floor,tile,444815
+429,1,Top floor,tile,444816
+429,1,Top floor,tile,444818
+429,2,Bottom floor,wing,1
+429,2,Bottom floor,tile,212702
+429,2,Bottom floor,tile,212782
+429,2,Bottom floor,tile,212783
+429,2,Bottom floor,tile,212795
+429,2,Bottom floor,tile,212808
+429,2,Bottom floor,tile,212809
+429,2,Bottom floor,tile,212810
+429,2,Bottom floor,tile,212813
+429,2,Bottom floor,tile,212814
+429,2,Bottom floor,tile,212834
+429,2,Bottom floor,tile,212835
+429,2,Bottom floor,tile,212836
+429,2,Bottom floor,tile,212837
+429,2,Bottom floor,tile,212840
+429,2,Bottom floor,tile,212841
+429,2,Bottom floor,tile,212842
+429,2,Bottom floor,tile,212843
+429,2,Bottom floor,tile,212844
+429,2,Bottom floor,tile,444781
+429,2,Bottom floor,tile,444782
+429,2,Bottom floor,tile,444783
+429,2,Bottom floor,tile,444784
+429,2,Bottom floor,tile,444785
+429,2,Bottom floor,tile,444817
+429,3,Entrance,wing,2
+429,3,Entrance,tile,212703
+429,3,Entrance,tile,212704
+429,3,Entrance,tile,212712
+429,3,Entrance,tile,212713
+429,3,Entrance,tile,212714
+429,3,Entrance,tile,212715
+429,3,Entrance,tile,212716
+429,3,Entrance,tile,212717
+429,3,Entrance,tile,212718
+429,3,Entrance,tile,212719
+429,3,Entrance,tile,444786
+429,3,Entrance,tile,444787
+429,3,Entrance,tile,444788
+429,3,Entrance,tile,444789
+429,3,Entrance,tile,444790
+429,3,Entrance,tile,444791
+429,3,Entrance,tile,444793
+429,3,Entrance,tile,444794
+429,3,Entrance,tile,444807
+429,3,Entrance,tile,444808
+429,4,Court of the Highborne,wing,2
+429,4,Court of the Highborne,tile,212704
+429,4,Court of the Highborne,tile,444791
+429,4,Court of the Highborne,tile,444793
+429,4,Court of the Highborne,tile,444794
+429,5,Prison of Immol'Thar,wing,2
+429,5,Prison of Immol'Thar,tile,212704
+429,5,Prison of Immol'Thar,tile,212706
+429,5,Prison of Immol'Thar,tile,212707
+429,5,Prison of Immol'Thar,tile,212708
+429,5,Prison of Immol'Thar,tile,212709
+429,5,Prison of Immol'Thar,tile,212710
+429,5,Prison of Immol'Thar,tile,212720
+429,5,Prison of Immol'Thar,tile,212726
+429,5,Prison of Immol'Thar,tile,212732
+429,5,Prison of Immol'Thar,tile,212762
+429,5,Prison of Immol'Thar,tile,444791
+429,5,Prison of Immol'Thar,tile,444793
+429,5,Prison of Immol'Thar,tile,444794
+429,5,Prison of Immol'Thar,tile,444796
+429,5,Prison of Immol'Thar,tile,444797
+429,5,Prison of Immol'Thar,tile,444798
+429,5,Prison of Immol'Thar,tile,444799
+429,5,Prison of Immol'Thar,tile,444800
+429,5,Prison of Immol'Thar,tile,444801
+429,5,Prison of Immol'Thar,tile,444802
+429,5,Prison of Immol'Thar,tile,444803
+429,5,Prison of Immol'Thar,tile,444810
+429,6,Gordok Commons,wing,3
+429,6,Gordok Commons,tile,212655
+429,6,Gordok Commons,tile,212656
+429,6,Gordok Commons,tile,212658
+429,6,Gordok Commons,tile,212665
+429,6,Gordok Commons,tile,212669
+429,6,Gordok Commons,tile,212670
+429,6,Gordok Commons,tile,212671
+429,6,Gordok Commons,tile,212672
+429,6,Gordok Commons,tile,212673
+429,6,Gordok Commons,tile,212674
+429,6,Gordok Commons,tile,212675
+429,6,Gordok Commons,tile,212684
+429,6,Gordok Commons,tile,212686
+429,6,Gordok Commons,tile,212687
+429,6,Gordok Commons,tile,212720
+429,6,Gordok Commons,tile,212721
+429,6,Gordok Commons,tile,212722
+429,6,Gordok Commons,tile,212723
+429,6,Gordok Commons,tile,212724
+429,6,Gordok Commons,tile,212725
+429,6,Gordok Commons,tile,212732
+429,6,Gordok Commons,tile,212762
+429,6,Gordok Commons,tile,444717
+429,6,Gordok Commons,tile,444718
+429,6,Gordok Commons,tile,444719
+429,6,Gordok Commons,tile,444720
+429,6,Gordok Commons,tile,444721
+429,6,Gordok Commons,tile,444722
+429,6,Gordok Commons,tile,444723
+429,6,Gordok Commons,tile,444724
+429,6,Gordok Commons,tile,444725
+429,6,Gordok Commons,tile,444726
+429,6,Gordok Commons,tile,444727
+429,6,Gordok Commons,tile,444728
+429,6,Gordok Commons,tile,444810

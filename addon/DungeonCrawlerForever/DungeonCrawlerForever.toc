@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16002, 16001
 ## Title: Dungeon Crawler Forever
 ## Notes: Dungeon and raid maps with clickable bosses, loot and abilities for WoW Forever. Opens from the world map or with the map key inside a dungeon.
 ## Author: Per
@@ -15,6 +15,7 @@
 
 Data\Art.lua
 Data\ArtForever.lua
+Data\ArtStitched.lua
 Data\ArtCustom.lua
 Data\Dungeons.lua
 Data\Entrances.lua
@@ -52,6 +53,7 @@ UI\MinimapButton.lua
 UI\PadLegend.lua
 UI\Kit.lua
 UI\View.lua
+UI\Shell.lua
 UI\Quests.lua
 UI\Tracker.lua
 UI\Records.lua
@@ -61,6 +63,7 @@ UI\Entrances.lua
 UI\Journal.lua
 UI\Welcome.lua
 UI\WhatsNew.lua
+UI\MapStyle.lua
 UI\OpenMap.lua
 UI\RouteUI.lua
 UI\Options.lua

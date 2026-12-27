@@ -5,9 +5,9 @@ local _, ns = ...
 
 local WIDTH, PAD, TITLE_H = 480, 18, 26
 local MAX_BODY = 260
-local BANNER = "Interface\\AddOns\\DungeonCrawlerForever\\Art\\welcome-banner" -- the welcome window's banner (1024x512, the top 338 rows)
-local BANNER_V = 0.6602
-local BANNER_H = math.floor((WIDTH - 16) * 661 / 2000 + 0.5)
+local BANNER = "Interface\\AddOns\\DungeonCrawlerForever\\Art\\dc-banner" -- the wide banner (1024x256, the top 170 rows; tools/make_banner.py)
+local BANNER_V = 170 / 256
+local BANNER_H = math.floor((WIDTH - 16) * 170 / 1024 + 0.5)
 local GOLD = "|cffffd100"
 local f
 
@@ -35,6 +35,8 @@ local function build()
     f.head:SetJustifyH("LEFT")
 
     f.scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+
+    ns.Kit.SmoothWheel(f.scroll)
     f.scroll:SetPoint("TOPLEFT", f.head, "BOTTOMLEFT", 0, -10)
     f.scroll:SetWidth(WIDTH - 2 * PAD - 26) -- (a scroll frame needs a width of its own; the bar sits in the 26 px to its right)
     f.child = CreateFrame("Frame", nil, f.scroll)
@@ -103,6 +105,7 @@ function ns.MaybeWhatsNew()
     if not db.welcomed or not (ns.Changelog and ns.Changelog.version == v) then return end
     local blocked = (InCombatLockdown and InCombatLockdown()) or (IsInInstance and IsInInstance())
         or (_G.DungeonMapWelcomeFrame and _G.DungeonMapWelcomeFrame:IsShown())
+        or (_G.DungeonMapStylePick and _G.DungeonMapStylePick:IsShown())
         or (_G.DungeonMapRunDone and _G.DungeonMapRunDone:IsShown())
         or (_G.DungeonMapKeyCapture and _G.DungeonMapKeyCapture:IsShown())
         or (_G.DungeonMapShareConfirm and _G.DungeonMapShareConfirm:IsShown())

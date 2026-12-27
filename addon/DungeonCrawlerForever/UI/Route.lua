@@ -7,17 +7,26 @@ local _, ns = ...
 -- then the legs ahead, then the active leg. One pool per layer (a line keeps the layer it was created in).
 local LAYER = { done = 1, skipped = 1, gapped = 1, later = 2, active = 3 }
 local lines, badges, dots, steps = { {}, {}, {} }, {}, {}, {}
+local glows = {} -- a wide, soft line under the leg you are on (the way to the next boss)
 local handles = {} -- while drawing: a dot on every plain point of the route (click one to add the next points after it)
 local cursorRing, cutRing
 -- Every leg of the route (the way to one boss) has its own colour; the progress shows in how strong it is: the way to the next boss is bold,
 -- legs you have done are faint, legs ahead are normal, a skipped leg is grey.
-local LEG_COLORS = { { 0.35, 0.65, 1 }, { 1, 0.6, 0.25 }, { 0.45, 0.85, 0.45 }, { 1, 0.5, 0.8 }, { 0.95, 0.88, 0.35 }, { 0.55, 0.2, 0.9 }, { 0.4, 0.95, 0.9 }, { 1, 0.45, 0.4 } }
+-- Bright colours; the leg you are on gets a soft glow (several wider, fainter lines under it).
+local LEG_COLORS = { { 0.35, 0.65, 1 }, { 1, 0.6, 0.25 }, { 0.45, 0.9, 0.45 }, { 1, 0.5, 0.8 }, { 0.98, 0.9, 0.35 }, { 0.7, 0.4, 1 }, { 0.4, 0.95, 0.9 }, { 1, 0.45, 0.4 } }
+local LAYER_SUB = { 1, 3, 5 } -- draw sublevels of the lines by layer: done / later / active; the casings are at 2, the glow at 4, the badges above (6, 7)
+local GLOW_COLOR = { 0.95, 0.78, 0.28 }
+local GLOW = { { 15, 0.05 }, { 12, 0.07 }, { 9, 0.10 }, { 6, 0.14 }, { 3.5, 0.2 } } -- { extra thickness, alpha }: stacked from the widest and faintest in, so the edge fades out
 local GREY = { 0.55, 0.55, 0.55 }
 local DARK = { 0.28, 0.28, 0.28 } -- the part behind a cut: dark grey, clearly different from the coloured legs
 local STYLE = { done = { 0.35, 2 }, active = { 1, 4 }, later = { 0.8, 2.5 }, skipped = { 0.45, 2 }, gapped = { 0.7, 3 } } -- alpha, thickness
 local function legColor(leg) return LEG_COLORS[(leg - 1) % #LEG_COLORS + 1] end
 
-local function key(wing) return wing or 0 end
+-- The routes of the stitched map style are a set of their own (a route drawn on the painted map does not fit the other picture): they live under the wing number
+-- + 1000 (shipped: data/manual/routes.csv rows with wing 1000, made by tools/derive_stitched.py; the player's own: the same slot in DungeonMapDB).
+local function key(wing, instanceID)
+    return (wing or 0) + ((instanceID and ns.StitchedActive and ns.StitchedActive(instanceID)) and 1000 or 0)
+end
 -- the colour of leg n (the way to the n-th stop), for the number badges in the sidebar's Route tab
 function ns.RouteLegColor(n)
     local c = legColor(n)
@@ -60,10 +69,10 @@ ns.ROUTE_FULL = FULL
 ns.routeLock = ns.routeLock or {} -- instance -> time() the player picked a route by hand: the kills stop switching it for the rest of that visit
 
 local function shippedDefault(instanceID, wing)
-    return ns.RouteData and ns.RouteData[instanceID] and ns.RouteData[instanceID][key(wing)]
+    return ns.RouteData and ns.RouteData[instanceID] and ns.RouteData[instanceID][key(wing, instanceID)]
 end
 local function shippedNamed(instanceID, wing)
-    return ns.RouteVariantData and ns.RouteVariantData[instanceID] and ns.RouteVariantData[instanceID][key(wing)] or {}
+    return ns.RouteVariantData and ns.RouteVariantData[instanceID] and ns.RouteVariantData[instanceID][key(wing, instanceID)] or {}
 end
 local function savedNamed(instanceID, wing, create)
     if not DungeonMapDB then return nil end
@@ -79,10 +88,10 @@ local function savedNamed(instanceID, wing, create)
         byInst = {}
         all[instanceID] = byInst
     end
-    local arr = byInst[key(wing)]
+    local arr = byInst[key(wing, instanceID)]
     if not arr and create then
         arr = {}
-        byInst[key(wing)] = arr
+        byInst[key(wing, instanceID)] = arr
     end
     return arr
 end
@@ -91,19 +100,19 @@ local function findNamed(arr, name)
 end
 local function savedDefault(instanceID, wing)
     local r = DungeonMapDB and DungeonMapDB.routes and DungeonMapDB.routes[instanceID]
-    return r and r[key(wing)] or nil
+    return r and r[key(wing, instanceID)] or nil
 end
 
 -- A Main route that was given a name is no longer listed as "Main route" (DungeonMapDB.routeMainHidden[instance][wing]); deleting that named route brings it back.
 local function mainHidden(instanceID, wing)
     local h = DungeonMapDB and DungeonMapDB.routeMainHidden
-    return h and h[instanceID] and h[instanceID][key(wing)] or false
+    return h and h[instanceID] and h[instanceID][key(wing, instanceID)] or false
 end
 local function setMainHidden(instanceID, wing, v)
     DungeonMapDB.routeMainHidden = DungeonMapDB.routeMainHidden or {}
     local h = DungeonMapDB.routeMainHidden
     h[instanceID] = h[instanceID] or {}
-    h[instanceID][key(wing)] = v or nil
+    h[instanceID][key(wing, instanceID)] = v or nil
 end
 
 -- The routes of a dungeon to choose between, in order: { { name = nil | "Living side" | "Full run", label } }. One entry when there is nothing to choose.
@@ -123,7 +132,7 @@ end
 -- The route shown now: its name (nil = the unnamed one, FULL = the combined view).
 function ns.RouteActive(instanceID, wing)
     local list = ns.RouteVariants(instanceID, wing)
-    local sel = DungeonMapDB and DungeonMapDB.routeSel and DungeonMapDB.routeSel[instanceID] and DungeonMapDB.routeSel[instanceID][key(wing)]
+    local sel = DungeonMapDB and DungeonMapDB.routeSel and DungeonMapDB.routeSel[instanceID] and DungeonMapDB.routeSel[instanceID][key(wing, instanceID)]
     for _, v in ipairs(list) do if v.name == sel then return v.name end end
     return list[1].name
 end
@@ -131,7 +140,7 @@ end
 function ns.RouteSelect(instanceID, wing, name, byHand)
     DungeonMapDB.routeSel = DungeonMapDB.routeSel or {}
     DungeonMapDB.routeSel[instanceID] = DungeonMapDB.routeSel[instanceID] or {}
-    DungeonMapDB.routeSel[instanceID][key(wing)] = name
+    DungeonMapDB.routeSel[instanceID][key(wing, instanceID)] = name
     if byHand then ns.routeLock[instanceID] = time() end
     ns.routeAt, ns.routePick = nil, nil
 end
@@ -176,7 +185,7 @@ local function fullRoute(instanceID, wing)
             if l and #l > 0 then srcs[#srcs + 1] = l; sig[#sig + 1] = #l end
         end
     end
-    local ck = instanceID .. "/" .. key(wing)
+    local ck = instanceID .. "/" .. key(wing, instanceID)
     local c = fullCache[ck]
     local same = c and #c.srcs == #srcs
     if same then for i, l in ipairs(srcs) do if c.srcs[i] ~= l or c.sig[i] ~= sig[i] then same = false break end end end
@@ -239,11 +248,11 @@ local function routeFor(instanceID, wing, create)
         byInst = {}
         DungeonMapDB.routes[instanceID] = byInst
     end
-    local r = byInst[key(wing)]
+    local r = byInst[key(wing, instanceID)]
     if not r and create then
         local shipped = shippedDefault(instanceID, wing)
         r = shipped and copyRoute(shipped) or {}
-        byInst[key(wing)] = r
+        byInst[key(wing, instanceID)] = r
     end
     return r
 end
@@ -277,7 +286,7 @@ local function renameMain(instanceID, wing, newName)
     if not src or #src == 0 then return nil, "Draw the route first." end
     local arr = savedNamed(instanceID, wing, true)
     arr[#arr + 1] = { name = newName, pts = copyRoute(src), fromMain = true }
-    if saved then DungeonMapDB.routes[instanceID][key(wing)] = nil end
+    if saved then DungeonMapDB.routes[instanceID][key(wing, instanceID)] = nil end
     setMainHidden(instanceID, wing, true)
     ns.RouteSelect(instanceID, wing, newName)
     return newName
@@ -374,7 +383,7 @@ end
 local history, historyKey = {}, nil
 
 local function mark(instanceID, wing)
-    local k = instanceID .. "/" .. key(wing) .. "/" .. tostring(ns.RouteActive(instanceID, wing))
+    local k = instanceID .. "/" .. key(wing, instanceID) .. "/" .. tostring(ns.RouteActive(instanceID, wing))
     if historyKey ~= k then history, historyKey = {}, k end
 end
 
@@ -578,7 +587,7 @@ function ns.RouteReset(instanceID, wing)
         return
     end
     local byInst = DungeonMapDB.routes and DungeonMapDB.routes[instanceID]
-    if byInst then byInst[key(wing)] = nil end
+    if byInst then byInst[key(wing, instanceID)] = nil end
 end
 
 -- Is the route tool active? Developers use it from edit mode; players start it from the "Draw your own route" link under the map.
@@ -755,7 +764,7 @@ ns.RouteSmooth = smooth -- for the smoke test
 
 function ns.RenderRoute(host, art, instanceID, wing, floor, toDisplay, bosses, show)
     local route = show and ns.RouteVisible() and floor and ns.GetRoute(instanceID, wing) or nil
-    local nl, nb, nd, ns_ = { 0, 0, 0 }, 0, 0, 0
+    local nl, nb, nd, ns_, ng = { 0, 0, 0 }, 0, 0, 0, 0
     if route and #route > 0 then
         local W, H = art:GetWidth(), art:GetHeight()
         local prog = ns.RouteProgress(instanceID, wing, bosses)
@@ -793,7 +802,7 @@ function ns.RenderRoute(host, art, instanceID, wing, floor, toDisplay, bosses, s
             nl[layer] = nl[layer] + 1
             local ln = lines[layer][nl[layer]]
             if not ln then
-                ln = host:CreateLine(nil, "ARTWORK", nil, 2 + layer) -- sublevels 3 / 4 / 5: below the badges (6, 7)
+                ln = host:CreateLine(nil, "ARTWORK", nil, LAYER_SUB[layer]) -- sublevels 1 / 3 / 5: below the badges (6, 7)
                 lines[layer][nl[layer]] = ln
             end
             ln:SetThickness(th)
@@ -801,6 +810,21 @@ function ns.RenderRoute(host, art, instanceID, wing, floor, toDisplay, bosses, s
             ln:SetStartPoint("TOPLEFT", host, a[1], a[2])
             ln:SetEndPoint("TOPLEFT", host, b[1], b[2])
             ln:Show()
+            if status == "active" then -- the glow: the same path five times, from wide and faint to narrow and stronger, under the bold line (a blurred edge)
+                for _, g5 in ipairs(GLOW) do
+                    ng = ng + 1
+                    local gl = glows[ng]
+                    if not gl then
+                        gl = host:CreateLine(nil, "ARTWORK", nil, 4)
+                        glows[ng] = gl
+                    end
+                    gl:SetThickness(th + g5[1])
+                    gl:SetColorTexture(GLOW_COLOR[1], GLOW_COLOR[2], GLOW_COLOR[3], g5[2]) -- the gold of the boss portraits' rims, for every leg
+                    gl:SetStartPoint("TOPLEFT", host, a[1], a[2])
+                    gl:SetEndPoint("TOPLEFT", host, b[1], b[2])
+                    gl:Show()
+                end
+            end
         end
         -- the route is cut into runs of connected points (a linked door / stair or a point on another floor ends a run); each run is smoothed
         -- and every piece of it takes the colour and strength of its leg
@@ -953,6 +977,7 @@ function ns.RenderRoute(host, art, instanceID, wing, floor, toDisplay, bosses, s
     end
     for layer = 1, 3 do
         for q = nl[layer] + 1, #lines[layer] do lines[layer][q]:Hide() end
+        for q = ng + 1, #glows do glows[q]:Hide() end
     end
     if not (route and #route > 0) then
         for q = 1, #handles do handles[q]:Hide() end

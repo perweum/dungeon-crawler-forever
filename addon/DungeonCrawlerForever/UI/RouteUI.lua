@@ -597,6 +597,22 @@ end
 local corner
 function ui.Corner() return corner end
 
+-- What the tool row above the map (UI/Shell.lua) shows about routes and quest markers: the same rules the corner buttons used.
+function ui.ToolState()
+    local st = state()
+    local idle = not ns.editing and not ns.routeDraw and st.instanceID and ns.RouteAvailable() and true or false
+    local route = idle and ns.GetRoute(st.instanceID, st.wing)
+    local many = idle and #ns.RouteVariants(st.instanceID, st.wing) > 1
+    return {
+        idle = idle,
+        has = (route and #route > 1) and true or false,
+        many = many and true or false,
+        label = many and ui.RouteLabel(st.instanceID, st.wing) or nil,
+        editText = (route and #route > 1) and "Edit route" or "Draw a route",
+        quests = (not ns.editing and not ns.routeDraw and st.instanceID and ns.HasQuestMarkers(st.instanceID)) and true or false,
+    }
+end
+
 function ui.UpdateCorner(view, showMap)
     if not corner then
         corner = {}
@@ -639,5 +655,8 @@ function ui.UpdateCorner(view, showMap)
     if many then
         local label = ui.RouteLabel(st.instanceID, st.wing)
         corner.pick:SetText(#label > 22 and (label:sub(1, 21) .. "...") or label)
+    end
+    if ns.Shell and ns.Shell.frame then -- the tool row carries these now (Route, Quests, the route picker, Edit route): the corner is empty
+        for _, b in pairs({ corner.edit, corner.toggle, corner.quests, corner.pick }) do b:Hide() end
     end
 end

@@ -26,15 +26,35 @@ local function windowMode()
     return (ok and max) and "full" or "small"
 end
 
-local function sideMode()
-    local m = state.tempMode
-    if not m then
-        local c = DungeonMapDB and DungeonMapDB.sideChoice
-        m = c and c[windowMode()]
+-- The pages (Bosses, Quests, Highscore) use their side by side layout when the window is wide enough (the full-size map); in the small map they use the narrow
+-- layouts of the boss panel (one column, details under the list).
+local PAGE_WIDE_MIN = 900
+local function pageWide()
+    return view ~= nil and (view:GetWidth() or 0) >= PAGE_WIDE_MIN
+end
+ns.PageWide = function() return pageWide() end
+
+-- the header, tool row and footer (UI/Shell.lua) must never break the map: an error there is kept and said once in chat
+local function shellCall(fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then
+        ns.shellError = tostring(err)
+        if not ns.shellErrorSaid then
+            ns.shellErrorSaid = true
+            ns.Print("Header problem (please report): " .. ns.shellError)
+        end
     end
-    if m == "wide" then return "side" end -- the wide view is gone (D-090): the panel is the same one, beside the map
+end
+
+local function sideMode()
+    local pg = state.page -- the header's tabs (UI/Shell.lua, D-109): Bosses, Quests and Highscore are the sidebar over the whole view, Settings has its own page over the map
+    if pg == "bosses" or pg == "quests" or pg == "records" then return "wide" end
+    if pg == "settings" then return "hidden" end
+    if ns.editing then return "side" end -- edit mode picks bosses, quests and markers in the sidebar
+    local m = state.tempMode
+    if m == "wide" then return "side" end -- (a temporary "wide" from before the tabs: the panel beside the map)
     if m == "side" or m == "hidden" then return m end
-    return windowMode() == "full" and "side" or "hidden"
+    return (DungeonMapDB and DungeonMapDB.bossRail) and "side" or "hidden" -- the boss panel opens when a boss is clicked on the map (or stays open: option); Bosses tab = the whole view
 end
 -- The compact world map has less canvas because Blizzard keeps the quest log beside it. Keep the panel narrower
 -- there, and let the dungeon art use the width this returns; do not resize or move Blizzard's own frames.
@@ -124,7 +144,7 @@ local function onPinEnter(self)
     if not b.trash then
         for _, s in ipairs(ns.BossQuestSources(state.instanceID, b.name)) do GameTooltip:AddLine(ns.QuestSourceText(s), 0.55, 0.85, 1, true) end
     end
-    if not ns.editing then GameTooltip:AddLine("Double-click: wide view with loot", 0.7, 0.7, 0.7) end
+    if not ns.editing then GameTooltip:AddLine("Double-click: open in the Bosses tab", 0.7, 0.7, 0.7) end
     if ns.editing then GameTooltip:AddLine("Edit mode: click the map to move this boss", 1, 0.82, 0) end
     GameTooltip:Show()
 end
@@ -205,7 +225,7 @@ local function createPin(parent)
         if sideMode() == "hidden" and not ns.editing then
             state.selected = self.boss.id
             showBossTab()
-            ns.SetSideMode("side", true)
+            ns.SetSideMode("side", true) -- the boss panel opens beside the map: you stay on the map
         else
             selectBoss(self.boss, false)
         end
@@ -214,7 +234,7 @@ local function createPin(parent)
         if ns.editing then return end
         state.scrollTo = self.boss.id
         selectBoss(self.boss, false)
-        if sideMode() ~= "wide" then ns.SetSideMode("wide", true) end
+        if state.page ~= "bosses" then ns.SetPage("bosses") end
     end)
     return p
 end
@@ -548,6 +568,12 @@ local TILE_START_ZOOM = 1.3
 local TILE_START_VIEW = {
     [929741] = { k = 3.125, x = 0.3314, y = 0.5299 }, -- Blackmaw Hold
     [930011] = { k = 3.906, x = 0.5136, y = 0.4682 }, -- The Shaper's Terrace
+    [900361] = { k = 2.6, x = 0.207, y = 0.516 }, -- Deadmines (the entrance of the painted map carried onto the stitched picture)
+    [929591] = { k = 4.5, x = 0.45, y = 0.33 }, -- Dalaran, The Underbelly: the view centre lies right of and below the recorded entrance (0.361, 0.304), so the entrance sits at the left of the window
+    [929701] = { k = 3.5, x = 0.585, y = 0.475 }, -- The Drowned City: centred left of the recorded entrance (0.642, 0.475), so the entrance is at the right of the window
+    [902091] = { k = 2.2, x = 0.62, y = 0.74 }, -- Zul'Farrak (the entrance of the painted map carried onto the terrain picture: 0.693, 0.855)
+    [929981] = { k = 4, x = 0.587, y = 0.363 }, -- Excavation Site: Wetlands (the entrance, worked out from the painted map and the three bosses placed on both)
+    [929991] = { k = 2.2, x = 0.51, y = 0.24 }, -- Ruins of Lordaeron (the walled city, north gate = entrance)
 }
 
 local function resetZoom(floor)
@@ -653,6 +679,8 @@ local function layoutArt(floor)
             t.mask = nil
         end
         t:SetTexCoord(0, 1, 0, 1)
+        t:SetRotation(0)
+        t:SetDrawLayer("ARTWORK", 0)
         t:ClearAllPoints()
         t:Show()
         return t
@@ -713,7 +741,9 @@ local function layoutArt(floor)
             local t = tileTex()
             t:SetSize(tw + 0.6, th + 0.6) -- tiny overlap hides hairline seams between large outdoor tiles
             t:SetPoint("TOPLEFT", art, "TOPLEFT", tl[2] * s, -tl[3] * s)
-            t:SetTexture(tl[1])
+            t:SetDrawLayer("ARTWORK", tl[1] == "@dark" and -2 or (tl[7] or 0)) -- (the dark plates always under the tiles: the pool of textures is reused, creation order says nothing)
+            if tl[1] == "@dark" then t:SetColorTexture(0.045, 0.04, 0.035, 1) else t:SetTexture(tl[1]) end -- (@dark: a plain dark plate under the tiles, the footprint of the building)
+            if floor.rot then t:SetRotation(math.rad(-(floor.rot + (tl[6] or 0)))) end -- a stitched map turned to the painted map's orientation: every tile about its own centre (D-108)
         end
     else
         local tw = floor.tile * s
@@ -955,6 +985,8 @@ function ns.HideCrumbs() if crumbs then crumbs:Hide() end end
 -- Boss cards (top) and the selected boss's loot (below); on a wide sidebar they sit side by side.
 local CARD_H, ITEM_H, GAP = 40, 40, 3
 local BRONZE = { 0.55, 0.41, 0.21 }
+local TY -- the type scale of the page being laid out (Kit.Type; set in layoutPanel)
+local function ty() return TY or ns.Kit.Type(false) end
 local S = 1 -- interface scale of the sidebar: 1.6 in wide mode (bigger rows, buttons and text)
 
 local function styleCard(r)
@@ -965,7 +997,7 @@ local function styleCard(r)
     r.icon:SetSize(30 * S, 30 * S)
     r.check:SetSize(16 * S, 16 * S)
     r.bar:SetWidth(3 * S)
-    r.text:SetFontObject(big and "GameFontHighlightLarge" or "GameFontHighlight")
+    r.text:SetFontObject(ty().body)
 end
 
 local function styleItem(r)
@@ -973,9 +1005,9 @@ local function styleItem(r)
     r:SetHeight(ITEM_H * S)
     r.iconBack:SetSize(34 * S, 34 * S)
     r.icon:SetSize(30 * S, 30 * S)
-    r.pct:SetFontObject(big and "GameFontNormalLarge" or "GameFontNormal")
-    r.text:SetFontObject(big and "GameFontHighlightLarge" or "GameFontHighlight")
-    r.sub:SetFontObject(big and "GameFontHighlight" or "GameFontHighlightSmall")
+    r.pct:SetFontObject(ty().name)
+    r.text:SetFontObject(ty().body)
+    r.sub:SetFontObject(ty().small)
     r.sub:SetTextColor(0.7, 0.7, 0.7)
 end
 
@@ -1043,7 +1075,7 @@ local function createRow(i)
     end)
     r:SetScript("OnDoubleClick", function(self) -- double click: open this boss in the wide view
         selectBoss(self.boss, true)
-        if sideMode() ~= "wide" and not ns.editing then ns.SetSideMode("wide", true) end
+        if state.page ~= "bosses" and not ns.editing then ns.SetPage("bosses") end
     end)
     return r
 end
@@ -1296,9 +1328,9 @@ local function showAbility(row, id, compact)
     row.name:SetPoint("RIGHT", row.meta, "LEFT", -6, 0)
     row.meta:ClearAllPoints()
     row.meta:SetPoint(compact and "RIGHT" or "TOPRIGHT", -8, compact and 0 or -8)
-    row.name:SetFontObject(big and "GameFontNormalLarge" or "GameFontNormal")
-    row.desc:SetFontObject(big and "GameFontHighlight" or "GameFontHighlightSmall")
-    row.meta:SetFontObject(big and "GameFontHighlight" or "GameFontHighlightSmall")
+    row.name:SetFontObject(ty().name)
+    row.desc:SetFontObject(ty().small)
+    row.meta:SetFontObject(ty().small)
     row.meta:SetTextColor(0.7, 0.7, 0.7)
     row.icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     row.name:SetText("Spell " .. id)
@@ -1334,15 +1366,17 @@ end
 local levelLabel = function(d) return ns.LevelLabel(d) end
 
 local function buildDungeonList()
-    local p = CreateFrame("Frame", nil, panel, "BackdropTemplate")
+    local p = CreateFrame("Frame", nil, (ns.Shell and ns.Shell.frame) or panel, "BackdropTemplate")
     p:SetSize(sideWidth() - 2 * ns.Kit.PAD, 430) -- as wide as the panel's inside and under the title: it never reaches over the map or the tabs of the map
     p:SetFrameStrata("DIALOG")
-    p:SetPoint("TOPLEFT", panel.dungeonButton, "BOTTOMLEFT", -4, -2)
+    p:SetFrameLevel(((ns.Shell and ns.Shell.frame) or panel):GetFrameLevel() + 50)
+    p:SetPoint("TOPLEFT", (ns.Shell and ns.Shell.dungeonButton) or panel.dungeonButton, "BOTTOMLEFT", -4, -2)
     p:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
     p:SetBackdropColor(0, 0, 0, 0.94)
     p:EnableMouse(true)
     local scroll = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(scroll)
     scroll:SetPoint("TOPLEFT", 6, -6)
     scroll:SetPoint("BOTTOMRIGHT", -26, 6)
     ns.Kit.ScrollFade(scroll, { 0, 0, 0 })
@@ -1422,16 +1456,17 @@ local function createBox(parent)
     b.fill, b.edges, b.cuts = {}, {}, {}
     for i = 1, 3 do -- the fill is a cross of three bands, so the cut corners stay empty
         b.fill[i] = b:CreateTexture(nil, "BACKGROUND")
-        b.fill[i]:SetColorTexture(0, 0, 0, 0.35)
+        b.fill[i]:SetColorTexture(0.10, 0.088, 0.068, 1)
     end
     for i = 1, 4 do
         b.edges[i] = b:CreateTexture(nil, "BORDER")
-        b.edges[i]:SetColorTexture(BRONZE[1], BRONZE[2], BRONZE[3], 1)
+        b.edges[i]:SetColorTexture(0.26, 0.21, 0.14, 1)
         b.cuts[i] = b:CreateLine(nil, "BORDER")
-        b.cuts[i]:SetThickness(1.2)
-        b.cuts[i]:SetColorTexture(BRONZE[1], BRONZE[2], BRONZE[3], 1)
+        b.cuts[i]:SetThickness(1)
+        b.cuts[i]:SetColorTexture(0.26, 0.21, 0.14, 0)
     end
     function b:SetCut(c)
+        c = 0 -- square corners in the new look
         local f, e, l = self.fill, self.edges, self.cuts
         f[1]:ClearAllPoints(); f[1]:SetPoint("TOPLEFT", 0, -c); f[1]:SetPoint("BOTTOMRIGHT", 0, c)
         f[2]:ClearAllPoints(); f[2]:SetPoint("TOPLEFT", c, 0); f[2]:SetPoint("TOPRIGHT", -c, 0); f[2]:SetHeight(c)
@@ -1448,6 +1483,12 @@ local function createBox(parent)
     b:SetCut(7)
     b.title = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     b.title:SetPoint("TOPLEFT", 12, -8)
+    b.title:SetTextColor(1, 0.82, 0)
+    b.rule = b:CreateTexture(nil, "ARTWORK") -- the line under the gold title
+    b.rule:SetColorTexture(0.55, 0.41, 0.21, 0.8)
+    b.rule:SetHeight(1)
+    b.rule:SetPoint("TOPLEFT", b.title, "BOTTOMLEFT", -2, -5)
+    b.rule:SetPoint("RIGHT", b, "RIGHT", -10, 0)
     return b
 end
 ns.CreateBox = createBox
@@ -1463,20 +1504,20 @@ local function buildPanel()
     panel:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", -6, 6)
     panel:EnableMouse(true)
     panel.bg = panel:CreateTexture(nil, "BACKGROUND")
-    panel.bg:SetAtlas("heavybronze-frame-background") -- Forever's brown grainy panel texture
-    panel.bg:SetPoint("TOPLEFT", 3, -3)
-    panel.bg:SetPoint("BOTTOMRIGHT", -3, 3)
-    -- thin golden-bronze outer border around the whole sidebar (the game's tooltip border; plain backdrop as fallback)
-    local ok, ob = pcall(CreateFrame, "Frame", nil, panel, "TooltipBorderBackdropTemplate")
-    if not (ok and ob) then
-        ob = CreateFrame("Frame", nil, panel, "BackdropTemplate")
-        pcall(ob.SetBackdrop, ob, { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14 })
+    panel.bg:SetColorTexture(0.078, 0.067, 0.05, 1) -- the dark content of the new look (D-109)
+    panel.bg:SetPoint("TOPLEFT", 1, -1)
+    panel.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+    -- a thin bronze line round the whole panel
+    panel.edges = {}
+    for i = 1, 4 do
+        local t = panel:CreateTexture(nil, "BORDER")
+        t:SetColorTexture(0.45, 0.34, 0.17, 1)
+        panel.edges[i] = t
     end
-    ob:SetAllPoints(panel)
-    ob:SetFrameLevel(base + 1)
-    pcall(ob.SetBackdropColor, ob, 0, 0, 0, 0)
-    pcall(ob.SetBackdropBorderColor, ob, 0.78, 0.6, 0.32, 1)
-    panel.border = ob
+    panel.edges[1]:SetPoint("TOPLEFT"); panel.edges[1]:SetPoint("TOPRIGHT"); panel.edges[1]:SetHeight(1)
+    panel.edges[2]:SetPoint("BOTTOMLEFT"); panel.edges[2]:SetPoint("BOTTOMRIGHT"); panel.edges[2]:SetHeight(1)
+    panel.edges[3]:SetPoint("TOPLEFT"); panel.edges[3]:SetPoint("BOTTOMLEFT"); panel.edges[3]:SetWidth(1)
+    panel.edges[4]:SetPoint("TOPRIGHT"); panel.edges[4]:SetPoint("BOTTOMRIGHT"); panel.edges[4]:SetWidth(1)
 
     -- the header's buttons (D-090): minimize (the panel shrinks to its "Bosses & loot" tab; it does not close anything) and the options gear, the same size,
     -- always at the right end of the title row
@@ -1544,6 +1585,7 @@ local function buildPanel()
     -- boss cards
     panel.bossBox = createBox(panel)
     panel.bossScroll = CreateFrame("ScrollFrame", nil, panel.bossBox, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(panel.bossScroll)
     ns.Kit.ScrollFade(panel.bossScroll, nil, 24)
     panel.bossScroll:SetPoint("TOPLEFT", 6, -26)
     panel.bossScroll:SetPoint("BOTTOMRIGHT", -26, 6)
@@ -1581,6 +1623,7 @@ local function buildPanel()
     lb.status:SetPoint("RIGHT", hf, "RIGHT", -10, 0)
     lb.status:SetJustifyH("LEFT")
     panel.lootScroll = CreateFrame("ScrollFrame", nil, lb, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(panel.lootScroll)
     panel.lootScroll:SetPoint("TOPLEFT", 6, -76)
     panel.lootScroll:SetPoint("BOTTOMRIGHT", -26, 6)
     panel.lootContent = CreateFrame("Frame", nil, panel.lootScroll)
@@ -1595,6 +1638,7 @@ local function buildPanel()
     panel.abilBox.note:SetJustifyH("LEFT")
     panel.abilBox.note:SetWordWrap(true)
     panel.abilScroll = CreateFrame("ScrollFrame", nil, panel.abilBox, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(panel.abilScroll)
     panel.abilScroll:SetPoint("TOPLEFT", 6, -100)
     panel.abilScroll:SetPoint("BOTTOMRIGHT", -26, 6)
     panel.abilContent = CreateFrame("Frame", nil, panel.abilScroll)
@@ -1609,6 +1653,7 @@ local function buildPanel()
     -- the whole Bosses tab scrolls as one page: the boss list, the abilities and the loot are three boxes of their own size, one under the other, in one scroll
     -- (D-090). Only a very long boss list (Blackrock Depths) keeps a scroll of its own inside its box.
     panel.bossTab = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(panel.bossTab)
     panel.bossTab:SetFrameLevel(panel:GetFrameLevel() + 4)
     panel.bossTabContent = CreateFrame("Frame", nil, panel.bossTab)
     panel.bossTabContent:SetSize(10, 10)
@@ -1669,12 +1714,13 @@ ns.UpdateScrollbars = updateScrollbars
 
 local function layoutPanel(nBosses, nAbil)
     local mode = sideMode()
-    local wide = mode == "wide"
-    local pw = wide and (view:GetWidth() - 12) or sideWidth()
+    local wide = mode == "wide" and pageWide()
+    local pw = (mode == "wide") and (view:GetWidth() - 12) or sideWidth()
     local ph = view:GetHeight() - 12
     panel:SetWidth(pw)
     panel:SetShown(mode ~= "hidden")
-    view.sideTab:SetShown(mode == "hidden")
+    view.sideTab:SetShown(mode == "hidden" and not state.page) -- the way back to the boss panel while it is hidden (Map tab only)
+    TY = ns.Kit.Type(wide)
     local top = panel.listTop
     local bodyH = ph - top - 42
     local titleH = wide and 38 or 26
@@ -1694,23 +1740,30 @@ local function layoutPanel(nBosses, nAbil)
     lootBox.rim:SetSize(52 * S, 52 * S)
     lootBox.back:SetSize(46 * S, 46 * S)
     lootBox.portrait:SetSize(46 * S, 46 * S)
-    lootBox.name:SetFontObject(wide and "GameFontNormalHuge" or "GameFontNormalLarge")
-    lootBox.status:SetFontObject(wide and "GameFontHighlight" or "GameFontHighlightSmall")
+    lootBox.name:SetFontObject(TY.display)
+    lootBox.status:SetFontObject(TY.small)
     hf:SetHeight(hfH)
     panel.lootScroll:ClearAllPoints()
     local bossW, lootW
     if wide then
-        -- three columns: bosses | abilities | loot
-        local avail = pw - 28 - 16
+        -- the Bosses page of the header's tabs: three columns, bosses | abilities | loot, in the page's scroll, which is as tall as the view so nothing scrolls
+        local PG = ns.Kit.PAGE
+        local W = pw - 2 * PG.margin
+        local H = math.max(200, ph - top - PG.bottom)
+        panel.bossTab:ClearAllPoints()
+        panel.bossTab:SetPoint("TOPLEFT", panel, "TOPLEFT", PG.margin, -top)
+        panel.bossTab:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -PG.margin, PG.bottom)
+        panel.bossTabContent:SetSize(W, H)
+        local avail = W - 2 * PG.gap
         local bw = math.floor(avail * 0.27)
         local aw = math.floor(avail * 0.31)
         local lw = avail - bw - aw
-        bossBox:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, -top)
-        bossBox:SetSize(bw, bodyH)
-        abilBox:SetPoint("TOPLEFT", bossBox, "TOPRIGHT", 8, 0)
-        abilBox:SetSize(aw, bodyH)
-        lootBox:SetPoint("TOPLEFT", abilBox, "TOPRIGHT", 8, 0)
-        lootBox:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -14, 42)
+        bossBox:SetPoint("TOPLEFT", panel.bossTabContent, "TOPLEFT", 0, 0)
+        bossBox:SetSize(bw, H)
+        abilBox:SetPoint("TOPLEFT", bossBox, "TOPRIGHT", PG.gap, 0)
+        abilBox:SetSize(aw, H)
+        lootBox:SetPoint("TOPLEFT", abilBox, "TOPRIGHT", PG.gap, 0)
+        lootBox:SetSize(lw, H)
         hf:SetParent(abilBox)
         hf:SetPoint("TOPLEFT", abilBox, "TOPLEFT", 0, -titleH)
         hf:SetPoint("TOPRIGHT", abilBox, "TOPRIGHT", 0, -titleH)
@@ -1729,7 +1782,7 @@ local function layoutPanel(nBosses, nAbil)
         local W = pw - 8 - 26
         panel.bossTab:ClearAllPoints()
         panel.bossTab:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -top)
-        panel.bossTab:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -26, 42)
+        panel.bossTab:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -26, mode == "wide" and ns.Kit.PAGE.bottom or 42)
         panel.bossTabContent:SetWidth(W)
         bossBox:SetPoint("TOPLEFT", panel.bossTabContent, "TOPLEFT", 0, 0)
         bossBox:SetPoint("TOPRIGHT", panel.bossTabContent, "TOPRIGHT", 0, 0)
@@ -1762,7 +1815,7 @@ end
 -- abilities and the loot as tall as they are. The page (panel.bossTab) scrolls through all of it.
 local BOSS_ROWS = 8
 function ns.FinishBossTab(nBosses, nAbil, lootRows)
-    if not (panel and panel.bossTab and panel.bossTab:IsShown()) then return end
+    if not (panel and panel.bossTab and panel.bossTab:IsShown()) or (sideMode() == "wide" and pageWide()) then return end -- (the Bosses page has its own three columns)
     local titleH = 26
     local hfH = 72 * S
     local bh = titleH + math.min(math.max(nBosses, 1), BOSS_ROWS) * (CARD_H * S + GAP) + 12
@@ -1776,16 +1829,29 @@ function ns.FinishBossTab(nBosses, nAbil, lootRows)
     panel.bossTabContent:SetHeight(bh + ah + lh + 16)
 end
 
+-- The header's tabs: "map" (nil), "bosses", "quests", "records" or "settings". The sidebar's own content (boss cards, loot, abilities, quests, highscore) is the
+-- page, so the page decides which of its tabs is open.
+function ns.SetPage(page)
+    if page == "map" then page = nil end
+    if page and ns.editing then ns.ToggleEdit() end -- edit mode works on the map
+    state.page = page
+    state.tempMode = nil
+    state.tab = (page == "quests" or page == "records") and page or nil
+    if ns.EndRouteDrawing then ns.EndRouteDrawing() end
+    startView(state.floor)
+    ns.RefreshMap()
+end
+
 -- mode: "side" | "hidden" | "wide". temporary = only for this opening of the map (boss click, wide view); otherwise the choice is
 -- remembered for the current window size.
 function ns.SetSideMode(mode, temporary)
-    if mode == "wide" then mode = "side" end -- the wide view is gone (D-090)
+    if mode == "wide" then mode = "side" end -- (the pages of the header's tabs are the wide view now: ns.SetPage)
+    state.page = nil -- a sidebar mode is a way of showing the Map tab
     if temporary then
         state.tempMode = mode
     else
         state.tempMode = nil
-        DungeonMapDB.sideChoice = DungeonMapDB.sideChoice or {}
-        DungeonMapDB.sideChoice[windowMode()] = mode
+        DungeonMapDB.bossRail = (mode == "side") -- (the old per-window-size choice is the option "Boss list beside the map" now)
     end
     startView(state.floor)
     ns.RefreshMap()
@@ -2082,6 +2148,7 @@ local function buildView()
         if dungeonList then dungeonList:Hide() end
         if crumbs then crumbs:Hide() end
     end)
+    if ns.Shell then shellCall(ns.Shell.Build, view, c) end
     view:Hide()
 end
 
@@ -2090,6 +2157,10 @@ end
 local function toDisplay(floor, srcFloorID, x, y)
     if floor.combined then return ns.CombinedPoint(floor, srcFloorID, x, y) end
     if srcFloorID == floor.uiMapID then return x, y end
+    if floor.stitched and floor.from then -- a route or marker recorded on a painted floor, carried over (approximate, D-108)
+        local pf = ns.PaintedFloorOf(state.instanceID, srcFloorID)
+        if pf then return ns.PaintedToStitched(floor, pf, x, y) end
+    end
 end
 
 local linkLines = {}
@@ -2265,6 +2336,22 @@ function ns.RefreshMap()
     coverQuestLog()
     local id = state.instanceID
     local dungeon = ns.Dungeons[id]
+    -- the header's pages (UI/Shell.lua, D-109): a page the dungeon has no content for falls back to the Bosses page; the map gets what the header, tool row and footer leave
+    -- state.tab (the sidebar's own tab, also set from code) and state.page (the header's tab) are kept in step: a tab set from code opens its page
+    if not ns.editing then
+        local pg, tb = state.page, state.tab
+        if tb == "quests" or tb == "records" then
+            if pg ~= "settings" then state.page = tb end
+        elseif pg == "quests" or pg == "records" then
+            state.page = "bosses"
+        end
+    end
+    if state.page == "quests" and not (ns.HasQuests and ns.HasQuests(id)) then state.page, state.tab = "bosses", nil end
+    if state.page == "records" then
+        local okP, routeIDs = pcall(ns.OfficialRoutes, id, state.wing)
+        if not (okP and not (dungeon and dungeon.raid) and #routeIDs > 0) then state.page, state.tab = "bosses", nil end
+    end
+    if ns.Shell then shellCall(ns.Shell.Layout, container()) end
     local floors = ns.GetFloors(id, state.wing)
     local artFloors = floors -- the floors that have their own art (not the combined map): overview and strip show these
     if floors and floors[#floors].combined then
@@ -2279,62 +2366,64 @@ function ns.RefreshMap()
     state.floor = floor
     local mode = sideMode()
     local showMap = mode ~= "wide"
-    S = showMap and 1 or 1.6 -- wide mode: everything in the sidebar is 60 % bigger
+    S = 1 -- the pages (Bosses, Quests, Highscore) use the same text sizes as the boss panel beside the map
 
     -- header: title (opens the dungeon list), wing row, level, saved line, floor row; rows without content take no space
     -- one header row: title (opens the dungeon list) on the left; gear and minimize together on the right (Kit sizes, not scaled)
-    panel.minimizeButton:Show()
-    panel.optionsButton:Show()
-    panel.dungeonButton:ClearAllPoints()
-    panel.dungeonButton:SetPoint("TOPLEFT", ns.Kit.PAD + 2, -ns.Kit.PAD)
-    panel.dungeonButton:SetPoint("TOPRIGHT", -(ns.Kit.PAD + 2 * ns.Kit.ICON + ns.Kit.GAP + 8), -ns.Kit.PAD)
-    panel.dungeonButton:SetHeight(26 * S)
-    panel.dungeonButton.arrow:SetSize(16 * S, 16 * S)
-    panel.dungeonButton.label:SetFontObject(S > 1 and "GameFontNormalHuge" or "GameFontNormalLarge")
-    panel.dungeonButton.label:SetText(ns.DungeonTitle(id, state.wing))
-    panel.dungeonButton.label:SetTextColor(1, 0.82, 0)
-    do -- the title is cut with "..." when it is longer than the room beside the two icons (the arrow follows the text)
-        local room = sideWidth() - (2 * ns.Kit.PAD + 2) - (2 * ns.Kit.ICON + ns.Kit.GAP + 8) - 20 * S
-        local tw = ns.Kit.Measure(S > 1 and "GameFontNormalHuge" or "GameFontNormalLarge", ns.DungeonTitle(id, state.wing))
-        panel.dungeonButton.label:SetWordWrap(false)
-        panel.dungeonButton.label:SetWidth(math.max(40, math.min(tw + 2, room)))
-    end
+    -- the header (UI/Shell.lua) carries the dungeon and the options; the boss panel beside the map keeps its hide button (the plus tab at the top right brings it back)
+    panel.minimizeButton:SetShown(mode == "side")
+    panel.optionsButton:Hide()
+    panel.dungeonButton:Hide()
     local pw = (mode == "wide") and (view:GetWidth() - 12) or sideWidth()
-    local y = 12 + 26 * S + 8
-    panel.level:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
-    panel.lock:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
+    local y = 8
+    local pageT = ns.Kit.Type(mode == "wide")
+    local infoW = mode == "wide" and (pw - 36) or (sideWidth() - 2 * ns.Kit.PAD - 12 - (mode == "side" and 30 or 0)) -- (the lines of a full-size page have the whole width)
+    local lineH = mode == "wide" and 22 or 18 * S
+    panel.level:SetFontObject(mode == "wide" and pageT.small or "GameFontNormalSmall")
+    panel.lock:SetFontObject(mode == "wide" and pageT.small or "GameFontNormalSmall")
     panel.lock:SetTextColor(0.55, 0.8, 1)
     panel.floorLabel:SetFontObject(S > 1 and "GameFontNormalLarge" or "GameFontNormal")
     for _, b in ipairs(panel.wingButtons) do b:Hide() end
     local wings = ns.GetWings(id)
     local multiWing = wings and #wings > 1
     -- the wing and floor switches live on the map (top left) whenever the map is shown; the panel only carries them where the map is not
-    local mapTop = ns.UpdateWingBar(view, state, id, showMap and multiWing and wings or nil, 12)
-    if multiWing and not showMap then -- wing switch (Lower / Upper Blackrock Spire, Dire Maul wings, Scarlet Monastery wings)
-        local n = #wings
-        local bw = math.floor((pw - 28 - (n - 1) * 2) / n)
+    local mapTop = ns.UpdateWingBar(view, state, id, nil, 12) -- the wing switch is a drop-down in the tool row (UI/Shell.lua)
+    if multiWing and not showMap then -- wing switch (Lower / Upper Blackrock Spire, Dire Maul wings, Scarlet Monastery wings): sub-tabs like the other pages'
+        if not panel.wingRule then
+            panel.wingRule = panel:CreateTexture(nil, "ARTWORK")
+            panel.wingRule:SetColorTexture(0.26, 0.21, 0.14, 1)
+            panel.wingRule:SetHeight(1)
+        end
+        local x = 14
         for i, w in ipairs(wings) do
             local b = panel.wingButtons[i]
             if not b then
-                b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+                b = ns.Kit.SubTab(panel, "", function(self)
+                    state.wing, state.selected, state.floorIndex = self.wingId, nil, 1
+                    DungeonMapDB.lastWing = DungeonMapDB.lastWing or {}
+                    DungeonMapDB.lastWing[id] = self.wingId
+                    ns.RefreshMap()
+                end)
                 b:SetFrameLevel(panel:GetFrameLevel() + 5)
                 panel.wingButtons[i] = b
             end
-            b:SetSize(bw, 20 * S)
-            b:SetNormalFontObject(S > 1 and "GameFontNormalLarge" or "GameFontNormal")
-            b:SetHighlightFontObject(S > 1 and "GameFontHighlightLarge" or "GameFontHighlight")
+            local label = ns.Shell and ns.Shell.WingName and ns.Shell.WingName(w) or w.name
+            b.wingId = w.wing
+            b.text:SetText(label)
+            b:SetWidth(ns.Kit.Measure("GameFontNormal", label) + 28)
+            b:SetSelected(w.wing == state.wing)
             b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", panel, "TOPLEFT", 14 + (i - 1) * (bw + 2), -y)
-            b:SetText(w.name:match("%- (.+)$") or w.name:match("^(%a+)") or w.name)
-            b:SetEnabled(w.wing ~= state.wing)
-            b:SetScript("OnClick", function()
-                state.wing, state.selected, state.floorIndex = w.wing, nil, 1
-                DungeonMapDB.lastWing[id] = w.wing
-                ns.RefreshMap()
-            end)
+            b:SetPoint("TOPLEFT", panel, "TOPLEFT", x, -y)
             b:Show()
+            x = x + b:GetWidth() + 2
         end
-        y = y + 26 * S
+        panel.wingRule:ClearAllPoints()
+        panel.wingRule:SetPoint("TOPLEFT", panel, "TOPLEFT", 12, -(y + 26))
+        panel.wingRule:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -12, -(y + 26))
+        panel.wingRule:Show()
+        y = y + 34
+    elseif panel.wingRule then
+        panel.wingRule:Hide()
     end
     local levelLines = 1
     if ns.NotOutYet(dungeon) then
@@ -2346,43 +2435,48 @@ function ns.RefreshMap()
         if dungeon.raid then
             panel.level:SetText(lv ~= "" and (ns.RaidLabel(dungeon) .. ", level " .. lv) or ns.RaidLabel(dungeon))
         elseif lv ~= "" and ldata.avail then -- two lines: what the game lets you in at, and what we recommend (our range keeps the top boss within reach and the lowest one not grey)
-            panel.level:SetText(format("Available: level %d\nRecommended: level %s", ldata.avail, lv))
-            levelLines = 2
+            if mode == "wide" then
+                panel.level:SetText(format("Available: level %d   -   Recommended: level %s", ldata.avail, lv))
+            else
+                panel.level:SetText(format("Available: level %d\nRecommended: level %s", ldata.avail, lv))
+                levelLines = 2
+            end
         else
             panel.level:SetText(lv ~= "" and ("Level " .. lv) or "")
         end
         panel.level:SetTextColor(ns.LevelColor(ldata))
     end
-    ns.Kit.Fit(panel.level, sideWidth() - 2 * ns.Kit.PAD - 12)
+    ns.Kit.Fit(panel.level, infoW)
     panel.level:ClearAllPoints()
     panel.level:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -y)
-    y = y + 18 * S + (levelLines - 1) * 14 * S
+    y = y + lineH + (levelLines - 1) * 14 * S
     local ctLine, ctList = nil, nil
     if not dungeon.raid and ns.ClearTimeLine then ctLine, ctList = ns.ClearTimeLine(id, state.wing) end
     if ctLine then
         local ct = panel.clearTime
         ct.list = ctList
-        ct.text:SetFontObject(S > 1 and "GameFontHighlight" or "GameFontHighlightSmall")
+        ct.text:SetFontObject(pageT.small)
         ct.text:SetText(ctLine)
-        ct.icon:SetSize(12 * S, 12 * S)
-        ct:SetSize(16 * S + ct.text:GetStringWidth(), 14 * S)
+        local ctH = mode == "wide" and 16 or 12 * S
+        ct.icon:SetSize(ctH, ctH)
+        ct:SetSize(ctH + 4 + ct.text:GetStringWidth(), ctH + 2)
         ct:ClearAllPoints()
         ct:SetPoint("TOPLEFT", panel, "TOPLEFT", 17, -(y - 2 * S))
         ct:Show()
-        y = y + 18 * S
+        y = y + lineH
     else
         panel.clearTime:Hide()
     end
     if ns.RequestLockouts then ns.RequestLockouts() end
-    panel.lock:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
-    ns.Kit.Fit(panel.lock, sideWidth() - 2 * ns.Kit.PAD - 12)
+    panel.lock:SetFontObject(mode == "wide" and pageT.small or "GameFontNormalSmall")
+    ns.Kit.Fit(panel.lock, infoW)
     panel.lock:SetText(ns.LockoutText(id))
     panel.lock:ClearAllPoints()
     panel.lock:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -y)
-    y = y + 18 * S
+    y = y + lineH
     local limitText = ns.InstanceLimitText and ns.InstanceLimitText()
     if limitText then
-        panel.limit:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
+        panel.limit:SetFontObject(mode == "wide" and pageT.small or "GameFontNormalSmall")
         panel.limit:SetWidth(math.max(120, pw - 36)) -- the narrower panel of the compact map: the line wraps instead of running out of the panel
         panel.limit:SetJustifyH("LEFT")
         panel.limit:SetWordWrap(true)
@@ -2405,7 +2499,7 @@ function ns.RefreshMap()
     end
     for _, b in ipairs(floorButtons) do b:Hide() end
     local stripOn = showMap and ns.StripWanted(artFloors, DungeonMapDB.showFloorStrip == false)
-    if floors and #floors > 1 and not stripOn then
+    if false and floors and #floors > 1 and not stripOn then -- (the floor drop-down of the tool row replaces these buttons)
         panel.floorLabel:SetText("Floor")
         panel.floorLabel:ClearAllPoints()
         panel.floorLabel:SetPoint("TOPLEFT", panel, "TOPLEFT", 18, -(y + 3 * S))
@@ -2445,7 +2539,12 @@ function ns.RefreshMap()
     local known = false
     for _, t in ipairs(tabs) do if t.key == state.tab then known = true end end
     if not known then state.tab = nil end
-    y = y + ns.QuestsUI.LayoutTabs(panel, y, S, pw, tabs, state.tab or "bosses")
+    for _, tb in ipairs(panel.tabBtns or {}) do tb:Hide() end -- the header's tabs are the page switch now
+    if ns.Shell then
+        local labels = {}
+        for _, t in ipairs(tabs) do if t.key ~= "bosses" then labels[t.key] = t.label end end
+        shellCall(ns.Shell.Refresh, { id = id, tabs = labels, floors = floors, floorIndex = state.floorIndex })
+    end
     panel.listTop = y + 6
 
     local bosses = ns.GetBosses(id, state.diff, state.wing)
@@ -2481,9 +2580,16 @@ function ns.RefreshMap()
     panel.abilBox:SetShown(not qmode and not rmode)
     panel.lootBox:SetShown(not qmode and not rmode)
     panel.bossTab:SetShown(not qmode and not rmode)
-    ns.QuestsUI.Update(panel, id, qmode and true or false, mode == "wide", S, panel.listTop)
-    local okRec, errRec = pcall(ns.RecordsUI.Update, panel, id, state.wing, rmode and true or false, mode == "wide", S, panel.listTop) -- an error here must never break the map
-    if not okRec then ns.recordsError = tostring(errRec) end
+    local layoutWide = mode == "wide" and pageWide()
+    ns.QuestsUI.Update(panel, id, qmode and true or false, layoutWide, S, panel.listTop)
+    local okRec, errRec = pcall(ns.RecordsUI.Update, panel, id, state.wing, rmode and true or false, layoutWide, S, panel.listTop) -- an error here must never break the map
+    if not okRec then
+        ns.recordsError = tostring(errRec)
+        if not ns.recordsErrorSaid then
+            ns.recordsErrorSaid = true
+            ns.Print("Highscore problem (please report): " .. ns.recordsError)
+        end
+    end
 
     -- map
     local reserve = reserved()
@@ -2794,6 +2900,11 @@ function ns.RefreshMap()
     end
     view.modeButton:Hide()
     local nk = #view.kindButtons
+    local inStrip = ns.Shell and ns.Shell.frame and ns.Shell.PlaceDev -- the developer strip under the tool row carries the buttons and the banner (UI/Shell.lua)
+    if inStrip then
+        view.editBanner:Hide()
+        shellCall(ns.Shell.PlaceDev, view.kindButtons, view.editBanner:GetText(), bc, ns.editing and showMap and ns.editKind ~= "__link")
+    end
     -- the buttons wrap onto more rows when they do not fit in one above the map (each row centred)
     local bw = 100
     local perRow = math.max(1, math.floor((view:GetWidth() - reserve - 24) / (bw + 2)))
@@ -2801,9 +2912,11 @@ function ns.RefreshMap()
         local row = math.floor((i - 1) / perRow)
         local inRow = math.min(perRow, nk - row * perRow)
         local col = (i - 1) % perRow
-        b:ClearAllPoints()
-        b:SetSize(bw, 22)
-        b:SetPoint("TOP", view, "TOP", -reserve / 2 + (col - (inRow - 1) / 2) * (bw + 2), -40 - row * 24)
+        if not inStrip then
+            b:ClearAllPoints()
+            b:SetSize(bw, 22)
+            b:SetPoint("TOP", view, "TOP", -reserve / 2 + (col - (inRow - 1) / 2) * (bw + 2), -40 - row * 24)
+        end
         b:SetEnabled(b.kind ~= ns.editKind) -- the active type is greyed
         if b.kind == "__ref" then b:SetText(ns.showReference and "Landmarks: on" or "Landmarks") end
         if b.kind == "__ghost" then b:SetText(state.ghostName and ("Overlay: " .. state.ghostName) or "Overlay: off") end
@@ -2911,7 +3024,12 @@ function ns.ShowInstance(instanceID, difficultyID, browsing, wing)
     if not view then buildView() end
     -- Back (right click / B) returns to where the dungeon was opened from: the journal, or the map. A dungeon picked from inside the open view keeps
     -- the origin it had.
-    if not view:IsShown() then ns.viewOrigin = (ns.JournalShown and ns.JournalShown()) and "journal" or "map" end
+    if not view:IsShown() then
+        ns.viewOrigin = (ns.JournalShown and ns.JournalShown()) and "journal" or "map"
+        state.page = state.pendingPage -- a dungeon opened from outside starts on the Map tab (or on the tab that was clicked in the journal)
+        state.tab = (state.page == "quests" or state.page == "records") and state.page or nil
+    end
+    state.pendingPage = nil
     if ns.HideJournal then ns.HideJournal(true) end
     local fresh = state.instanceID ~= instanceID
     if fresh then state.floorIndex, state.selected = 1, nil; if ns.EndRouteDrawing then ns.EndRouteDrawing() end end
@@ -3146,7 +3264,14 @@ end
 ns.HookMap = hookMap
 
 -- Only our own frame trees may participate in controller navigation.
-function ns.ControllerViewRoots() return { view, crumbs, dungeonList } end
+function ns.EnsureView() -- (the journal needs the header, which is built with the dungeon view)
+    if not view then buildView() end
+end
+function ns.ToggleDungeonList()
+    dungeonList = dungeonList or buildDungeonList()
+    dungeonList:SetShown(not dungeonList:IsShown())
+end
+function ns.ControllerViewRoots() return { view, crumbs, dungeonList, ns.Shell and ns.Shell.frame } end
 function ns.ControllerToggleSide() ns.SetSideMode(sideMode() == "hidden" and "side" or "hidden") end
 
 function ns.ControllerSidebarRoot() return panel end

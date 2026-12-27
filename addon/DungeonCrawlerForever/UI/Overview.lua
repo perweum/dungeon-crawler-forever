@@ -26,6 +26,7 @@ function ns.DrawFloor(frame, floor, w, h)
             t = frame:CreateTexture(nil, "ARTWORK")
             frame.tiles[used] = t
         end
+        t:SetRotation(0)
         t:ClearAllPoints()
         t:Show()
         return t
@@ -40,7 +41,9 @@ function ns.DrawFloor(frame, floor, w, h)
             local x = tex()
             x:SetSize(tw + 0.6, th + 0.6)
             x:SetPoint("TOPLEFT", frame, "TOPLEFT", ox + t[2] * s, -(oy + t[3] * s))
-            x:SetTexture(t[1])
+            x:SetDrawLayer("ARTWORK", t[1] == "@dark" and -2 or (t[7] or 0))
+            if t[1] == "@dark" then x:SetColorTexture(0.045, 0.04, 0.035, 1) else x:SetTexture(t[1]) end
+            if floor.rot then x:SetRotation(math.rad(-(floor.rot + (t[6] or 0)))) end
         end
         place = function(nx, ny) return ox + nx * floor.w * s, oy + ny * floor.h * s end
     else

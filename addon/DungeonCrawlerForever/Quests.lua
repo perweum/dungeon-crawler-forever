@@ -353,6 +353,8 @@ local function place(npc, zone, x, y)
     return npc or where
 end
 
+ns.QuestPlace = place -- (the detail pane's Where section)
+
 -- What a quest asks for and gives (Data/QuestDetails.lua): { obj, xp, money (copper), rep = { { faction, amount } }, choose = { { itemID | "name", count } }, get = ... } or nil
 function ns.GetQuestDetails(id)
     return ns.QuestDetails and ns.QuestDetails[id]

@@ -59,6 +59,8 @@ local function createRow(parent)
     r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     r.text:SetJustifyH("LEFT")
     r.text:SetWordWrap(false)
+    r.xp = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall") -- the experience of the quest, right-aligned on the title line
+    r.xp:SetJustifyH("RIGHT")
     r.sub = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     r.sub:SetJustifyH("LEFT")
     r.sub:SetWordWrap(false)
@@ -320,90 +322,46 @@ local function build(panel)
     local box = ns.CreateBox(panel)
     box.title:SetText("Quests")
     box.scroll = CreateFrame("ScrollFrame", nil, box, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(box.scroll)
     ns.Kit.ScrollFade(box.scroll)
     box.scroll:SetPoint("TOPLEFT", 6, -26)
     box.scroll:SetPoint("BOTTOMRIGHT", -26, 6)
     box.content = CreateFrame("Frame", nil, box.scroll)
     box.content:SetSize(10, 10)
     box.scroll:SetScrollChild(box.content)
-    -- the two ways to order the quests: a fixed pair of buttons under the title (the one that is on is pressed in)
+    -- the two ways to order the quests: sub-tabs under the title (the same tabs as the header's, in small)
     box.viewBtns = {}
-    for i, def in ipairs({ { key = "journey", label = "Journey" }, { key = "list", label = "List" } }) do
-        local b = CreateFrame("Button", nil, box, "UIPanelButtonTemplate")
-        b:SetFrameLevel(box:GetFrameLevel() + 5)
-        b.which = def.key
-        b:SetText(def.label)
-        -- a small monochrome icon right next to the label (like the Bosses, Quests and Highscore tabs), the pair centred in the button. The list icon is
-        -- drawn from plain bars; the journey icon is a game atlas (a drawn trip stands in on a client without it). Colours: see below (gold, white when on).
-        b.icon = {}
-        local ibox = CreateFrame("Frame", nil, b)
-        ibox:SetSize(16, 16)
-        local fs = b.GetFontString and b:GetFontString()
-        local boxW = 16
-        local function bar(x, y, w, h) -- x from the ibox's left edge, y from its middle
-            local t = ibox:CreateTexture(nil, "OVERLAY")
-            t:SetPoint("LEFT", ibox, "LEFT", x, y)
-            t:SetSize(w, h)
-            t:SetColorTexture(1, 1, 1, 1)
-            b.icon[#b.icon + 1] = t
-        end
-        if def.key == "list" then
-            for k = -1, 1 do bar(0, k * 4, 3, 2); bar(5, k * 4, 9, 2) end
-            boxW = 14
-        else
-            local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("Bonus-Objective-Star")
-            if info then
-                local t = ibox:CreateTexture(nil, "OVERLAY")
-                t:SetPoint("CENTER", ibox, "CENTER", 0, 0)
-                t:SetSize(16, 16)
-                t:SetAtlas("Bonus-Objective-Star")
-                t:SetDesaturated(true)
-                t.isRing = true -- tinted with SetVertexColor
-                b.icon[#b.icon + 1] = t
-            else
-                local function ring(x, y)
-                    local t = ibox:CreateTexture(nil, "OVERLAY")
-                    t:SetPoint("LEFT", ibox, "LEFT", x, y)
-                    t:SetSize(9, 9)
-                    t:SetTexture("Interface\\Buttons\\UI-RadioButton")
-                    t:SetTexCoord(0, 0.25, 0, 1)
-                    t.isRing = true
-                    b.icon[#b.icon + 1] = t
-                end
-                ring(0, 5)
-                bar(9, 5, 12, 1)
-                bar(20, 0, 1, 11)
-                for k = 0, 3 do bar(16 - k * 3, -5, 2, 1) end
-                ring(0, -5)
-                boxW = 21
-            end
-        end
-        ibox:SetWidth(boxW)
-        if fs and fs.ClearAllPoints then
-            fs:ClearAllPoints()
-            fs:SetPoint("CENTER", b, "CENTER", (boxW + 6) / 2, 0) -- text a little right of centre, the icon just left of it
-            ibox:SetPoint("RIGHT", fs, "LEFT", -6, 0)
-        else
-            ibox:SetPoint("LEFT", b, "LEFT", 12, 0)
-        end
-        b:SetScript("OnClick", function(self)
+    for i, def in ipairs({ { key = "journey", label = "Journey", tip = "The quests in the order to do them: where to pick them up, the dungeon, where to hand them in. The step you are on is open." },
+        { key = "list", label = "List", tip = "Every quest in one list: dungeon quests, pre-quests and the completed ones." } }) do
+        local b = ns.Kit.SubTab(box, def.label, function(self)
             DungeonMapDB.questView = self.which
             ns.RefreshMap()
         end)
-        b:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            if self.which == "journey" then
-                GameTooltip:SetText("Journey")
-                GameTooltip:AddLine("The quests in the order to do them: where to pick them up, the dungeon, where to hand them in. The step you are on is open.", 0.9, 0.9, 0.9, true)
-            else
-                GameTooltip:SetText("List")
-                GameTooltip:AddLine("Every quest in one list: dungeon quests, pre-quests and the completed ones.", 0.9, 0.9, 0.9, true)
-            end
+        b:SetFrameLevel(box:GetFrameLevel() + 5)
+        b.which = def.key
+        b:HookScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+            GameTooltip:SetText(def.label)
+            GameTooltip:AddLine(def.tip, 0.9, 0.9, 0.9, true)
             GameTooltip:Show()
         end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:HookScript("OnLeave", function() GameTooltip:Hide() end)
         box.viewBtns[i] = b
     end
+    -- "3 of 12 completed" under the sub-tabs
+    local pg = CreateFrame("StatusBar", nil, box)
+    pg:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+    pg:SetStatusBarColor(0.25, 0.6, 0.25, 0.9)
+    pg.bg = pg:CreateTexture(nil, "BACKGROUND")
+    pg.bg:SetAllPoints()
+    pg.bg:SetColorTexture(0.03, 0.025, 0.015, 0.9)
+    pg.text = pg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    pg.text:SetPoint("CENTER")
+    pg:Hide()
+    box.progress = pg
+    box.tabRule = box:CreateTexture(nil, "ARTWORK") -- the line the sub-tabs stand on
+    box.tabRule:SetColorTexture(0.26, 0.21, 0.14, 1)
+    box.tabRule:SetHeight(1)
     -- the journey's short explanation, in gold above the first step
     box.intro = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     box.intro:SetJustifyH("LEFT")
@@ -484,10 +442,10 @@ local function build(panel)
     d.body:SetWordWrap(true)
     -- the reward display (after the game's own quest reward frame): objective, "choose one of these", "you will receive", experience, reputation, money
     local rw = CreateFrame("Frame", nil, d)
-    rw:SetPoint("TOPLEFT", d.body, "BOTTOMLEFT", 0, -12)
+    rw:SetPoint("TOPLEFT", d.name, "BOTTOMLEFT", 0, -12)
     rw:SetPoint("RIGHT", d, "RIGHT", -14, 0)
     rw:SetHeight(10)
-    rw.heads, rw.texts, rw.items = {}, {}, {}
+    rw.heads, rw.texts, rw.items, rw.rules = {}, {}, {}, {}
     d.rew = rw
     if d.SetClipsChildren then d:SetClipsChildren(true) end
     d:Hide()
@@ -531,6 +489,7 @@ end
 local function setRewardItem(b, it)
     local what, n = it[1], it[2] or 1
     b.item, b.link = what, nil
+    b.name:SetFontObject(ns.Kit.Type(ui.wide).body)
     b.count:SetText(n > 1 and tostring(n) or "")
     b.iconBack:SetColorTexture(0.86, 0.68, 0.22, 1)
     b.icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
@@ -565,21 +524,31 @@ local function setRewardItem(b, it)
 end
 
 -- Fill the reward display under the details text of the pane for quest q (nil = nothing). S = sidebar scale.
-function ui.FillRewards(det, q, S)
+local OK = "|TInterface\\Buttons\\UI-CheckBox-Check:14:14:0:-1|t "
+local NO = "|TInterface\\RAIDFRAME\\ReadyCheck-NotReady:14:14:0:-1|t "
+
+-- The detail pane, in sections that always come in the same order (after Questie's journey): the state and what to do, Where, Requirements,
+-- Chain, Rewards, Quest information. A chain shows the step you are on (the last one when all are done).
+function ui.FillDetail(det, e, S)
     local rw = det.rew
     for _, h in ipairs(rw.heads) do h:Hide() end
     for _, t in ipairs(rw.texts) do t:Hide() end
     for _, b in ipairs(rw.items) do b:Hide() end
-    local d = q and ns.GetQuestDetails(q.id)
-    if not d then rw:SetHeight(1) return end
+    for _, l in ipairs(rw.rules) do l:Hide() end
+    local T = ns.Kit.Type(ui.wide)
+    local isChain = e and e.kind == "chain"
+    local cur = e and (isChain and (e.current or e.steps[#e.steps]) or e)
+    local q = cur and cur.q
+    if not q then rw:SetHeight(1) return end
+    local d = ns.GetQuestDetails(q.id)
     local w = math.max(120, (det:GetWidth() or 0) - 28)
     if w <= 120 then w = 200 end
     local y, hi, ti, ii = 0, 0, 0, 0
-    local function text(str, gold)
+    local function text(str)
         ti = ti + 1
         local t = rw.texts[ti]
         if not t then t = rw:CreateFontString(nil, "OVERLAY", "GameFontHighlight"); t:SetJustifyH("LEFT"); t:SetWordWrap(true); rw.texts[ti] = t end
-        t:SetFontObject(S > 1 and "GameFontHighlight" or "GameFontHighlightSmall")
+        t:SetFontObject(T.body)
         t:SetWidth(w)
         t:SetText(str)
         t:ClearAllPoints()
@@ -591,12 +560,18 @@ function ui.FillRewards(det, q, S)
         hi = hi + 1
         local h = rw.heads[hi]
         if not h then h = rw:CreateFontString(nil, "OVERLAY", "GameFontNormal"); h:SetJustifyH("LEFT"); rw.heads[hi] = h end
-        h:SetFontObject(S > 1 and "GameFontNormalLarge" or "GameFontNormal")
+        h:SetFontObject(T.head)
         h:SetText(str)
         h:ClearAllPoints()
-        h:SetPoint("TOPLEFT", rw, "TOPLEFT", 0, -y)
+        h:SetPoint("TOPLEFT", rw, "TOPLEFT", 0, -(y + 6))
         h:Show()
-        y = y + (h:GetStringHeight() or 16) + 6
+        local line = rw.rules[hi]
+        if not line then line = rw:CreateTexture(nil, "ARTWORK"); line:SetColorTexture(0.78, 0.6, 0.32, 0.45); line:SetHeight(1); rw.rules[hi] = line end
+        line:ClearAllPoints()
+        line:SetPoint("LEFT", h, "RIGHT", 8, 0)
+        line:SetPoint("RIGHT", rw, "RIGHT", 0, 0)
+        line:Show()
+        y = y + 6 + (h:GetStringHeight() or 16) + 6
     end
     local function items(list)
         for _, it in ipairs(list) do
@@ -612,14 +587,77 @@ function ui.FillRewards(det, q, S)
         end
         y = y + 4
     end
-    if d.obj then head("Objectives"); text(d.obj) end
-    if d.choose then head(#d.choose > 1 and "You will be able to choose one of these rewards:" or "You will receive:"); items(d.choose) end
-    if d.get then head((d.choose and "You will also receive:") or "You will receive:"); items(d.get) end
-    if d.xp or d.money or d.rep then
-        head("Rewards")
-        if d.xp then text("|cffffd100Experience:|r " .. ns.Thousands(d.xp)) end
-        for _, r in ipairs(d.rep or {}) do text(format("|cffffd100Reputation:|r +%d with %s", r[2], r[1])) end
-        if d.money then text("|cffffd100Money:|r " .. ns.MoneyText(d.money)) end
+    local function lines(list) if #list > 0 then text(table.concat(list, "\n")) end end
+
+    -- 1. state, and what the quest asks for
+    local st, top = cur.status, {}
+    if st == "done" then top[1] = "|cff66ff66Completed|r"
+    elseif st == "active" then
+        local p = ns.QuestProgress(q.id)
+        top[1] = p.ready and "|cff66ff66In your quest log: ready to turn in|r" or "|cffffd100In your quest log|r"
+        for _, o in ipairs(p.objectives) do top[#top + 1] = "  " .. (o.done and "|cff66ff66" or "|cffffffff") .. o.text .. "|r" end
+    elseif st == "locked" then top[1] = "|cffff9060" .. (cur.reason or "Not available yet") .. "|r"
+    else top[1] = "|cffffffffAvailable|r" end
+    if q.where == "attune" then top[#top + 1] = "|cffffd100Gives the key / attunement for this dungeon|r" end
+    lines(top)
+    if d and d.obj then text(d.obj) end
+
+    -- 2. where
+    local where = {}
+    local label = "|cffffd100%s:|r "
+    if q.where == "inside" then where[#where + 1] = format(label, "Starts") .. (q.giver and (q.giver .. " - ") or "") .. "inside the dungeon"
+    elseif q.where == "item" then where[#where + 1] = format(label, "Starts") .. "an item" .. (q.giverZone and (": " .. q.giverZone) or "") .. (q.giver and (" (" .. q.giver .. ")") or "")
+    else
+        local p = ns.QuestPlace(q.giver, q.giverZone, q.gx, q.gy)
+        if p then where[#where + 1] = format(label, "Starts") .. p end
+    end
+    local pe = ns.QuestPlace(q.turnin, q.turninZone, q.tx, q.ty)
+    if pe then where[#where + 1] = format(label, "Ends") .. pe end
+    if #where > 0 then head("Where"); lines(where) end
+
+    -- 3. requirements, ticked when met
+    local req = {}
+    if q.min then
+        local lv = UnitLevel and UnitLevel("player") or 0
+        req[#req + 1] = (lv >= q.min and OK or NO) .. "Level: " .. q.min
+    end
+    if cur.pre then req[#req + 1] = (cur.pre.done and OK or NO) .. "Quest: " .. cur.pre.title end
+    if cur.isPre then
+        req[#req + 1] = "|cff66ccffPre-quest:|r you do it before the dungeon quests, not in the dungeon"
+        if cur.neededFor and #cur.neededFor > 0 then req[#req + 1] = format(label, "Needed for") .. table.concat(cur.neededFor, ", ") end
+    end
+    if st == "locked" and not q.min and not cur.pre and cur.reason then req[#req + 1] = NO .. cur.reason end
+    if #req > 0 then head("Requirements"); lines(req) end
+
+    -- 4. the chain: the step you are on is marked
+    if isChain then
+        head(format("Chain  |cffffffff%d / %d|r", math.min(e.done + 1, e.total), e.total))
+        local cl = {}
+        for _, stp in ipairs(e.steps) do
+            local mark = stp.status == "done" and " |cff66ff66(done)|r" or (stp == e.current and " |cffffd100<- next|r" or "")
+            cl[#cl + 1] = format("%d. %s%s%s", stp.index, ns.QuestTitle(stp.q), stp.isPre and " |cff66ccff(pre)|r" or "", mark)
+        end
+        lines(cl)
+    end
+
+    -- 5. rewards
+    if d then
+        if d.choose then head(#d.choose > 1 and "Choose one reward" or "Rewards"); items(d.choose) end
+        if d.get then head((d.choose and "You also receive") or "Rewards"); items(d.get) end
+        if d.xp or d.money or d.rep then
+            if not (d.choose or d.get) then head("Rewards") end
+            local rl = {}
+            if d.xp then rl[#rl + 1] = "|cffffd100Experience:|r " .. ns.Thousands(d.xp) end
+            for _, r in ipairs(d.rep or {}) do rl[#rl + 1] = format("|cffffd100Reputation:|r +%d with %s", r[2], r[1]) end
+            if d.money then rl[#rl + 1] = "|cffffd100Money:|r " .. ns.MoneyText(d.money) end
+            lines(rl)
+        end
+    end
+
+    -- 6. quest information
+    if q.level then
+        head("Quest information")
+        text(format("|cffffd100Level:|r %s%d|r", levelHex(q.level), q.level))
     end
     rw:SetHeight(math.max(y, 1))
 end
@@ -639,6 +677,8 @@ function ui.Update(panel, instanceID, show, wide, S, top)
     if not panel.questBuilt then build(panel) end
     local box, det = panel.questBox, panel.questDetail
     ui.wide = wide
+    local T = ns.Kit.Type(wide)
+    if wide then S = 1.2 end -- the full-size page: rows, icons and buttons a fifth bigger (text: the type scale, Kit.Type)
     box:SetShown(show)
     -- the detail pane: beside the list in the wide view; under the list (a quest you clicked) in the narrow one
     local st0 = ns.GetState()
@@ -660,13 +700,14 @@ function ui.Update(panel, instanceID, show, wide, S, top)
     det.title:SetFontObject(wide and "GameFontNormalLarge" or "GameFontNormal")
     local contentW
     if wide then
-        local avail = pw - 28 - 8
+        local PG = ns.Kit.PAGE
+        local avail = pw - 2 * PG.margin - PG.gap
         local lw = math.floor(avail * 0.5)
-        box:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, -top)
-        box:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 14, 42)
+        box:SetPoint("TOPLEFT", panel, "TOPLEFT", PG.margin, -top)
+        box:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", PG.margin, PG.bottom)
         box:SetWidth(lw)
-        det:SetPoint("TOPLEFT", box, "TOPRIGHT", 8, 0)
-        det:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -14, 42)
+        det:SetPoint("TOPLEFT", box, "TOPRIGHT", PG.gap, 0)
+        det:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -PG.margin, PG.bottom)
         contentW = lw - 34
     elseif sideDetail then
         local avail = (panel:GetHeight() or 600) - top - 42
@@ -682,29 +723,40 @@ function ui.Update(panel, instanceID, show, wide, S, top)
         contentW = pw - 28 - 34
     end
     local barH = (S > 1 and 30 or 24) + 6
-    local boxW = wide and math.floor((pw - 28 - 8) * 0.5) or (pw - 28)
+    local boxW = wide and math.floor((pw - 2 * ns.Kit.PAGE.margin - ns.Kit.PAGE.gap) * 0.5) or (pw - 28)
+    local tx = 10
     for i, b in ipairs(box.viewBtns) do
-        local active = (DungeonMapDB.questView ~= "list") == (b.which == "journey")
-        for _, t in ipairs(b.icon) do
-            local r, g, bl = 1, 0.82, 0 -- like the label: gold on the red button, white on the greyed one (the view that is on)
-            if active then r, g, bl = 1, 1, 1 end
-            if t.isRing then t:SetVertexColor(r, g, bl, 1) else t:SetColorTexture(r, g, bl, 1) end
-        end
-        b:SetNormalFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
-        b:SetHighlightFontObject(S > 1 and "GameFontHighlight" or "GameFontHighlightSmall")
-        b:SetSize(math.floor((boxW - 16 - 2) / 2), barH - 6)
+        b:SetSelected((DungeonMapDB.questView ~= "list") == (b.which == "journey"))
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", box, "TOPLEFT", 8 + (i - 1) * (math.floor((boxW - 16 - 2) / 2) + 2), -(titleH + 2))
-        b:SetEnabled(not active)
+        b:SetPoint("TOPLEFT", box, "TOPLEFT", tx, -(titleH + 2))
+        tx = tx + b:GetWidth() + 2
         b:Show()
     end
+    box.tabRule:ClearAllPoints()
+    box.tabRule:SetPoint("TOPLEFT", box, "TOPLEFT", 8, -(titleH + 2 + 26))
+    box.tabRule:SetPoint("TOPRIGHT", box, "TOPRIGHT", -8, -(titleH + 2 + 26))
     local list, counts = ns.GetQuestEntries(instanceID)
+    local pgTotal = counts and ((counts.open or 0) + (counts.pre or 0) + (counts.done or 0)) or 0
+    local pg = box.progress
+    pg:SetShown(pgTotal > 0)
+    if pgTotal > 0 then
+        local ph = 16 * S
+        pg:ClearAllPoints()
+        pg:SetPoint("TOPLEFT", box, "TOPLEFT", 10, -(titleH + barH + 2))
+        pg:SetPoint("TOPRIGHT", box, "TOPRIGHT", -10, -(titleH + barH + 2))
+        pg:SetHeight(ph)
+        pg:SetMinMaxValues(0, pgTotal)
+        pg:SetValue(counts.done or 0)
+        pg.text:SetFontObject(T.small)
+        pg.text:SetText(format("%d of %d completed", counts.done or 0, pgTotal))
+        barH = barH + ph + 8
+    end
     local showIntro = DungeonMapDB.questView ~= "list" and #list > 0
     local introH = 0
     box.intro:SetShown(showIntro)
     box.introLine:SetShown(showIntro)
     if showIntro then
-        box.intro:SetFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
+        box.intro:SetFontObject(T.note)
         box.intro:ClearAllPoints()
         box.intro:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -(titleH + barH + 2))
         box.intro:SetWidth(math.max(60, boxW - 28))
@@ -818,13 +870,7 @@ function ui.Update(panel, instanceID, show, wide, S, top)
     end
     box.empty:SetShown(#list == 0)
     local aq = box.allQuests
-    aq:SetNormalFontObject(S > 1 and "GameFontNormal" or "GameFontNormalSmall")
-    aq:SetHighlightFontObject(S > 1 and "GameFontHighlight" or "GameFontHighlightSmall")
-    aq:SetSize(S > 1 and 92 or 76, titleH - 8)
-    aq:ClearAllPoints()
-    local lastBtn = ta:IsShown() and ta or (sa:IsShown() and sa or nil)
-    if lastBtn then aq:SetPoint("RIGHT", lastBtn, "LEFT", -4, 0) else aq:SetPoint("TOPRIGHT", box, "TOPRIGHT", -10, -4) end
-    aq:Show()
+    aq:Hide() -- (the game's own quest panel sits beside the map: no "All quests" button)
 
     local selected
     for _, it in ipairs(items) do
@@ -852,10 +898,11 @@ function ui.Update(panel, instanceID, show, wide, S, top)
         r.bar:SetShown(isel)
         r.icon:SetSize(24 * S, 24 * S)
         r.expand:SetSize(18 * S, 18 * S)
-        r.text:SetFontObject(S > 1 and "GameFontHighlightLarge" or "GameFontHighlight")
-        r.sub:SetFontObject(S > 1 and "GameFontHighlight" or "GameFontHighlightSmall")
+        r.text:SetFontObject(T.body)
+        r.sub:SetFontObject(T.small)
         r.text:ClearAllPoints()
         r.sub:ClearAllPoints()
+        r.xp:SetText("")
         if it.head == "stop" then
             r.glyph:Hide()
             r.share:Hide()
@@ -1010,6 +1057,15 @@ function ui.Update(panel, instanceID, show, wide, S, top)
                 r.track:Show()
                 right = right - 66 * S
             end
+            local xpq = isChain and ((e.current and e.current.q) or e.steps[#e.steps].q) or e.q
+            local xpd = xpq and ns.GetQuestDetails(xpq.id)
+            r.xp:SetFontObject(T.dim)
+            r.xp:ClearAllPoints()
+            if xpd and xpd.xp and not it.skipped then
+                r.xp:SetText(ns.Thousands(xpd.xp) .. " xp")
+                r.xp:SetPoint("TOPRIGHT", r, "TOPRIGHT", right, -7 * S)
+                right = right - (r.xp:GetStringWidth() or 50) - 10
+            end
             r.text:SetPoint("TOPLEFT", r.icon, "TOPRIGHT", 8, 4 * S)
             r.text:SetPoint("RIGHT", r, "RIGHT", right, 0)
             r.sub:SetPoint("BOTTOMLEFT", r.icon, "BOTTOMRIGHT", 8, -4 * S)
@@ -1036,17 +1092,14 @@ function ui.Update(panel, instanceID, show, wide, S, top)
     if wide or sideDetail then
         if selected then
             det.name:SetText(ui.entryTitle(selected))
-            det.body:SetText(table.concat(ns.QuestDetailLines(selected, true), "\n"))
-            -- a chain shows the reward of the step you are on (the last one when all are done)
-            local rq = selected.q
-            if selected.kind == "chain" then rq = (selected.current and selected.current.q) or selected.steps[#selected.steps].q end
-            ui.FillRewards(det, rq, S)
+            det.body:SetText("")
+            ui.FillDetail(det, selected, S)
         else
             det.name:SetText("")
             det.body:SetText("")
-            ui.FillRewards(det, nil, S)
+            ui.FillDetail(det, nil, S)
         end
-        det.name:SetFontObject(wide and "GameFontNormalHuge" or "GameFontNormalLarge")
-        det.body:SetFontObject(wide and "GameFontHighlightLarge" or "GameFontHighlight")
+        det.name:SetFontObject(T.display)
+        det.body:SetFontObject("GameFontHighlight") -- the same size as the text of the other pages
     end
 end

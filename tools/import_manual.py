@@ -253,6 +253,30 @@ def main():
         w.writeheader()
         for k in sorted(qrows, key=lambda k: (int(k[0]), k[1])): w.writerow(qrows[k])
     print(f"{len(qrows)} quest objectives in {qop} ({qnew} new/changed)")
+    # positions recorded on a stitched map (second map style, D-108; DungeonMapDB.manualAlt) -> data/manual/bosses_stitched.csv -> Data/ArtStitched.lua
+    sp = os.path.join(ROOT, "data/manual/bosses_stitched.csv")
+    srows = {}
+    if os.path.exists(sp):
+        for r in csv.DictReader(open(sp, encoding="utf-8")):
+            srows[(r["instanceMapID"], r["name"])] = r
+    snew = 0
+    alt = db["manualAlt"] if db else None
+    if alt:
+        fixed = db["frameFixed"] if db and db["frameFixed"] else {}
+        for inst, bosses in alt.items():
+            for name, m in bosses.items():
+                if int(m["floor"]) in (929991, 900361, 903291, 900331) and not fixed[int(m["floor"])]:
+                    continue  # recorded on the old, uncropped picture: the addon converts it when it loads (ns.MigrateFrames); import after a /reload
+                row = {"instanceMapID": str(int(inst)), "uiMapID": str(int(m["floor"])), "name": name, "x": f"{m['x']:.4f}", "y": f"{m['y']:.4f}"}
+                if srows.get((row["instanceMapID"], name)) != row:
+                    snew += 1
+                srows[(row["instanceMapID"], name)] = row
+    with open(sp, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["instanceMapID", "uiMapID", "name", "x", "y"])
+        w.writeheader()
+        for k in sorted(srows, key=lambda k: (int(k[0]), k[1])):
+            w.writerow(srows[k])
+    print(f"{len(srows)} recorded positions on stitched maps in {sp} ({snew} new/changed)")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["instanceMapID", "uiMapID", "name", "x", "y"])
@@ -262,5 +286,7 @@ def main():
     print(f"{len(rows)} recorded positions in {OUT} ({new} new/changed)")
     if "--no-gen" not in sys.argv:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/gen_dungeons.py")], check=True)
+        if snew:
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools/gen_forever_art.py")], check=True)
 
 main()

@@ -174,7 +174,7 @@ end
 local TIME_COL = 96 -- the width of the right column of a run's detail ("19:34  (+9:35)"); the names get the rest
 -- The run's detail, opened under its row: two columns of lines (names left, times right) with a gold heading per section and bullets.
 -- Returns the left and the right lines (same count, so the rows line up).
-function ns.RunDetailLines(r)
+function ns.RunDetailLines(r, best)
     local L, R = {}, {}
     local function add(l, rt) L[#L + 1] = l; R[#R + 1] = rt or "" end
     local BUL = GREY .. "\226\128\162|r " -- a bullet
@@ -188,11 +188,17 @@ function ns.RunDetailLines(r)
     add("")
     add(GOLD .. "Bosses|r", GREY .. "time  (segment)|r")
     local list = {}
-    for key, cum in pairs(r.kills or {}) do list[#list + 1] = { name = (r.names and r.names[key]) or key, cum = cum } end
+    for key, cum in pairs(r.kills or {}) do list[#list + 1] = { name = (r.names and r.names[key]) or key, cum = cum, key = key } end
     table.sort(list, function(a, b) if a.cum ~= b.cum then return a.cum < b.cum end return a.name < b.name end)
     local prev = 0
     for _, e in ipairs(list) do
-        add("  " .. BUL .. e.name, format("%s%s|r  %s(+%s)|r", WHITE, ns.FormatTime(e.cum), GREY, ns.FormatTime(e.cum - prev)))
+        local text = format("%s%s|r  %s(+%s)|r", WHITE, ns.FormatTime(e.cum), GREY, ns.FormatTime(e.cum - prev))
+        local bk = best and best ~= r and best.kills and best.kills[e.key]
+        if bk then -- against the fastest run: green = ahead of it at this boss, red = behind
+            local d = e.cum - bk
+            text = text .. "  " .. (d > 0 and (RED .. "+" .. ns.FormatTime(d)) or (GREEN .. "-" .. ns.FormatTime(-d))) .. "|r"
+        end
+        add("  " .. BUL .. e.name, text)
         prev = e.cum
     end
     add("")
@@ -208,8 +214,8 @@ function ns.RunDetailLines(r)
 end
 
 -- The detail in three parts when the run has stats: the lines above the group, and the lines from "Bosses" on (the group is drawn as bars between them).
-function ns.RunDetailSplit(r)
-    local L, Rr = ns.RunDetailLines(r)
+function ns.RunDetailSplit(r, best)
+    local L, Rr = ns.RunDetailLines(r, best)
     local gi, bi
     for i, l in ipairs(L) do
         if not gi and l:find("Group", 1, true) and l:find(GOLD, 1, true) then gi = i end
@@ -259,6 +265,20 @@ function ns.RecordsItems(instanceID, wing, route, bracket, expandedIds)
         end
     end
     return items, list, mine
+end
+
+-- Runs of other players arrive by themselves (a guild sync takes up to a minute, a group member's run when it is shared): Comms.lua calls this when the board
+-- changed, so an open Highscore page (and the journal's tiers) show them without closing and opening the tab. (It was called but never defined: a page opened
+-- before the answer came stayed as it was.)
+local boardTimer
+function ns.OnBoardChanged()
+    if boardTimer or not C_Timer then return end
+    boardTimer = true
+    C_Timer.After(0.6, function()
+        boardTimer = nil
+        if ns.ViewShown and ns.ViewShown() then ns.RefreshMap() end
+        if ns.JournalShown and ns.JournalShown() and ns.RefreshJournal then ns.RefreshJournal() end
+    end)
 end
 
 local function build(panel)
@@ -318,6 +338,7 @@ local function build(panel)
     box.head:SetJustifyH("LEFT")
     box.head:SetSpacing(3)
     box.scroll = CreateFrame("ScrollFrame", nil, box, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(box.scroll)
     ns.Kit.ScrollFade(box.scroll)
     box.scroll:SetPoint("BOTTOMRIGHT", -26, 6)
     box.content = CreateFrame("Frame", nil, box.scroll)
@@ -348,7 +369,60 @@ local function build(panel)
     end)
     box.ioBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
     box.rows, box.labels = {}, {}
+    box.routeTabs, box.bracketTabs = {}, {}
+    box.tabRule = box:CreateTexture(nil, "ARTWORK")
+    box.tabRule:SetColorTexture(0.26, 0.21, 0.14, 1)
+    box.tabRule:SetHeight(1)
     panel.recordsBox = box
+    -- the full-size page: the run you picked in the list, in a box of its own at the right
+    local d = ns.CreateBox(panel)
+    d.title:SetText("Run")
+    d.scroll = CreateFrame("ScrollFrame", nil, d, "UIPanelScrollFrameTemplate")
+    ns.Kit.ScrollBar(d.scroll)
+    ns.Kit.ScrollFade(d.scroll)
+    d.scroll:SetPoint("TOPLEFT", 6, -38)
+    d.scroll:SetPoint("BOTTOMRIGHT", -26, 6)
+    d.content = CreateFrame("Frame", nil, d.scroll)
+    d.content:SetSize(10, 10)
+    d.scroll:SetScrollChild(d.content)
+    d.host = { clip = CreateFrame("Frame", nil, d.content) }
+    d.host.detailBg = d.host.clip:CreateTexture(nil, "BACKGROUND")
+    d.host.detailBg:SetColorTexture(1, 1, 1, 0.05)
+    d.host.detail = d.host.clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    d.host.detail:SetJustifyH("LEFT")
+    d.host.detail:SetWordWrap(false)
+    d.host.detail:SetSpacing(5)
+    d.host.detailR = d.host.clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    d.host.detailR:SetJustifyH("RIGHT")
+    d.host.detailR:SetSpacing(5)
+    d.empty = d:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    d.empty:SetPoint("TOP", d, "TOP", 0, -80)
+    d.empty:SetText("Pick a run in the list.")
+    d:Hide()
+    panel.recordsDetail = d
+end
+
+-- a row of sub-tabs (the same tabs as the header's, small) from `defs` = { { which, label }, ... }; `pool` keeps the buttons. Returns the width used.
+function ui.TabsRow(box, pool, defs, active, x, y, onPick)
+    local tx = x
+    for i, def in ipairs(defs) do
+        local b = pool[i]
+        if not b then
+            b = ns.Kit.SubTab(box, def.label, function(self) onPick(self.which) end)
+            b:SetFrameLevel(box:GetFrameLevel() + 5)
+            pool[i] = b
+        end
+        b.which = def.which
+        b.text:SetText(def.label)
+        b:SetWidth(ns.Kit.Measure("GameFontNormal", def.label) + 28)
+        b:SetSelected(def.which == active)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", box, "TOPLEFT", tx, -y)
+        b:Show()
+        tx = tx + b:GetWidth() + 2
+    end
+    for i = #defs + 1, #pool do pool[i]:Hide() end
+    return tx - x
 end
 
 -- a highscore row: three lines in the narrow panel, two where there is room
@@ -366,6 +440,10 @@ local function getRow(box, i)
     r.hl:SetAllPoints()
     r.hl:SetColorTexture(1, 1, 1, 0.08)
     r.hl:Hide()
+    r.sel = r:CreateTexture(nil, "BORDER") -- the run shown in the detail (the full-size page)
+    r.sel:SetAllPoints()
+    r.sel:SetColorTexture(1, 0.82, 0, 0.16)
+    r.sel:Hide()
     r.edge = r:CreateTexture(nil, "ARTWORK")
     r.edge:SetPoint("TOPLEFT")
     r.edge:SetPoint("BOTTOMLEFT")
@@ -421,8 +499,12 @@ local function getRow(box, i)
     r:SetScript("OnClick", function(self)
         if not self.runId then return end
         local st = ns.GetState()
-        st.recOpen = st.recOpen or {}
-        st.recOpen[self.runId] = not st.recOpen[self.runId] or nil
+        if ui.wideLayout then -- the full-size page: the run is shown in the box at the right
+            st.recSel = self.runId
+        else
+            st.recOpen = st.recOpen or {}
+            st.recOpen[self.runId] = not st.recOpen[self.runId] or nil
+        end
         ns.RefreshMap()
     end)
     box.rows[i] = r
@@ -442,7 +524,8 @@ end
 -- The group of an opened run like a damage meter (D-080): one section for damage and one for healing, a bar per player (the class colour, the biggest
 -- fills the width, the others are scaled to it) with the name inside the bar and the total and the per second value at its right end. Damage is
 -- compared with damage and healing with healing; a player who did none of a kind is not in that section.
-local BAR_H, BAR_GAP, HEAD_H = 15, 2, 17
+local BAR_H, BAR_GAP, HEAD_H = 15, 2, 17 -- (the full-size page: 19, 2, 22; set in ui.Update)
+local TYPE = ns.Kit.Type(false)
 local KINDS = { { key = "dmg", label = "Damage", color = DMG_C, rgb = { 0.88, 0.5, 0.2 } }, { key = "heal", label = "Healing", color = HEAL_C, rgb = { 0.35, 0.78, 0.43 } } }
 local function groupFrame(box, r)
     if r.group then return r.group end
@@ -483,19 +566,52 @@ local function barRow(g, sec, i, rgb)
 end
 function ui.HideGroupBars(r)
     if r.group then r.group:Hide() end
+    if ui.HideLines then ui.HideLines(r, "top"); ui.HideLines(r, "bottom") end
 end
+-- The height of `n` lines of the detail font. A FontString inside a frame that is not shown yet can answer 0 (or one line) to GetStringHeight: the opened run then
+-- stayed as high as its first line ("Run") until the slide made another pass. The count of the lines is the floor.
+local function linesHeight(fs, n)
+    local _, size = fs:GetFont()
+    return n * ((tonumber(size) or 10) + 5) -- (the spacing of the detail font is 5)
+end
+
+-- The lines of a run's detail, one single-line text each, in a left and a right column, placed one under the other from y0. (They used to be one text with line
+-- breaks: a text that does not wrap shows only its first line, followed by "...", on this client, so the opened run read "Run..." and nothing else.)
+local LINE_H = 16 -- (the full-size page: 21)
+local function putLines(r, key, L, R, w, y0)
+    r.pool = r.pool or {}
+    local pool = r.pool[key]
+    if not pool then pool = { l = {}, r = {} }; r.pool[key] = pool end
+    local leftW, rightW = math.max(60, w - 32 - TIME_COL), TIME_COL
+    for i = 1, #L do
+        local fl, fr = pool.l[i], pool.r[i]
+        if not fl then
+            fl = r.clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            fl:SetJustifyH("LEFT")
+            fl:SetWordWrap(false)
+            fr = r.clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            fr:SetJustifyH("RIGHT")
+            fr:SetWordWrap(false)
+            pool.l[i], pool.r[i] = fl, fr
+        end
+        local y = y0 + (i - 1) * LINE_H
+        fl:SetFontObject(ui.lineFont or TYPE.small); fr:SetFontObject(ui.lineFont or TYPE.small)
+        fl:ClearAllPoints(); fl:SetPoint("TOPLEFT", r.clip, "TOPLEFT", 16, -y); fl:SetWidth(leftW); fl:SetText(L[i] or ""); fl:Show()
+        fr:ClearAllPoints(); fr:SetPoint("TOPRIGHT", r.clip, "TOPLEFT", w - 16, -y); fr:SetWidth(rightW); fr:SetText(R[i] or ""); fr:Show()
+    end
+    for i = #L + 1, #pool.l do pool.l[i]:Hide(); pool.r[i]:Hide() end
+    return #L * LINE_H
+end
+local function hideLines(r, key)
+    local pool = r.pool and r.pool[key]
+    if pool then for i = 1, #pool.l do pool.l[i]:Hide(); pool.r[i]:Hide() end end
+end
+ui.HideLines = hideLines
+
 -- Lays the opened run out inside its clip frame (coordinates from the clip's top) and returns its full height.
 function ui.LayoutDetailWithBars(box, r, run, w, topL, topR, botL, botR)
-    local textW = math.max(60, w - 32 - TIME_COL)
-    r.detail:ClearAllPoints()
-    r.detail:SetPoint("TOPLEFT", r.clip, "TOPLEFT", 16, -10)
-    r.detail:SetWidth(textW)
-    r.detail:SetText(table.concat(topL, "\n"))
-    r.detailR:ClearAllPoints()
-    r.detailR:SetPoint("TOPRIGHT", r.clip, "TOPLEFT", w - 16, -10)
-    r.detailR:SetWidth(TIME_COL)
-    r.detailR:SetText(table.concat(topR, "\n"))
-    local gy = 10 + (r.detail:GetStringHeight() or 40) + 2
+    r.detail:Hide(); r.detailR:Hide()
+    local gy = 10 + putLines(r, "top", topL, topR, w, 10) + 2
     local g = groupFrame(box, r)
     local W = w - 32
     g:ClearAllPoints()
@@ -503,6 +619,8 @@ function ui.LayoutDetailWithBars(box, r, run, w, topL, topR, botL, botR)
     g:SetWidth(W)
     local members = run.members or {}
     local t = math.max(1, run.total or 1)
+    g.head:SetFontObject(TYPE.body)
+    g.legend:SetFontObject(TYPE.dim)
     g.head:SetText(GOLD .. "Group|r " .. GREY .. "(" .. #members .. ")|r")
     g.legend:SetText(run.statsPartial and (GREY .. "Incomplete combat stats (meter reset or unavailable reading)|r") or "")
     local y2 = HEAD_H + 2
@@ -515,6 +633,7 @@ function ui.LayoutDetailWithBars(box, r, run, w, topL, topR, botL, botR)
             if v > 0 then list[#list + 1] = { m = m, v = v }; sum = sum + v end
         end
         table.sort(list, function(a, b) return a.v > b.v end)
+        sec.head:SetFontObject(TYPE.body)
         sec.head:ClearAllPoints()
         sec.head:SetPoint("TOPLEFT", g, "TOPLEFT", 0, -y2)
         sec.head:SetText(kind.color .. kind.label .. "|r  " .. GREY .. (sum > 0 and format("group %s  -  %s/s", ns.ShortNumber(sum), ns.ShortNumber(sum / t)) or "none") .. "|r")
@@ -534,6 +653,7 @@ function ui.LayoutDetailWithBars(box, r, run, w, topL, topR, botL, botR)
             b.fill:SetColorTexture(rr * 0.8, gg * 0.8, bb * 0.8, 0.9)
             b.fill:SetSize(math.max(2, math.floor(W * (e.v / top) + 0.5)), BAR_H)
             b.fill:Show()
+            b.name:SetFontObject(TYPE.small); b.val:SetFontObject(TYPE.small)
             b.name:ClearAllPoints()
             b.name:SetPoint("LEFT", g, "TOPLEFT", 5, -(y2 + BAR_H / 2))
             b.name:SetWidth(math.max(40, W - 120))
@@ -556,49 +676,33 @@ function ui.LayoutDetailWithBars(box, r, run, w, topL, topR, botL, botR)
     g:SetHeight(gh)
     g:Show()
     if not r.detail2 then
-        r.detail2 = r.clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        r.detail2:SetJustifyH("LEFT")
-        r.detail2:SetWordWrap(false)
-        r.detail2:SetSpacing(5)
+        r.detail2 = r.clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall") -- (kept for the code that hides them; the lines are in the pool)
         r.detail2R = r.clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        r.detail2R:SetJustifyH("RIGHT")
-        r.detail2R:SetSpacing(5)
     end
+    r.detail2:Hide(); r.detail2R:Hide()
     local by = gy + gh + 2
-    r.detail2:ClearAllPoints()
-    r.detail2:SetPoint("TOPLEFT", r.clip, "TOPLEFT", 16, -by)
-    r.detail2:SetWidth(textW)
-    r.detail2:SetText(table.concat(botL, "\n"))
-    r.detail2R:ClearAllPoints()
-    r.detail2R:SetPoint("TOPRIGHT", r.clip, "TOPLEFT", w - 16, -by)
-    r.detail2R:SetWidth(TIME_COL)
-    r.detail2R:SetText(table.concat(botR, "\n"))
-    local h = by + (r.detail2:GetStringHeight() or 60) + 10
+    local h = by + putLines(r, "bottom", botL, botR, w, by) + 10
     r.detailBg:ClearAllPoints()
     r.detailBg:SetPoint("TOPLEFT", r.clip, "TOPLEFT", 0, 0)
     r.detailBg:SetSize(w, h)
-    r.detailBg:Show(); r.detail:Show(); r.detailR:Show(); r.detail2:Show(); r.detail2R:Show()
+    r.detailBg:Show()
     return h
 end
 
 -- A run without numbers: the plain detail text. Returns its full height.
 function ui.LayoutDetailPlain(box, r, run, w)
     ui.HideGroupBars(r)
-    local L, R = ns.RunDetailLines(run)
-    r.detail:ClearAllPoints()
-    r.detail:SetPoint("TOPLEFT", r.clip, "TOPLEFT", 16, -10)
-    r.detail:SetWidth(math.max(60, w - 32 - TIME_COL))
-    r.detail:SetText(table.concat(L, "\n"))
-    r.detailR:ClearAllPoints()
-    r.detailR:SetPoint("TOPRIGHT", r.clip, "TOPLEFT", w - 16, -10)
-    r.detailR:SetWidth(TIME_COL)
-    r.detailR:SetText(table.concat(R, "\n"))
-    local h = (r.detail:GetStringHeight() or 100) + 20
+    local best
+    if ui.wideLayout then local lst = ns.GetState().recBest; best = lst end
+    local L, R = ns.RunDetailLines(run, best)
+    r.detail:Hide(); r.detailR:Hide()
+    if r.detail2 then r.detail2:Hide(); r.detail2R:Hide() end
+    hideLines(r, "bottom")
+    local h = putLines(r, "top", L, R, w, 10) + 20
     r.detailBg:ClearAllPoints()
     r.detailBg:SetPoint("TOPLEFT", r.clip, "TOPLEFT", 0, 0)
     r.detailBg:SetSize(w, h)
-    r.detailBg:Show(); r.detail:Show(); r.detailR:Show()
-    if r.detail2 then r.detail2:Hide(); r.detail2R:Hide() end
+    r.detailBg:Show()
     return h
 end
 
@@ -628,12 +732,35 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
     lastArgs = { panel, instanceID, wing, show, wide, S, top }
     if not panel.recordsBox then build(panel) end
     local box = panel.recordsBox
+    local det = panel.recordsDetail
     box:SetShown(show)
+    det:SetShown(show and wide and true or false)
     if not show then return end
+    ui.wideLayout = wide and true or false
+    TIME_COL = wide and 200 or 96
+    TYPE = ns.Kit.Type(wide)
+    ui.lineFont = wide and TYPE.body or TYPE.small -- the run's lines: the main text of the full-size page
+    if wide then BAR_H, BAR_GAP, HEAD_H, LINE_H = 19, 2, 22, 21 else BAR_H, BAR_GAP, HEAD_H, LINE_H = 15, 2, 17, 16 end
     local st = ns.GetState()
+    local leftW
     box:ClearAllPoints()
-    box:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, -top)
-    box:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -14, 42)
+    det:ClearAllPoints()
+    if wide then
+        -- the full-size page: the board at the left (a third), the run you picked at the right
+        local PG = ns.Kit.PAGE
+        local pw = panel:GetWidth() or 1000
+        leftW = math.floor((pw - 2 * PG.margin - PG.gap) * 0.38)
+        box:SetPoint("TOPLEFT", panel, "TOPLEFT", PG.margin, -top)
+        box:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", PG.margin, PG.bottom)
+        box:SetWidth(leftW)
+        det:SetPoint("TOPLEFT", box, "TOPRIGHT", PG.gap, 0)
+        det:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -PG.margin, PG.bottom)
+        det:SetCut(11)
+        det.title:SetFontObject("GameFontNormalLarge")
+    else
+        box:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, -top)
+        box:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -14, 42)
+    end
     box:SetCut(wide and 11 or 7)
     box.title:SetFontObject(wide and "GameFontNormalLarge" or "GameFontNormal")
 
@@ -642,10 +769,34 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
     local lvl = tonumber((select(2, pcall(UnitLevel, "player"))))
     local bracket = st.recBracket or ns.RunBracket(instanceID, wing, lvl)
     st.recBracketShown = bracket
-    local w = math.max(80, (panel:GetWidth() or 400) - 28 - 40)
+    local w = wide and math.max(80, leftW - 40) or math.max(80, (panel:GetWidth() or 400) - 28 - 40)
 
-    -- header: bracket and route buttons, then who leads and where you stand
-    local titleH = wide and 40 or 28
+    -- header: bracket and route (sub-tabs on the full-size page, buttons in the narrow one), then who leads and where you stand
+    local titleH = wide and 38 or 28
+    local tabsH = 0
+    if wide then
+        local rdefs = {}
+        for i, rt in ipairs(routes) do rdefs[i] = { which = i, label = rt.name } end
+        if #routes > 1 then
+            ui.TabsRow(box, box.routeTabs, rdefs, ((st.recRoute or 1) - 1) % #routes + 1, 10, titleH + 2, function(i) st.recRoute = i; ns.RefreshMap() end)
+            tabsH = tabsH + 28
+        else
+            ui.TabsRow(box, box.routeTabs, {}, nil, 10, 0, function() end)
+        end
+        local bdefs = { { which = "in", label = ns.BracketShort(instanceID, wing, "in") }, { which = "over", label = ns.BracketShort(instanceID, wing, "over") } }
+        ui.TabsRow(box, box.bracketTabs, bdefs, bracket, 10, titleH + 2 + tabsH, function(b) st.recBracket = b; ns.RefreshMap() end)
+        tabsH = tabsH + 28
+        box.tabRule:ClearAllPoints()
+        box.tabRule:SetPoint("TOPLEFT", box, "TOPLEFT", 8, -(titleH + 2 + tabsH))
+        box.tabRule:SetPoint("TOPRIGHT", box, "TOPRIGHT", -8, -(titleH + 2 + tabsH))
+        box.tabRule:Show()
+        tabsH = tabsH + 4
+    else
+        box.tabRule:Hide()
+        ui.TabsRow(box, box.routeTabs, {}, nil, 10, 0, function() end)
+        ui.TabsRow(box, box.bracketTabs, {}, nil, 10, 0, function() end)
+    end
+    box.bracketBtn:SetShown(not wide)
     box.bracketBtn:ClearAllPoints()
     box.bracketBtn:SetPoint("TOPRIGHT", box, "TOPRIGHT", -8, -(wide and 8 or 4))
     box.bracketBtn:SetSize(150, 22)
@@ -660,7 +811,7 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
     box.routeBtn:ClearAllPoints()
     box.routeBtn:SetPoint("RIGHT", box.bracketBtn, "LEFT", -6, 0)
     box.routeBtn:SetSize(130, 22)
-    box.routeBtn:SetShown(#routes > 1)
+    box.routeBtn:SetShown(#routes > 1 and not wide)
     if route then box.routeBtn:SetText(route.name) end
 
     local items, list, mine = {}, {}, nil
@@ -679,12 +830,12 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
         end
     end
     box.head:ClearAllPoints()
-    box.head:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -(titleH + 2))
+    box.head:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -(titleH + 2 + tabsH))
     box.head:SetWidth(w)
     box.head:SetText(head)
     local headH = (box.head:GetStringHeight() or 30) + 8
     box.scroll:ClearAllPoints()
-    box.scroll:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -(titleH + 2 + headH))
+    box.scroll:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -(titleH + 2 + tabsH + headH))
     box.scroll:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -26, 34)
     box.syncBtn:ClearAllPoints()
     box.syncBtn:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 10, 8)
@@ -706,15 +857,24 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
     local rowH = ui.RowHeight(w)
     local y, nr, nl = 0, 0, 0
     local animating = false
+    -- the run shown in the box at the right (full-size page): the one picked in the list, else yours, else the fastest
+    local byId, selRun = {}, nil
+    for _, it in ipairs(items) do if it.kind ~= "label" and it.run then byId[it.run.id] = it.run end end
+    if wide then
+        selRun = (st.recSel and byId[st.recSel]) or (mine and mine.run) or (list[1] and list[1].run)
+        if selRun and not byId[selRun.id] then selRun = nil end
+        st.recSelShown = selRun and selRun.id or nil
+    end
     for _, it in ipairs(items) do
         if it.kind == "label" then
             nl = nl + 1
             local l = getLabel(box, nl)
+            if nl > 1 then y = y + (wide and 18 or 8) end -- air between the sections of the board
             l:ClearAllPoints()
             l:SetPoint("TOPLEFT", box.content, "TOPLEFT", 6, -(y + 6))
             l:SetText(it.text)
             l:Show()
-            y = y + 24
+            y = y + (wide and 30 or 24)
         else
             nr = nr + 1
             local r = getRow(box, nr)
@@ -770,7 +930,8 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
             else r.delta:SetText("") end
             r:Show()
             y = y + rowH + ROW_GAP
-            local open = (st.recOpen and st.recOpen[run.id]) and true or false
+            r.sel:SetShown(wide and selRun ~= nil and run.id == selRun.id)
+            local open = (not wide and st.recOpen and st.recOpen[run.id]) and true or false
             ui.prog = ui.prog or {}
             local p = ui.prog[run.id]
             if p == nil then p = open and 1 or 0 end -- first seen open (after a reload): no slide
@@ -778,6 +939,7 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
             if p ~= (open and 1 or 0) then animating = true end
             if p > 0 then
                 local topL, topR, botL, botR
+                r.clip:Show() -- shown before it is measured
                 if run.stats then topL, topR, botL, botR = ns.RunDetailSplit(run) end
                 local H = topL and ui.LayoutDetailWithBars(box, r, run, w, topL, topR, botL, botR) or ui.LayoutDetailPlain(box, r, run, w)
                 local e = p * p * (3 - 2 * p) -- smoothstep
@@ -792,6 +954,25 @@ function ui.Update(panel, instanceID, wing, show, wide, S, top)
                 r.clip:Hide()
                 ui.HideGroupBars(r)
             end
+        end
+    end
+    if wide then
+        -- the run at the right: what the open row used to show, in a box of its own, with the gap to the fastest run at every boss
+        local host = det.host
+        det.empty:SetShown(selRun == nil)
+        host.clip:SetShown(selRun ~= nil)
+        if selRun then
+            local dw = math.max(240, (det:GetWidth() or 600) - 44)
+            local best = list[1] and list[1].run
+            st.recBest = best
+            local topL, topR, botL, botR
+            if selRun.stats then topL, topR, botL, botR = ns.RunDetailSplit(selRun, best) end
+            host.clip:ClearAllPoints()
+            host.clip:SetPoint("TOPLEFT", det.content, "TOPLEFT", 4, -4)
+            host.clip:Show()
+            local H = topL and ui.LayoutDetailWithBars(det, host, selRun, dw, topL, topR, botL, botR) or ui.LayoutDetailPlain(det, host, selRun, dw)
+            host.clip:SetSize(dw, H)
+            det.content:SetSize(dw + 8, H + 12)
         end
     end
     if animating then ui.StartAnim() end

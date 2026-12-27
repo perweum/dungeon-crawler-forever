@@ -82,6 +82,8 @@ SlashCmdList.DUNGEONMAP = function(msg)
         ns.ShowWelcome()
     elseif msg == "whatsnew" or msg == "changelog" or msg == "new" then
         if ns.ShowWhatsNew then ns.ShowWhatsNew() end
+    elseif msg == "maps" or msg == "stylechoice" then
+        if ns.ShowMapStyleChoice then ns.ShowMapStyleChoice() end
     elseif msg == "config" or msg == "options" then
         ns.OpenOptions()
     elseif msg == "auto" then
@@ -137,6 +139,8 @@ SlashCmdList.DUNGEONMAP = function(msg)
         if ns.ProbeReal then ns.ProbeReal() end
     elseif msg == "probe currency" then
         if ns.ProbeCurrency then ns.ProbeCurrency() end
+    elseif msg == "probe locate" or msg:match("^probe locate ") then
+        if ns.ProbeLocate then ns.ProbeLocate(msg:match("^probe locate%s+(%S+)")) end
     elseif msg == "probe lockouts" then
         if ns.ProbeLockouts then ns.ProbeLockouts() end
     elseif msg == "probe lfg" then
@@ -193,6 +197,18 @@ SlashCmdList.DUNGEONMAP = function(msg)
             ns.Print("Routes " .. (ns.RouteVisible() and "shown" or "hidden") .. ". /dm route edit (draw your own) | undo | clear | reset | first (shown route first in the list).")
         end
         ns.RefreshMap()
+    elseif msg == "shell" then
+        if ns.Shell then ns.Shell.Diag() end
+    elseif msg == "style" then
+        -- second map style (D-108): toggles painted / stitched for the dungeon on screen and says why a dungeon has no stitched map
+        local id = ns.GetState and ns.GetState().instanceID
+        if not id then ns.Print("Open a dungeon map first.") return end
+        if not ns.HasStitched(id) then
+            ns.Print(format("%s (instance %d) has one map style only: no painted / stitched choice.", ns.DungeonTitle(id), id))
+            return
+        end
+        ns.SetMapStyle(ns.StitchedActive(id) and "painted" or "stitched")
+        ns.Print("Map style: " .. (ns.StitchedActive(id) and "stitched" or "painted") .. ". The button \"Stitched map\" / \"Painted map\" at the bottom left of the map does the same.")
     elseif msg == "tiles" then
         -- temporary: floor 1 of the dungeons with a community map drawn from the game's own minimap tiles, to compare locations
         DungeonMapDB.tileView = not DungeonMapDB.tileView

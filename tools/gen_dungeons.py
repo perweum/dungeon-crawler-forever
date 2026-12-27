@@ -513,12 +513,12 @@ def main():
            "-- ns.RouteVariantData[instanceMapID][wing or 0] = { { name = route name, pts = { ... } }, ... } for dungeons with several named routes",
            "local _, ns = ..."]
 
-    def route_points(inst_, pts):
+    def route_points(inst_, pts, wing_=0):
         parts = []
         # a stop is a reference to its boss: it takes the boss's current position (so moving a boss moves the stops of the shipped routes too)
         bpos = {b["name"]: b for b in (per.get(str(inst_)) or {}).get("bosses", []) if "x" in b and "floor" in b}
         for r in sorted(pts, key=lambda r: int(r["seq"])):
-            if r["boss"] and r["boss"] in bpos:
+            if r["boss"] and r["boss"] in bpos and wing_ < 1000:  # (wing 1000+ = the stitched map style: its stops follow the stitched positions in the game)
                 bb = bpos[r["boss"]]
                 r = dict(r, floor=str(bb["floor"]), x=str(bb["x"]), y=str(bb["y"]))
             f = "f = %s, x = %.4f, y = %.4f" % (r["floor"], float(r["x"]), float(r["y"]))
@@ -542,9 +542,9 @@ def main():
                 ro_.append(f"  [{inst_}] = {{")
                 last_inst = inst_
             if named:
-                body = ", ".join("{ name = %s, pts = { %s } }" % (lua(n), route_points(inst_, p)) for n, p in lst)
+                body = ", ".join("{ name = %s, pts = { %s } }" % (lua(n), route_points(inst_, p, wing_)) for n, p in lst)
             else:
-                body = "{ " + route_points(inst_, lst[0][1]) + " }"
+                body = "{ " + route_points(inst_, lst[0][1], wing_) + " }"
             ro_.append(f"    [{wing_}] = {body if not named else '{ ' + body + ' }'},")
         if last_inst is not None: ro_.append("  },")
         ro_.append("}")

@@ -94,6 +94,12 @@ local DEFAULTS = {
     openFullscreen = false, -- switch the world map to its full-size window when the journal or a dungeon opens (off: keep the map the size it is)
     hookWorldMap = true,  -- the world map key shows the dungeon map while inside a dungeon
     manual = {},          -- boss positions recorded in-game: manual[instanceID][bossName] = { floor, x, y }
+    frameFixed = {},      -- stitched floors whose recorded positions were converted to a new crop of the map (ns.MigrateFrames): frameFixed[floorUiMapID] = true
+    markersAdopted = {},  -- stitched floors whose carried-over markers became their own recorded ones in edit mode: markersAdopted[instanceID][floorUiMapID] = true
+    manualAlt = {},       -- the same on a stitched map (second map style, D-108): manualAlt[instanceID][bossName] = { floor = stitched uiMapID, x, y }
+    bossRail = false,     -- keep the boss panel (boss list, abilities, loot) open beside the map; off: it opens when a boss is clicked on the map; the Bosses tab shows it full size (UI/Shell.lua, D-109)
+    styleAsked = false,    -- the map style choice window (UI/MapStyle.lua) has been shown
+    mapStyle = "painted",  -- "painted" or "stitched" (dungeons that have both, ns.HasStitched)
     unknown = {},         -- dungeons we have no data for yet: unknown[instanceID] = name (shown with /dm unknown)
     lastWing = {},        -- wing last viewed per instance: lastWing[instanceID] = n
     kills = {},           -- bosses defeated in the current run: kills[instanceID] = { ids = {}, names = {}, last = time() }
@@ -412,6 +418,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         if DungeonMapDB.showMinimapButton == nil then DungeonMapDB.showMinimapButton = not DungeonMapDB.welcomed end
         if ns.WhatsNewInit then ns.WhatsNewInit() end -- (before the defaults: needs to see a player who has never been welcomed)
         applyDefaults(DungeonMapDB)
+        if ns.MigrateFrames then pcall(ns.MigrateFrames) end -- (positions recorded on a stitched map whose crop changed)
         if ns.RunsRepair then pcall(ns.RunsRepair) end -- (D-099: numbers the instance limit once wrote into the run list)
         if ns.RunsMigrate then pcall(ns.RunsMigrate) end -- runs on an old route version that RouteAliases.lua still accepts
         DungeonMapDB.taintFirst, DungeonMapDB.taintScan, DungeonMapDB.stageDiag = nil, nil, nil -- (diagnostic leftovers of the controller work)
@@ -452,6 +459,7 @@ function ns.HandleEvent(event, a, b, c, d, e)
         C_Timer.After(5, function() if ns.MaybeWelcome then pcall(ns.MaybeWelcome) end end)
         C_Timer.After(9, function() if ns.MaybeIntro then pcall(ns.MaybeIntro) end end)
         C_Timer.After(6, function() if ns.QuestObjectivesRecord then pcall(ns.QuestObjectivesRecord) end end) -- the baseline of the objectives recorder (Quests.lua)
+        C_Timer.After(11, function() if ns.MaybeMapStyleChoice then pcall(ns.MaybeMapStyleChoice) end end)
         C_Timer.After(14, function() if ns.MaybeWhatsNew then pcall(ns.MaybeWhatsNew) end end)
         C_Timer.After(3, function() if ns.CommsRetryNow then pcall(ns.CommsRetryNow) end end) -- messages the game would not take inside the instance
         C_Timer.After(25, function() if ns.CommsLogin then pcall(ns.CommsLogin) end end) -- ask the guild for their runs (once the sharing question is answered)
