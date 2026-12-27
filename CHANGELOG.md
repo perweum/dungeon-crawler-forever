@@ -4,6 +4,19 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Added
+- **A new look for the dungeon map.** A bronze header with tabs (Journal, Map, Bosses, Quests, Highscore, Settings) inside the world map, the same in the small and the full-size map. The boss, ability and loot panel opens on the side when you click a boss.
+- **Two kinds of maps, and you choose.** Most dungeons now have the illustrated map and an in-game map built from the game's own minimap tiles. The first time you log in a window shows both and lets you pick; switch any time with the **In-game map** button or in the Settings tab.
+- **Floors and wings.** Dire Maul (East, West, North), Blackrock Spire (Lower and Upper), Scarlet Monastery, Scholomance, Shadowfang Keep and more now have a wing and floor selector, with every floor drawn on its own.
+- **Quest markers on the in-game maps.** Quest givers, turn-ins and quest items are carried over to the in-game maps of Gnomeregan, Blackrock Depths, Blackrock Spire, Blackfathom Deeps and others. They are a first placement: report any that are off.
+- **Sharper maps for Blackmaw Hold and The Shaper's Terrace**, drawn at a higher resolution.
+
+### Improved
+- **Smooth scrolling** in the journal and every list, with a scroll bar that fits the list.
+- **Loot and data for the newest Forever build (1.60.2):** new gear in the loot lists, the real encounters of Hyjal Summit and The Barrow Deeps, and the game's own loading pictures in the journal.
+
 ## [0.4.15] - 2026-12-22
 
 ### Changed
