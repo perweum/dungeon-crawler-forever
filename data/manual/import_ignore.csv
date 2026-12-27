@@ -6,3 +6,4 @@ boss,3065,Faldrim Anvilmar,,,,,"maintainer, 2026-11-26: the shipped position was
 marker,70,,questend,2280,0.4990,0.3246,"maintainer, 2026-11-26: the Platinum Discs hand-in is in Thunder Bluff, not in Uldaman; the stale marker is still in this machine's saved variables"
 removal,2974,,up,,0.7315,0.6851,"maintainer, 2026-11-30: this stairs marker was recorded again on another machine (Import recordings, 11-28); the removal recorded on this machine earlier is stale and must not delete it again"
 removal,2974,,down,,0.4492,0.6109,"maintainer, 2026-11-30: the second stairs marker recorded again on another machine (see the row above)"
+route,3001,0,,,,,"maintainer 2026-12-27: the route was recorded on the terrain tile map, which is parked in 0.5.0 (the illustrated map is the top floor); the 80 shipped points keep the route version of released boards alive until a new route is recorded on the illustrated map"
