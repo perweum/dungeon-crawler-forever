@@ -4,6 +4,13 @@ Written for players: what you get, not what changed in the code. One entry per r
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
+### Fixed
+- **Dungeon highscores.** A completed route could go unrecorded even when every boss was marked defeated on the map. Boss kills reported only through combat chat or a boss kill event now count toward the route. This also fixes cases where Stratholme Undead was missing from the highscore list but Living was recorded.
+- **Boss names.** The addon now recognizes known encounter names even when the game hides the encounter ID.
+- **Combat chat.** A message about a boss killing a player could mark that boss as defeated.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added

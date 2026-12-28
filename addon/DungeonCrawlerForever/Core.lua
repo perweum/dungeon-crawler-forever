@@ -232,12 +232,12 @@ function ns.BossNameFor(encounterID, name)
         for _, b in ipairs(d.bosses or {}) do
             if b.id == encounterID and b.name then return b.name end
         end
-        -- no id match (the raids' bosses have made-up ids): the client's own name for the encounter, as listed in the data
-        if type(name) == "string" then
-            local want = normName(name)
-            for _, b in ipairs(d.bosses or {}) do
-                if b.client and normName(b.client) == want then return b.name end
-            end
+    end
+    -- Client aliases also work when the encounter id is missing or secret.
+    if d and type(name) == "string" then
+        local want = normName(name)
+        for _, b in ipairs(d.bosses or {}) do
+            if b.client and normName(b.client) == want then return b.name end
         end
     end
     return name
@@ -326,14 +326,23 @@ if not ns.isForever then return end -- not WoW Forever: stay inert (no events, n
 -- Not every dungeon boss fires BOSS_KILL (Oggleflint in Ragefire Chasm did not), but the kill shows up as text in the combat
 -- log ("You killed Oggleflint", "Oggleflint dies."). We read those chat events and look for one of this dungeon's boss names
 -- together with a death word. Messages can be secret values: those are skipped (see /dm debug).
-local DEATH_EVENTS = { "CHAT_MSG_COMBAT_HOSTILE_DEATH", "CHAT_MSG_COMBAT_XP_GAIN", "CHAT_MSG_COMBAT_MISC_INFO", "CHAT_MSG_COMBAT_FRIENDLY_DEATH" }
-local DEATH_WORDS = { "dies", "slain", "killed", "defeated", "destroyed" }
+local DEATH_EVENTS = { "CHAT_MSG_COMBAT_HOSTILE_DEATH", "CHAT_MSG_COMBAT_XP_GAIN", "CHAT_MSG_COMBAT_MISC_INFO" }
+-- Only the victim counts. A line like "You were slain by Baron Rivendare" also
+-- contains both a death word and a boss name, but reports a player death.
+local function deathVictim(msg)
+    local line = msg:lower():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    local victim = line:match("^(.-) dies%f[%A]") or line:match("^(.-) is slain by ")
+        or line:match("^(.-) was slain by ") or line:match("^(.-) has been slain")
+        or line:match("^you killed (.+)") or line:match("^you have slain (.+)")
+        or line:match("^you defeated (.+)") or line:match("^you destroyed (.+)")
+    return victim and normName(victim)
+end
 
 local function isReadable(v) return type(v) == "string" and not (issecretvalue and issecretvalue(v)) end
 
 local function describe(v)
-    if v == nil then return "nil" end
     if issecretvalue and issecretvalue(v) then return type(v) .. ":<secret>" end
+    if v == nil then return "nil" end
     return type(v) .. ":" .. tostring(v)
 end
 
@@ -350,17 +359,15 @@ local function onDeathMessage(event, msg)
     if not isReadable(msg) then return end
     local id = ns.GetCurrentInstance()
     if not id then return end
-    local lower = msg:lower()
-    local death = false
-    for _, w in ipairs(DEATH_WORDS) do
-        if lower:find(w, 1, true) then death = true break end
-    end
-    if not death then return end
+    local victim = deathVictim(msg)
+    if not victim or victim == "" then return end
     for _, b in ipairs(ns.GetBosses(id)) do
-        if not b.trash and lower:find(b.name:lower(), 1, true) then
+        if not b.trash and normName(b.name) == victim then
+            if ns.SplitsKill then pcall(ns.SplitsKill, b.name) end
             ns.MarkKilled(b.id, b.name)
             -- (this path catches the bosses the game gives no ENCOUNTER_END for: the loot reminder needs it too)
             if ns.LootReminderKill then pcall(ns.LootReminderKill, b.name) end
+            return
         end
     end
 end
@@ -484,19 +491,25 @@ function ns.HandleEvent(event, a, b, c, d, e)
             DungeonMapDB.seenEncounters[ns.GetCurrentInstance()] = seen
             seen[b] = okId and a or true
         end
-        local success = (event == "BOSS_KILL") or e == 1 or e == true
+        local success = event == "BOSS_KILL" or (not (issecretvalue and issecretvalue(e)) and (e == 1 or e == true))
         local timed = false
         if event == "ENCOUNTER_END" and fight then
             local same = (okId and fight.id == a) or (okName and fight.name == b) or (not okId and not okName)
             timed = success and same and (GetTime() - fight.start) >= 3
         end
         -- one identity for every consumer: our boss name, found through the encounter id (the client's name only when nothing matches)
-        local shown = ns.BossNameFor(okId and a or (fight and fight.id), (okName and b) or (fight and fight.name))
-        if success and (okId or okName) then ns.MarkKilled(okId and a or nil, (okName or shown) and shown or nil, timed) end
-        if timed then pcall(ns.AnnounceKill, shown or "Boss", GetTime() - fight.start) end
+        -- A standalone BOSS_KILL must never inherit another encounter's id.
+        local pull = event == "ENCOUNTER_END" and fight or nil
+        local id = okId and a or (pull and (not okName or pull.name == b) and pull.id) or nil
+        local shown = ns.BossNameFor(id, (okName and b) or (pull and pull.name))
         if event == "ENCOUNTER_END" and ns.SplitsPullEnd then pcall(ns.SplitsPullEnd, shown, success) end
-        if success and event == "ENCOUNTER_END" and ns.SplitsKill then pcall(ns.SplitsKill, shown) end
-        if success and event == "ENCOUNTER_END" and ns.LootReminderKill then pcall(ns.LootReminderKill, shown) end
+        if success and (id or shown) then
+            ns.MarkKilled(id, shown, timed)
+            if timed then pcall(ns.AnnounceKill, shown or "Boss", GetTime() - fight.start) end
+            -- SplitsKill deduplicates by boss within this visit, including combat text.
+            if shown and ns.SplitsKill then pcall(ns.SplitsKill, shown) end
+            if shown and ns.LootReminderKill then pcall(ns.LootReminderKill, shown) end
+        end
         if event == "ENCOUNTER_END" then fight = nil end
     elseif event == "PLAYER_REGEN_DISABLED" then
         if ns.SplitsPull then pcall(ns.SplitsPull, "combat") end -- first combat in the dungeon starts the run clock (D-063)

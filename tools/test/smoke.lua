@@ -1690,6 +1690,39 @@ do -- real encounter events (client ids and names) must finish a run: renamed bo
   _G.GetTime = function() return t end
   _G.IsInInstance = function() return true end
   ns.Print = function() end
+  do -- Stratholme: either side can finish first, even with mixed kill signals.
+    _G.GetInstanceInfo = function() return "Stratholme", "party", 1, "", 5, 0, false, 329 end
+    DungeonMapDB.splits, DungeonMapDB.routes, DungeonMapDB.visit, DungeonMapDB.runs = {}, nil, nil, {}
+    ns.HandleEvent("PLAYER_ENTERING_WORLD")
+    ns.HandleEvent("ENCOUNTER_START", 480, "Nerub'enkan", 1, 5)
+    local function kill(id, event)
+      for _, e in ipairs(REAL_ENCOUNTERS[329]) do
+        if e.id == id then
+          t = t + 30
+          ns.HandleEvent(event or "ENCOUNTER_END", id, e.name, 1, 5, 1)
+          return
+        end
+      end
+      error("missing encounter " .. id)
+    end
+    for _, id in ipairs({480, 479, 481}) do kill(id) end
+    ns.HandleEvent("CHAT_MSG_COMBAT_FRIENDLY_DEATH", "Player was slain by Magistrate Barthilas.")
+    ns.HandleEvent("CHAT_MSG_COMBAT_HOSTILE_DEATH", "Magistrate Barthilas killed Player.")
+    assert(not DungeonMapDB.visit.kills[ns.NormName("Magistrate Barthilas")], "a boss killing a player must not count")
+    ns.HandleEvent("CHAT_MSG_COMBAT_XP_GAIN", "Magistrate Barthilas dies, you gain 50 experience.")
+    kill(483)
+    assert(#DungeonMapDB.runs == 0, "Undead still needs Baron Rivendare")
+    kill(484, "BOSS_KILL")
+    local runs = DungeonMapDB.runs
+    assert(#runs == 1 and runs[1].route == "undead" and runs[1].ranked, "Undead saved before Living")
+    kill(484)
+    kill(482)
+    assert(#runs == 1, "duplicate events must not record Undead twice")
+    for _, id in ipairs({472, 474, 476, 475, 477, 478}) do kill(id) end
+    assert(#runs == 3 and runs[2].route == "living" and runs[3].route == "full", "Living and Full finish separately")
+    _G.GetInstanceInfo = function() return "The Drowned City", "party", 1, "", 5, 0, false, 2970 end
+    assert(ns.BossNameFor(nil, "Deathless Guardians") == "Deathless Marrow", "client alias without encounter id")
+  end
   local clientName = { ["Deathless Marrow"] = "Deathless Guardians" } -- what the game calls the encounter (data/manual/boss_names.csv)
   for _, case in ipairs({ { 2970, "The Drowned City" }, { 109, "Sunken Temple" } }) do
     local inst = case[1]
