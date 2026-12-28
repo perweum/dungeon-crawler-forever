@@ -201,8 +201,21 @@ local styleIgnored = false
 -- The floors of the second style: Data/ArtStitched.lua, or for the new Forever dungeons (which have a community painted map AND a map made from the game's
 -- own tiles, Data/ArtForever.lua) those tile floors. nil where there is only one style. A dungeon whose painted list already holds a tile floor (Blackmaw Hold,
 -- the Shaper's Terrace: art_tile_first.csv) keeps its mixed list.
+-- Dungeons whose in-game style is only the top floor (a map of the game's terrain tiles); the floors below it are the illustrated ones in both styles.
+local TILE_TOP = { [3001] = true }
+local tileTopCache = {}
 function ns.StitchedFloors(instanceID)
     if ns.ArtStitched and ns.ArtStitched[instanceID] then return ns.ArtStitched[instanceID] end
+    if TILE_TOP[instanceID] and ns.ArtForever and ns.ArtForever[instanceID] and ns.ArtCustom and ns.ArtCustom[instanceID] then
+        if not tileTopCache[instanceID] then
+            local top = ns.ArtForever[instanceID][1]
+            top.stitched = true
+            local list = { top }
+            for i = 2, #ns.ArtCustom[instanceID] do list[#list + 1] = ns.ArtCustom[instanceID][i] end
+            tileTopCache[instanceID] = list
+        end
+        return tileTopCache[instanceID]
+    end
     local painted = (ns.ArtCustom and ns.ArtCustom[instanceID]) or ns.ArtData[instanceID]
     local tiles = ns.ArtForever and ns.ArtForever[instanceID]
     if not (painted and tiles) then return nil end
@@ -893,6 +906,7 @@ end
 -- A stitched floor's picture was cropped to its dungeon (tools/gen_forever_art.py `cropYd`): positions recorded on the older, larger picture are fractions of that one,
 -- so they are converted once, in the saved variables: x' = (x * W - x0) / w, y' = (y * H - y0) / h. FRAME_FIXES[floorUiMapID] = { instance, W, H, x0, y0, w, h }.
 local FRAME_FIXES = {
+    [929981] = { 2998, 1600, 1600, -400, 250, 2000, 830 }, -- Excavation Site: Wetlands: one tile more on the left, top and bottom tightened (the old picture lies 400 yd from the left and 250 yd from the top of the new one) (2026-12-28)
     [900331] = { 33, 323.6, 342.0, -19.05, -16.55, 348.4, 364.0 }, -- Shadowfang Keep: first the empty courtyard rectangle went, then four floors with Odo's room moved (2026-12-26)
     [903291] = { 329, 963.5, 879.7, -23.0, 0, 986.5, 904.0 }, -- Stratholme: the picture grew by the rendered streets (the city moved 23 yd right) (2026-12-26)
     [900361] = { 36, 348.1, 371.8, -117.4, -426.2, 940, 900 }, -- Deadmines: the mine-only picture -> the picture with the lagoon terrain (same scale, the mine moved by (117.4, 426.2) yd) (2026-12-25)

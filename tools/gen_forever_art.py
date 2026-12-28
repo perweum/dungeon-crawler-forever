@@ -29,7 +29,7 @@ SOURCES = {
     # the city only (the tiles round it are forest and lake): tiles 30..32 x 30..32, the city lies in x 860..1640, y 1000..1740 yards from tile (29, 29)
     # outdoor dungeons: the terrain tiles round the middle of the map (a first crop to be corrected by hand: crop = tiles each way from the centre)
     2999: {"kind": "terrain", "wdtFile": 7255103, "cropYd": (540.0, 740.0, 1100.0, 1380.0), "floors": [{"name": "Ruins of Lordaeron"}]},
-    2998: {"kind": "terrain", "wdtFile": 7252920, "crop": 1, "floors": [{"name": "Excavation Site: Wetlands"}]},
+    2998: {"kind": "terrain", "wdtFile": 7252920, "box": (-2, 1, -1, 1), "cropYd": (133.3, 250.0, 2133.3, 1080.0), "floors": [{"name": "Excavation Site: Wetlands"}]},
     209: {"kind": "terrain", "wdtFile": 791169, "box": (-1, 0, -2, -1), "cropYd": (80.0, 40.0, 1060.0, 1060.0), "floors": [{"name": "Zul'Farrak"}]},
     2959: {"kind": "terrain", "wdtFile": 6982267, "box": (-1, 1, -1, 1), "cropYd": (327.0, 467.0, 1107.0, 1207.0), "floors": [{"name": "City of Dalaran"}], "extraFirst": True,  # the sewers come first: that is where the dungeon is entered
            # the sewers: the pieces picked by hand (data/manual/stitched_floors.csv); the model's turn is 90 - heading (75). `recolor`: Art/<prefix>_<id>.blp copies
@@ -402,8 +402,8 @@ def crop_world(tiles, w, h, origin, st, rect):
     keep = [(t[0], t[1] - X0, t[2] - Y0) + t[3:] for t in tiles if t[1] + t[5] > X0 and t[1] < X1 and t[2] + t[6] > Y0 and t[2] < Y1]
     return keep, X1 - X0, Y1 - Y0, (origin[0] - X0, origin[1] - Y0)
 
-# Maps made from the game's terrain tiles that are not shipped: the community overview is the dungeon's top floor (maintainer 2026-12-27); their recorded positions stay in the CSVs.
-PARKED = {2974, 3001}
+# (none now: Blackmaw Hold and the Shaper's Terrace were parked for a moment on 2026-12-27; their terrain tile maps are the in-game style of the dungeon again.)
+PARKED = {2974}  # Blackmaw Hold: its terrain tile map is off until the maintainer has redone the dungeon's markers (2026-12-27); the in-game style is not offered
 
 def emit(table, header):
     out = list(header)

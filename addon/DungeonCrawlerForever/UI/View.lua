@@ -572,7 +572,7 @@ local TILE_START_VIEW = {
     [929591] = { k = 4.5, x = 0.45, y = 0.33 }, -- Dalaran, The Underbelly: the view centre lies right of and below the recorded entrance (0.361, 0.304), so the entrance sits at the left of the window
     [929701] = { k = 3.5, x = 0.585, y = 0.475 }, -- The Drowned City: centred left of the recorded entrance (0.642, 0.475), so the entrance is at the right of the window
     [902091] = { k = 2.2, x = 0.62, y = 0.74 }, -- Zul'Farrak (the entrance of the painted map carried onto the terrain picture: 0.693, 0.855)
-    [929981] = { k = 4, x = 0.587, y = 0.363 }, -- Excavation Site: Wetlands (the entrance, worked out from the painted map and the three bosses placed on both)
+    [929981] = { k = 3, x = 0.475, y = 0.307 }, -- Excavation Site: Wetlands: centred left of the recorded entrance (0.591, 0.307), so the entrance is at the right of the window
     [929991] = { k = 2.2, x = 0.51, y = 0.24 }, -- Ruins of Lordaeron (the walled city, north gate = entrance)
 }
 

@@ -98,7 +98,8 @@ local DEFAULTS = {
     markersAdopted = {},  -- stitched floors whose carried-over markers became their own recorded ones in edit mode: markersAdopted[instanceID][floorUiMapID] = true
     manualAlt = {},       -- the same on a stitched map (second map style, D-108): manualAlt[instanceID][bossName] = { floor = stitched uiMapID, x, y }
     bossRail = false,     -- keep the boss panel (boss list, abilities, loot) open beside the map; off: it opens when a boss is clicked on the map; the Bosses tab shows it full size (UI/Shell.lua, D-109)
-    styleAsked = false,    -- the map style choice window (UI/MapStyle.lua) has been shown
+    styleAsked = false,    -- the map style choice window (UI/MapStyle.lua): the player has chosen (or closed it twice); styleChoice = what they chose, styleSkips = times closed without a pick
+    styleSkips = 0,
     mapStyle = "painted",  -- "painted" or "stitched" (dungeons that have both, ns.HasStitched)
     unknown = {},         -- dungeons we have no data for yet: unknown[instanceID] = name (shown with /dm unknown)
     lastWing = {},        -- wing last viewed per instance: lastWing[instanceID] = n

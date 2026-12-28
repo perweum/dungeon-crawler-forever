@@ -3898,15 +3898,23 @@ do -- what's new: once per version after an update, not for a new player, switch
   do
     local db = DungeonMapDB
     DungeonMapWhatsNew:Hide()
-    db.styleAsked, db.mapStyle = false, "painted"
+    db.styleAsked, db.styleSkips, db.styleChoice, db.mapStyle = false, 0, nil, "stitched"
     ns.MaybeMapStyleChoice()
-    assert(DungeonMapStylePick and DungeonMapStylePick.__shown, "the map style choice is shown once")
+    assert(DungeonMapStylePick and DungeonMapStylePick.__shown, "the map style choice is shown to every player, also one who already has the in-game maps")
     DungeonMapStylePick.cards[2].pic.__scripts.OnClick(DungeonMapStylePick.cards[2].pic)
-    assert(db.mapStyle == "stitched" and db.styleAsked and not DungeonMapStylePick.__shown, "the in-game picture picks the in-game maps")
-    ns.ShowMapStyleChoice(); DungeonMapStylePick.cards[1].button.__scripts.OnClick(DungeonMapStylePick.cards[1].button)
-    assert(db.mapStyle == "painted", "the illustrated button picks the illustrated maps")
-    db.styleAsked = true; DungeonMapStylePick:Hide(); ns.MaybeMapStyleChoice()
-    assert(not DungeonMapStylePick.__shown, "not shown again")
+    assert(db.mapStyle == "stitched" and db.styleChoice == "stitched" and db.styleAsked and not DungeonMapStylePick.__shown, "a click remembers the choice")
+    ns.ShowMapStyleChoice()
+    assert(DungeonMapStylePick.cards[2].current.__shown and not DungeonMapStylePick.cards[1].current.__shown, "reopened: the chosen card says so")
+    DungeonMapStylePick.cards[1].button.__scripts.OnClick(DungeonMapStylePick.cards[1].button)
+    assert(db.mapStyle == "painted" and db.styleChoice == "painted", "the illustrated button picks the illustrated maps")
+    ns.MaybeMapStyleChoice()
+    assert(not DungeonMapStylePick.__shown, "not shown again once chosen")
+    -- closing without a pick keeps what is set and asks again, twice at most
+    db.styleAsked, db.styleSkips, db.styleChoice = false, 0, nil
+    ns.MaybeMapStyleChoice(); DungeonMapStylePick:Hide(); DungeonMapStylePick.__scripts.OnHide(DungeonMapStylePick) -- (the mock does not run OnHide)
+    assert(not db.styleAsked and db.styleSkips == 1 and db.mapStyle == "painted", "closed without a pick: asked again next time")
+    ns.MaybeMapStyleChoice(); DungeonMapStylePick:Hide(); DungeonMapStylePick.__scripts.OnHide(DungeonMapStylePick)
+    assert(db.styleAsked and db.styleSkips == 2, "and not a third time")
   end
   DungeonMapWhatsNew:Hide()
   db.welcomed, db.seenVersion, db.hideWhatsNew = was[1], was[2], was[3]
@@ -4260,9 +4268,28 @@ assert(ns.optionsCategory and not ns.optionsError, "options should register: " .
 try("slash /dm config", SlashCmdList.DUNGEONMAP, "config")
 try("slash /dm", SlashCmdList.DUNGEONMAP, "")
 try("slash /dm edit", SlashCmdList.DUNGEONMAP, "edit")
+try("the map style can be swapped while editing", function()
+  local saveE, saveS = ns.editing, DungeonMapDB.mapStyle
+  ns.editing = true
+  for _, id in ipairs({ 47, 429, 3001, 230 }) do
+    ns.ShowInstance(id, nil, true)
+    DungeonMapDB.mapStyle = "painted"
+    local a = ns.GetFloors(id)[1].uiMapID
+    ns.SetMapStyle("stitched")
+    local b = ns.GetFloors(id)[1].uiMapID
+    assert(a ~= b and ns.StitchedActive(id), "in edit mode the in-game map shows for " .. id)
+    ns.SetMapStyle("painted")
+    assert(ns.GetFloors(id)[1].uiMapID == a and not ns.StitchedActive(id), "and back to the illustrated one for " .. id)
+  end
+  ns.editing, DungeonMapDB.mapStyle = saveE, saveS
+end)
 try("the new Forever dungeons have both styles", function()
   for _, id in ipairs({ 3065, 2959, 2970, 2994, 3039 }) do assert(ns.HasStitched(id), "painted and stitched for " .. id) end
-  assert(not ns.HasStitched(2974) and not ns.HasStitched(3001), "Blackmaw Hold and the Shaper's Terrace already mix both in one list")
+  assert(not ns.HasStitched(2974) and ns.HasStitched(3001), "Blackmaw Hold has no in-game style for now; the Shaper's Terrace: the tile map as top floor")
+  DungeonMapDB.mapStyle = "stitched"
+  assert(ns.GetFloors(3001)[1].uiMapID == 930011 and ns.GetFloors(3001)[2].uiMapID == 830012, "and the Shaper's Terrace")
+  DungeonMapDB.mapStyle = "painted"
+  assert(ns.GetFloors(2974)[1].uiMapID == 829741 and ns.GetFloors(3001)[1].uiMapID == 830011, "illustrated: the overview maps first")
   DungeonMapDB.mapStyle = "stitched"
   local fl = ns.GetFloors(3065)
   assert(#fl == 1 and fl[1].uiMapID == 930651 and fl[1].stitched, "the game's tile map of the Hall of Thanes is its stitched style")
